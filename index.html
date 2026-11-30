@@ -351,7 +351,12 @@
     .sort-btn[aria-pressed="true"] { background: #0284c7; color: #fff; }
 
     .theme-card { border: 3px solid #e7e5e4; border-radius: 1.25rem; padding: 12px; text-align: left; background: #fff; }
-    [data-preset][aria-pressed="true"] { background: #059669; border-color: #047857; color: #fff; }
+    .rules-save-bar { position: sticky; top: -1.25rem; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 0; background: #fff; border-bottom: 2px solid #a7f3d0; }
+    .rule-toggle { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 12px; border: 2px solid #fcd34d; border-radius: 999px; background: #fff; color: #44403c; font-size: .875rem; font-weight: 900; cursor: pointer; user-select: none; }
+    .rule-toggle input { position: absolute; opacity: 0; pointer-events: none; }
+    .rule-toggle:has(input:checked) { background: #059669; border-color: #047857; color: #fff; }
+    .rule-toggle:has(input:checked) span::before { content: '✔ '; }
+    .rule-toggle:focus-within { outline: 3px solid #0284c7; outline-offset: 2px; }
     .theme-card[aria-pressed="true"] { border-color: #059669; box-shadow: 0 0 0 3px #a7f3d0; }
 
     /* 森林分區格線與柔和底色 */
@@ -670,7 +675,7 @@
         </button>
 
         <button id="settingsBtn" class="px-3.5 py-1.5 text-xs sm:text-sm font-black border-2 border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100 flex items-center gap-1.5 shadow-xs">
-          <span>⚙️</span><span class="hidden sm:inline">名單與設定</span>
+          <span>⚙️</span><span class="hidden sm:inline">設定</span>
         </button>
 
         <button id="modeBtn" class="px-3.5 py-1.5 text-xs sm:text-sm font-black border-2 border-orange-300 bg-orange-100 text-orange-900 hover:bg-orange-200 shadow-xs">🎯 模式</button>
@@ -1161,6 +1166,10 @@
         </div>
 
         <div id="tab-rules" class="hidden space-y-3">
+          <div class="rules-save-bar">
+            <span class="text-xs font-bold text-stone-600">修改後記得儲存</span>
+            <button type="button" id="saveRulesTopBtn" class="px-5 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black shadow-sm">💾 儲存獎勵設定</button>
+          </div>
           <div id="setRules" class="space-y-3"></div>
           <button type="button" id="saveRulesBtn" class="px-5 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black">儲存獎勵設定</button>
           <p class="text-xs text-stone-500">只影響目前班級。原有紀錄會保留，分數與章數依新規則重新計算。</p>
@@ -1171,7 +1180,7 @@
           <p class="text-sm font-bold text-stone-700">勾選畫面上需要的按鈕，改了立即生效。取消勾選時，該按鈕（含對應的時鐘或看板）會收起來。</p>
           <div id="buttonOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
           <button type="button" id="showAllButtonsBtn" class="px-4 py-2 rounded-full border-2 border-emerald-300 bg-emerald-50 text-emerald-900 text-sm font-black">全部勾選</button>
-          <p class="text-xs text-stone-500">這台電腦的所有班級共用此設定。「名單與設定」按鈕固定顯示。取消「自助打卡」只收起按鈕，定時自動跳出仍依打卡設定。</p>
+          <p class="text-xs text-stone-500">這台電腦的所有班級共用此設定。「設定」按鈕固定顯示。取消「自助打卡」只收起按鈕，定時自動跳出仍依打卡設定。</p>
         </div>
 
         <!-- 分頁 4：備份還原 -->
@@ -1643,7 +1652,7 @@
       cheer: preset('💖', '只加分鼓勵', '隱藏扣分與補電按鈕，適合中低年級', { noDeduct: true })
     };
     const PRESET_KEYS = Object.keys(BASE_PRESET);
-    const PERIOD = { week: '本週', biweek: '本期雙週', month: '本月', total: '累計', cycle: '本輪' };
+    const PERIOD = { week: '本週', biweek: '本期雙週', month: '本月', total: '累計', cycle: '本輪', custom: '本期' };
     /** 加分格數（滿分目標），超過就閃亮 */
     const boardLimit = (rules = getRules()) => rules.slots || 20;
     /** 加分板分區與角色升級的間隔 */
@@ -1895,10 +1904,13 @@
       return `${d.getFullYear()}-${d.getMonth()}`;
     }
 
+    const periodStartWeek = () => getRules().periodStart || Number(getCurrentClass().term?.first) || 1;
+
     /** 兩個週次是否屬於同一個結算期（雙週、每月） */
     function periodKey(week, mode = getRules().mode) {
       if (mode === 'biweek') return Math.floor((week - (Number(getCurrentClass().term?.first) || 1)) / 2);
       if (mode === 'month') return weekMonthKey(week);
+      if (mode === 'custom') return Math.floor((week - periodStartWeek()) / (getRules().periodWeeks || 3));
       return mode === 'week' ? week : 'all';
     }
 
@@ -2006,32 +2018,38 @@
     function fillRulesForm(p, rules) {
       const f = 'w-full px-3 py-2 rounded-xl border-2 border-stone-300 bg-white text-sm font-bold';
       const opt = (v, text, cur) => `<option value="${v}" ${String(cur) === String(v) ? 'selected' : ''}>${text}</option>`;
+      const small = 'w-20 px-2 py-1 rounded-lg border-2 border-stone-300 bg-white text-center';
       const box = document.getElementById(p + 'Rules');
       box.innerHTML = `
-        <div class="flex flex-wrap gap-2 items-center">
-          <span class="text-xs font-black text-stone-600">快速套用：</span>
-          ${Object.entries(PRESETS).map(([k, v]) => `<button type="button" data-preset="${k}" class="px-3 py-1.5 rounded-full border-2 border-amber-400 bg-amber-100 hover:bg-amber-200 text-xs font-black">${v.icon} ${v.label}</button>`).join('')}
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <label class="text-xs font-bold text-stone-600">計分方式<select id="${p}Mode" class="${f}">${opt('week', '每週重新計算', rules.mode)}${opt('biweek', '雙週結算', rules.mode)}${opt('month', '每月結算', rules.mode)}${opt('total', '整學期連續累計', rules.mode)}${opt('cycle', '集滿 20 分換獎（循環）', rules.mode)}</select></label>
-          <label class="text-xs font-bold text-stone-600">何時蓋章<select id="${p}StampWhen" class="${f}">${opt('enter', '進入該區就蓋（1分起）', rules.count)}${opt('full', '集滿才蓋', rules.count)}</select></label>
+        <div class="rounded-2xl border-2 border-emerald-200 bg-emerald-50/60 p-2.5 space-y-2">
+          <label class="block text-sm font-black text-stone-700">🧮 計分方式<select id="${p}Mode" class="${f} mt-1">${opt('week', '每週重新計算', rules.mode)}${opt('biweek', '雙週結算', rules.mode)}${opt('month', '每月結算', rules.mode)}${opt('total', '整學期連續累計', rules.mode)}${opt('cycle', '集滿一輪換獎（循環）', rules.mode)}${opt('custom', '自訂：每幾週結算一次', rules.mode)}</select></label>
+          <div id="${p}CustomBox" class="${rules.mode === 'custom' ? 'flex' : 'hidden'} flex-wrap items-center gap-x-4 gap-y-2 text-sm font-black text-stone-800">
+            <label class="flex items-center gap-1.5">每 <input id="${p}PeriodWeeks" type="number" min="2" max="30" value="${rules.periodWeeks || 3}" class="${small}" /> 週結算一次</label>
+            <label class="flex items-center gap-1.5">從第 <input id="${p}PeriodStart" type="number" min="1" max="60" value="${rules.periodStart || ''}" placeholder="開學" class="${small}" /> 週起算</label>
+            <span class="text-xs font-bold text-stone-500">起算週留白＝開學第一週</span>
+          </div>
         </div>
         <div class="rounded-2xl border-2 border-violet-200 bg-violet-50/60 p-2.5 space-y-2">
-          <div class="text-sm font-black text-stone-700">📋 加分板顯示與榮譽章</div>
+          <label class="flex items-center gap-2 text-sm font-black text-stone-800"><input type="checkbox" id="${p}Badge" class="w-5 h-5 accent-violet-600" ${rules.step ? 'checked' : ''} /> 🏅 配合學校榮譽章</label>
+          <div id="${p}BadgeOptions" class="${rules.step ? 'grid' : 'hidden'} grid-cols-1 sm:grid-cols-2 gap-2">
+            <label class="text-xs font-bold text-stone-600">蓋章間隔（每幾分 1 章）<input id="${p}Step" type="number" min="1" max="50" value="${rules.step || 5}" class="${f}" /></label>
+            <label class="text-xs font-bold text-stone-600">何時蓋章<select id="${p}StampWhen" class="${f}">${opt('enter', '進入該區就蓋（1分起）', rules.count)}${opt('full', '集滿才蓋', rules.count)}</select></label>
+          </div>
+          <p class="text-xs font-bold text-stone-500">不勾選則不蓋章，只顯示分數與角色。</p>
+        </div>
+        <div class="rounded-2xl border-2 border-sky-200 bg-sky-50/60 p-2.5 space-y-2">
+          <div class="text-sm font-black text-stone-700">📋 加分板顯示</div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <label class="text-xs font-bold text-stone-600">呈現方式<select id="${p}View" class="${f}">${opt('grid', '加分格（磁鐵移動）', rules.view)}${opt('cards', '角色數字卡（不顯示加分格）', rules.view)}</select></label>
             <label class="text-xs font-bold text-stone-600">加分格數／滿分（5～50，超過就閃亮）<input id="${p}Slots" type="number" min="5" max="50" value="${rules.slots || 20}" class="${f}" /></label>
           </div>
-          <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-black text-stone-800">
-            <label class="flex items-center gap-2"><input type="checkbox" id="${p}Badge" class="w-5 h-5 accent-violet-600" ${rules.step ? 'checked' : ''} /> 🏅 配合學校榮譽章</label>
-            <label class="flex items-center gap-1.5">每 <input id="${p}Step" type="number" min="1" max="50" value="${rules.step || 5}" ${rules.step ? '' : 'disabled'} class="w-20 px-2 py-1 rounded-lg border-2 border-stone-300 bg-white text-center disabled:opacity-40" /> 分 1 章</label>
-          </div>
-          <p class="text-xs font-bold text-stone-500">例：30 格、每 5 分 1 章 → 1～5 分 1 章，31 分以上閃亮。不勾榮譽章則只顯示分數與角色。</p>
         </div>
-        <label class="flex items-center gap-2 text-sm font-black text-amber-900"><input type="checkbox" id="${p}Star" class="w-5 h-5 accent-amber-500" ${rules.star ? 'checked' : ''} /> 🌟 公布每週榮譽之星（本週得分最高者）</label>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm font-black text-amber-900">
-          ${[['progress', 'Progress', '🚀 公布進步之星'], ['groupRace', 'Group', '👥 小組競賽排名'], ['noDeduct', 'NoDeduct', '💖 只加分（隱藏扣分）']].map(([k, id, text]) => `<label class="flex items-center gap-2"><input type="checkbox" id="${p}${id}" class="w-5 h-5 accent-amber-500" ${rules[k] ? 'checked' : ''} />${text}</label>`).join('')}
-          <label class="flex items-center gap-2">🤝 全班目標分數<input type="number" id="${p}Goal" min="0" max="9999" value="${rules.goal || 0}" class="w-24 px-2 py-1 rounded-lg border-2 border-stone-300 bg-white" /><span class="text-xs text-stone-500">0＝不使用</span></label>
+        <div class="rounded-2xl border-2 border-amber-200 bg-amber-50/60 p-2.5 space-y-2">
+          <div class="text-sm font-black text-stone-700">⭐ 其他選項 <span class="text-xs font-bold text-stone-500">（按一下開啟，再按一次關閉）</span></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${[['star', 'Star', '🌟 公布每週榮譽之星'], ['progress', 'Progress', '🚀 公布進步之星'], ['groupRace', 'Group', '👥 小組競賽排名'], ['noDeduct', 'NoDeduct', '💖 只加分（隱藏扣分）']].map(([k, id, text]) => `<label class="rule-toggle"><input type="checkbox" id="${p}${id}" ${rules[k] ? 'checked' : ''} /><span>${text}</span></label>`).join('')}
+          </div>
+          <label class="flex flex-wrap items-center gap-2 text-sm font-black text-stone-800">🤝 全班目標分數<input type="number" id="${p}Goal" min="0" max="9999" value="${rules.goal || 0}" class="${small} w-24" /><span class="text-xs font-bold text-stone-500">0＝不使用</span></label>
         </div>
         ${CATS.map(([cat, label, tone]) => `<div class="rounded-2xl border-2 ${tone} p-2.5 space-y-1.5">
           <div class="text-sm font-black text-stone-700">${label}</div>
@@ -2049,31 +2067,17 @@
         e.target.closest('.item-remove')?.closest('.item-row').remove();
       };
       box.onchange = e => {
-        if (e.target.id === `${p}Badge`) document.getElementById(`${p}Step`).disabled = !e.target.checked;
+        const showBox = (id, show, display) => {
+          const el = document.getElementById(p + id);
+          el.classList.toggle('hidden', !show);
+          el.classList.toggle(display, show);
+        };
+        if (e.target.id === `${p}Badge`) showBox('BadgeOptions', e.target.checked, 'grid');
+        if (e.target.id === `${p}Mode`) showBox('CustomBox', e.target.value === 'custom', 'flex');
         if (!e.target.classList.contains('item-fixed')) return;
         const row = e.target.closest('.item-row');
         row.querySelectorAll('.item-pts, .item-once').forEach(el => { el.disabled = !e.target.value; });
       };
-      // 快速套用：按第二次取消，回到套用前的欄位內容
-      const fields = [['Mode', 'mode'], ['Badge', 'step'], ['StampWhen', 'count'], ['Star', 'star'], ['Progress', 'progress'], ['Group', 'groupRace'], ['NoDeduct', 'noDeduct'], ['Goal', 'goal']];
-      const prop = el => el.type === 'checkbox' ? 'checked' : 'value';
-      let applied = null;
-      let before = null;
-      const presetButtons = box.querySelectorAll('[data-preset]');
-      presetButtons.forEach(btn => {
-        btn.setAttribute('aria-pressed', 'false');
-        btn.onclick = () => {
-          const key = btn.dataset.preset;
-          const v = PRESETS[key];
-          const cancel = applied === key;
-          if (!applied) before = Object.fromEntries(fields.map(([id]) => { const el = document.getElementById(p + id); return [id, el[prop(el)]]; }));
-          fields.forEach(([id, k]) => { const el = document.getElementById(p + id); el[prop(el)] = cancel ? before[id] : v[k]; });
-          document.getElementById(`${p}Step`).disabled = !document.getElementById(`${p}Badge`).checked;
-          applied = cancel ? null : key;
-          presetButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.preset === applied)));
-          showToast(cancel ? `已取消「${v.label}」` : `已套用「${v.label}」，記得儲存`, 'info');
-        };
-      });
     }
 
     function readRulesForm(p) {
@@ -2082,6 +2086,12 @@
       const rules = { mode: v('Mode'), step: badge ? Number(v('Step')) : 0, slots: Number(v('Slots')), view: v('View'), count: v('StampWhen'), star: document.getElementById(p + 'Star').checked,
         progress: document.getElementById(p + 'Progress').checked, groupRace: document.getElementById(p + 'Group').checked,
         noDeduct: document.getElementById(p + 'NoDeduct').checked, goal: Number(document.getElementById(p + 'Goal').value) };
+      rules.periodWeeks = Number(v('PeriodWeeks')) || 3;
+      rules.periodStart = v('PeriodStart') ? Number(v('PeriodStart')) : 0;
+      if (rules.mode === 'custom') {
+        if (!Number.isInteger(rules.periodWeeks) || rules.periodWeeks < 2 || rules.periodWeeks > 30) return { error: '自訂結算週數請填 2～30 的整數' };
+        if (!Number.isInteger(rules.periodStart) || rules.periodStart < 0 || rules.periodStart > 60) return { error: '起算週請填 1～60 的整數，或留白' };
+      }
       if (!Number.isInteger(rules.slots) || rules.slots < 5 || rules.slots > 50) return { error: '加分格數請填 5～50 的整數' };
       if (badge && (!Number.isInteger(rules.step) || rules.step < 1 || rules.step > rules.slots)) return { error: `榮譽章間隔請填 1～${rules.slots} 的整數` };
       if (!Number.isInteger(rules.goal) || rules.goal < 0 || rules.goal > 9999) return { error: '全班目標分數請填 0～9999 的整數' };
@@ -2464,6 +2474,7 @@
     }
 
     function bindTermEvents() {
+      document.getElementById('saveRulesTopBtn').addEventListener('click', () => document.getElementById('saveRulesBtn').click());
       document.getElementById('saveRulesBtn').addEventListener('click', () => {
         const { rules, error } = readRulesForm('set');
         if (error) return showToast(error, 'warning');
@@ -3408,7 +3419,12 @@
       const rules = getRules();
       const starIds = new Set(getWeekStars().map(x => x.s.id));
       document.getElementById('summaryModalSub').textContent =
-        (rules.mode === 'week' ? '每週計算' : `${PERIOD[rules.mode]}計分（累計到本週）`) +
+        (rules.mode === 'week' ? '每週計算' : rules.mode === 'custom'
+          ? (() => {
+            const from = periodStartWeek() + periodKey(appState.currentWeek) * rules.periodWeeks;
+            return `每 ${rules.periodWeeks} 週結算（本期第 ${Math.max(1, from)}–${from + rules.periodWeeks - 1} 週，累計到本週）`;
+          })()
+          : `${PERIOD[rules.mode]}計分（累計到本週）`) +
         (rules.step ? '｜' + Array.from({ length: maxStamps(rules) + 1 }, (_, n) => stampRange(n, rules) ? `${stampRange(n, rules)}(${n}章)` : '').filter(Boolean).join('、') : '｜不蓋章') +
         (rules.star ? `｜本週榮譽之星：${getWeekStars().map(x => x.s.name).join('、') || '尚無'}` : '');
 
@@ -4177,7 +4193,7 @@
       kiosk: ['🖐️ 自助打卡', '#openKioskBtn', 1],
       summary: ['📊 本週結算', '#summaryBtn', 1],
       newClass: ['➕ 新增/設定新班級', '#openNewClassWizardBtn', 1],
-      settings: ['⚙️ 名單與設定', '#settingsBtn', 1],
+      settings: ['⚙️ 設定', '#settingsBtn', 1],
       mode: ['🎯 模式', '#modeBtn', 1],
       theme: ['🎨 風格', '#themeBtn', 1],
       sound: ['🔊 音效開關', '#soundToggleBtn', 1],
@@ -4943,7 +4959,7 @@
         });
       });
 
-      // 從打卡設定面板直接跳轉至「⚙️ 名單與設定 -> 📅 學期與週次」
+      // 從打卡設定面板直接跳轉至「⚙️ 設定 -> 📅 學期與週次」
       document.getElementById('jumpToTermSpecialDatesBtn').addEventListener('click', () => {
         closeModal('studentKioskModal');
         renderSettingsModal();
