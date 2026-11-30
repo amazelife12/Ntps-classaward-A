@@ -322,6 +322,7 @@
     .sort-btn[aria-pressed="true"] { background: #0284c7; color: #fff; }
 
     .theme-card { border: 3px solid #e7e5e4; border-radius: 1.25rem; padding: 12px; text-align: left; background: #fff; }
+    [data-preset][aria-pressed="true"] { background: #059669; border-color: #047857; color: #fff; }
     .theme-card[aria-pressed="true"] { border-color: #059669; box-shadow: 0 0 0 3px #a7f3d0; }
 
     /* 森林分區格線與柔和底色 */
@@ -577,10 +578,10 @@
       </div>
 
       <!-- 中央 / 右側：兒童友善即時日期、星期與時間看板 + 功能按鈕 -->
-      <div class="flex flex-wrap items-center gap-2">
-        <!-- 兒童友善超大字日期與時鐘（常駐；要隱藏請到設定區「按鈕顯示」） -->
-        <div id="clockSectionWrap" class="relative flex flex-col items-start">
-          <div id="kidClockWidget" class="flex items-center gap-3 bg-gradient-to-r from-emerald-700 via-teal-700 to-emerald-800 border-2 border-amber-300 rounded-2xl px-4 py-1.5 shadow-md select-none" title="現在日期與時間">
+      <div id="headerTools" class="w-full flex flex-wrap items-stretch gap-2">
+        <!-- 兒童友善超大字日期與時鐘（常駐；要隱藏請到設定區「版面與按鈕」） -->
+        <div id="clockSectionWrap" class="relative flex self-stretch">
+          <div id="kidClockWidget" class="flex-1 flex flex-wrap items-center justify-center max-w-full gap-3 bg-gradient-to-r from-emerald-700 via-teal-700 to-emerald-800 border-2 border-amber-300 rounded-2xl px-4 py-1.5 shadow-md select-none" title="現在日期與時間">
             <div class="flex items-center gap-2">
               <span class="text-xl sm:text-2xl">📅</span>
               <span id="kidDateText" class="text-lg sm:text-2xl font-black text-white tracking-wide drop-shadow-xs">--月--日</span>
@@ -595,8 +596,9 @@
           </div>
         </div>
 
-        <div class="flex flex-col gap-1.5 flex-1 basis-[26rem] min-w-0">
-          <div class="flex flex-wrap items-center gap-2">
+        <!-- 功能按鈕區：老師可在「版面調整」設定每顆按鈕的排數、順序與大小 -->
+        <div id="headerButtons" class="flex flex-col justify-center gap-1.5 flex-1 min-w-[16rem]">
+          <div data-header-row="1" class="flex flex-wrap items-center gap-2">
         <button id="openKioskBtn" title="開啟學生自助打卡大畫面（早上準時到校 / 中午刷牙擦餐具）" class="px-3.5 py-1.5 text-xs sm:text-sm font-black border-2 border-teal-400 bg-teal-100 text-teal-950 hover:bg-teal-200 flex items-center gap-1.5 shadow-xs">
           <span>🖐️</span><span>自助打卡</span>
         </button>
@@ -625,7 +627,7 @@
           🔊
         </button>
           </div>
-          <div id="boardToggleRow" class="flex flex-wrap items-center gap-2">
+          <div data-header-row="2" class="flex flex-wrap items-center gap-2">
             <button type="button" data-corner-toggle="stamps" class="corner-vis-bar board-toggle" title="點擊切換顯示或隱藏榮譽章總計">
               <span>👁️ 榮譽章總計</span>
             </button>
@@ -633,6 +635,7 @@
               <span>👁️ 小組榮譽章看板</span>
             </button>
           </div>
+          <div data-header-row="3" class="flex flex-wrap items-center gap-2 btn-off"></div>
         </div>
       </div>
     </div>
@@ -829,9 +832,9 @@
     <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl p-5 animate-modal max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-1">
         <h2 class="text-lg font-black text-stone-800">🎯 選擇獎勵模式</h2>
-        <button type="button" data-close-modal="modeModal" class="px-3 py-1 rounded-full border border-stone-300 font-bold text-sm">關閉</button>
+        <button type="button" data-close-modal="modeModal" class="px-5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm">✅ 完成</button>
       </div>
-      <p class="text-xs font-bold text-stone-500 mb-3">切換模式只改變計算與顯示方式，加扣分紀錄都會保留。</p>
+      <p class="text-xs font-bold text-stone-500 mb-3">點一下選取模式，再點一次取消。只改變計算與顯示方式，加扣分紀錄都會保留。</p>
       <div id="modeList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
       <button type="button" id="modeCustomBtn" class="mt-3 w-full px-4 py-2 rounded-full border-2 border-dashed border-stone-400 text-sm font-black">⚙️ 自訂細節（分數、項目、蓋章間隔）</button>
     </div>
@@ -887,6 +890,35 @@
   </div>
 
   <!-- ==================== 彈出視窗 5：班級名單管理與系統設定 ==================== -->
+  <!-- 版面調整面板（停靠在下方，上方畫面即時預覽） -->
+  <div id="layoutPanel" class="hidden fixed inset-x-0 bottom-0 z-[45] max-h-[55vh] overflow-y-auto bg-white border-t-4 border-sky-500 shadow-2xl">
+    <div class="max-w-5xl mx-auto px-3 pb-3">
+      <div class="sticky top-0 bg-white py-2 flex flex-wrap items-center justify-between gap-2 border-b border-stone-200">
+        <h2 class="text-base font-black text-sky-950">📐 版面調整（上方畫面即時預覽）</h2>
+        <div class="flex gap-2">
+          <button type="button" id="resetHeaderBtn" class="px-3 py-1.5 rounded-full border-2 border-stone-300 text-sm font-black text-stone-700">🔄 恢復預設</button>
+          <button type="button" id="closeLayoutPanelBtn" class="px-5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black">✅ 完成</button>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-2 py-2.5 text-sm font-black text-stone-800">
+        <label class="flex items-center gap-2">⏰ 時間大小
+          <input id="clockSizeRange" type="range" min="70" max="180" step="5" class="w-44 accent-sky-600" />
+          <span id="clockSizeText" class="w-12 tabular-nums"></span>
+        </label>
+        <label class="flex items-center gap-2">時間位置
+          <select id="clockPosSelect" class="px-2 py-1 rounded-lg border-2 border-stone-300 bg-white">
+            <option value="left">按鈕左邊</option><option value="right">按鈕右邊</option><option value="top">按鈕上方（置中）</option>
+          </select>
+        </label>
+        <label class="flex items-center gap-2">全部按鈕大小
+          <select id="allSizeSelect" class="px-2 py-1 rounded-lg border-2 border-stone-300 bg-white"></select>
+        </label>
+      </div>
+      <p class="text-xs font-bold text-stone-500 pb-1.5">勾選＝顯示；「排」決定在第幾排；◀ ▶ 調整同一排的左右順序。</p>
+      <div id="headerItemList" class="grid grid-cols-1 lg:grid-cols-2 gap-2"></div>
+    </div>
+  </div>
+
   <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/55 backdrop-blur-xs p-3">
     <div class="bg-white rounded-3xl shadow-2xl border-4 border-amber-300 w-full max-w-2xl overflow-hidden animate-modal flex flex-col max-h-[88vh]">
       <div class="px-5 py-4 bg-amber-50 border-b border-amber-200 flex items-center justify-between">
@@ -899,7 +931,7 @@
         <button data-tab="newclass" class="settings-tab px-4 py-2 text-sm font-bold rounded-t-xl border-b-2 border-transparent text-stone-500 hover:text-stone-800">🏫 班級管理 / 新增班級</button>
         <button data-tab="prefs" class="settings-tab px-4 py-2 text-sm font-bold rounded-t-xl border-b-2 border-transparent text-stone-500 hover:text-stone-800">📅 學期與週次</button>
         <button data-tab="rules" class="settings-tab px-4 py-2 text-sm font-bold rounded-t-xl border-b-2 border-transparent text-stone-500 hover:text-stone-800">🎁 獎勵設定</button>
-        <button data-tab="buttons" class="settings-tab px-4 py-2 text-sm font-bold rounded-t-xl border-b-2 border-transparent text-stone-500 hover:text-stone-800">🔘 按鈕顯示</button>
+        <button data-tab="buttons" class="settings-tab px-4 py-2 text-sm font-bold rounded-t-xl border-b-2 border-transparent text-stone-500 hover:text-stone-800">🎛️ 版面與按鈕</button>
         <button data-tab="backup" class="settings-tab px-4 py-2 text-sm font-bold rounded-t-xl border-b-2 border-transparent text-stone-500 hover:text-stone-800">💾 備份還原</button>
       </div>
 
@@ -1049,6 +1081,7 @@
         </div>
 
         <div id="tab-buttons" class="hidden space-y-3">
+          <button type="button" id="openLayoutPanelBtn" class="w-full px-4 py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white text-base font-black">📐 調整時間大小、按鈕排列與大小</button>
           <p class="text-sm font-bold text-stone-700">勾選畫面上需要的按鈕，改了立即生效。取消勾選時，該按鈕（含對應的時鐘或看板）會收起來。</p>
           <div id="buttonOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
           <button type="button" id="showAllButtonsBtn" class="px-4 py-2 rounded-full border-2 border-emerald-300 bg-emerald-50 text-emerald-900 text-sm font-black">全部勾選</button>
@@ -1528,7 +1561,12 @@
     const PRESET_KEYS = Object.keys(BASE_PRESET);
     const PERIOD = { week: '本週', biweek: '本期雙週', month: '本月', total: '累計', cycle: '本輪' };
     const CYCLE_GOAL = 20;
-    const currentPresetKey = () => Object.keys(PRESETS).find(k => PRESET_KEYS.every(f => PRESETS[k][f] === getRules()[f]));
+    const presetValues = source => Object.fromEntries(PRESET_KEYS.map(k => [k, source[k]]));
+    const presetSignature = source => JSON.stringify(presetValues(source));
+    /** 目前使用中的模式；按第二次取消後不標示任何模式 */
+    const currentPresetKey = () => getCurrentClass().modeOff === presetSignature(getRules())
+      ? undefined
+      : Object.keys(PRESETS).find(k => presetSignature(PRESETS[k]) === presetSignature(getRules()));
     const ITEM_ICONS = {
       '準時到校': '☀️', '作業繳齊': '📚', '擦餐具': '🥢', '刷牙': '🪥', '好表現': '🌟',
       '遲到': '⏰', '上課不專心': '💬', '桌面沒整理': '🧹', '學用品沒帶': '✏️', '聯絡簿未簽': '📓',
@@ -1836,6 +1874,7 @@
         <button type="button" class="theme-card" data-mode-key="${k}" aria-pressed="${k === cur}">
           <div class="text-base font-black text-stone-800">${m.icon} ${m.label}</div>
           <div class="text-xs font-bold text-stone-600 mt-1">${m.desc}</div>
+          ${k === cur ? '<div class="mt-1.5 inline-block px-2 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-black">✔ 使用中（再按一次取消）</div>' : ''}
         </button>`).join('');
       openModal('modeModal');
     }
@@ -1908,16 +1947,23 @@
         const row = e.target.closest('.item-row');
         row.querySelectorAll('.item-pts, .item-once').forEach(el => { el.disabled = !e.target.value; });
       };
-      box.querySelectorAll('[data-preset]').forEach(btn => {
+      // 快速套用：按第二次取消，回到套用前的欄位內容
+      const fields = [['Mode', 'mode'], ['Step', 'step'], ['StampWhen', 'count'], ['Star', 'star'], ['Progress', 'progress'], ['Group', 'groupRace'], ['NoDeduct', 'noDeduct'], ['Goal', 'goal']];
+      const prop = el => el.type === 'checkbox' ? 'checked' : 'value';
+      let applied = null;
+      let before = null;
+      const presetButtons = box.querySelectorAll('[data-preset]');
+      presetButtons.forEach(btn => {
+        btn.setAttribute('aria-pressed', 'false');
         btn.onclick = () => {
-          const v = PRESETS[btn.dataset.preset];
-          [['Mode', 'mode'], ['Step', 'step'], ['StampWhen', 'count']].forEach(([id, k]) => { document.getElementById(p + id).value = v[k]; });
-          document.getElementById(p + 'Star').checked = v.star;
-          document.getElementById(p + 'Progress').checked = v.progress;
-          document.getElementById(p + 'Group').checked = v.groupRace;
-          document.getElementById(p + 'NoDeduct').checked = v.noDeduct;
-          document.getElementById(p + 'Goal').value = v.goal;
-          showToast(`已套用「${v.label}」，記得儲存`, 'info');
+          const key = btn.dataset.preset;
+          const v = PRESETS[key];
+          const cancel = applied === key;
+          if (!applied) before = Object.fromEntries(fields.map(([id]) => { const el = document.getElementById(p + id); return [id, el[prop(el)]]; }));
+          fields.forEach(([id, k]) => { const el = document.getElementById(p + id); el[prop(el)] = cancel ? before[id] : v[k]; });
+          applied = cancel ? null : key;
+          presetButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.preset === applied)));
+          showToast(cancel ? `已取消「${v.label}」` : `已套用「${v.label}」，記得儲存`, 'info');
         };
       });
     }
@@ -2311,6 +2357,8 @@
         const { rules, error } = readRulesForm('set');
         if (error) return showToast(error, 'warning');
         getCurrentClass().rules = rules;
+        delete getCurrentClass().modeBackup;
+        delete getCurrentClass().modeOff;
         selectedStudentIds.clear();
         saveState();
         document.getElementById('boardBody').dataset.view = '';
@@ -3479,13 +3527,27 @@
       document.getElementById('modeList').addEventListener('click', e => {
         const card = e.target.closest('[data-mode-key]');
         if (!card) return;
-        const m = PRESETS[card.dataset.modeKey];
-        getCurrentClass().rules = { ...getRules(), ...Object.fromEntries(PRESET_KEYS.map(k => [k, m[k]])) };
+        const key = card.dataset.modeKey;
+        const m = PRESETS[key];
+        const cls = getCurrentClass();
+        const current = currentPresetKey();
+        const cancel = key === current;
+        if (cancel) {
+          // 回到老師原本的自訂設定；沒有的話回到基本計分（每週、每 5 分一章）
+          const before = cls.modeBackup && presetSignature(cls.modeBackup) !== presetSignature(m) ? cls.modeBackup : BASE_PRESET;
+          cls.rules = { ...getRules(), ...presetValues(before) };
+          delete cls.modeBackup;
+          cls.modeOff = presetSignature(getRules());
+        } else {
+          if (!current) cls.modeBackup = presetValues(getRules());
+          cls.rules = { ...getRules(), ...presetValues(m) };
+          delete cls.modeOff;
+        }
         saveState();
         renderTopControls();
         renderBoard();
-        closeModal('modeModal');
-        showToast(`已切換為「${m.label}」模式`, 'success');
+        openModeModal();
+        showToast(cancel ? `已取消「${m.label}」模式` : `已切換為「${m.label}」模式`, cancel ? 'info' : 'success');
       });
       document.getElementById('modeCustomBtn').addEventListener('click', () => {
         closeModal('modeModal');
@@ -3705,6 +3767,148 @@
       ['groupStamps', '👥 小組榮譽章看板', '[data-corner-toggle="groupStamps"], #groupStampBoard']
     ];
 
+    /** 版面調整：上方可排列與縮放的按鈕 */
+    const HEADER_ITEMS = {
+      kiosk: ['🖐️ 自助打卡', '#openKioskBtn', 1],
+      summary: ['📊 本週結算', '#summaryBtn', 1],
+      newClass: ['➕ 新增/設定新班級', '#openNewClassWizardBtn', 1],
+      settings: ['⚙️ 名單與設定', '#settingsBtn', 1],
+      mode: ['🎯 模式', '#modeBtn', 1],
+      theme: ['🎨 風格', '#themeBtn', 1],
+      sound: ['🔊 音效開關', '#soundToggleBtn', 1],
+      stamps: ['🏅 榮譽章總計', '[data-corner-toggle="stamps"]', 2],
+      groupStamps: ['👥 小組榮譽章看板', '[data-corner-toggle="groupStamps"]', 2]
+    };
+    const BUTTON_SIZES = [[0.85, '小'], [1, '中'], [1.25, '大'], [1.5, '特大']];
+
+    function getHeaderPrefs() {
+      const saved = getLayoutPrefs().header || {};
+      const order = (saved.order || []).filter(k => HEADER_ITEMS[k]);
+      Object.keys(HEADER_ITEMS).forEach(k => { if (!order.includes(k)) order.push(k); });
+      const items = {};
+      order.forEach(k => { items[k] = { row: HEADER_ITEMS[k][2], size: 1, ...(saved.items || {})[k] }; });
+      return { clockSize: saved.clockSize || 100, clockPos: saved.clockPos || 'left', order, items };
+    }
+
+    function setHeaderPrefs(change) {
+      const header = getHeaderPrefs();
+      change(header);
+      getLayoutPrefs().header = header;
+      saveState();
+      applyLayoutPrefs();
+    }
+
+    function applyHeaderPrefs() {
+      const header = getHeaderPrefs();
+      header.order.forEach(key => {
+        const el = document.querySelector(HEADER_ITEMS[key][1]);
+        const { row, size } = header.items[key];
+        document.querySelector(`[data-header-row="${row}"]`).appendChild(el);
+        el.style.zoom = size;
+      });
+      document.querySelectorAll('[data-header-row]').forEach(row =>
+        row.classList.toggle('btn-off', !row.querySelector(':scope > :not(.btn-off):not(.hidden)')));
+
+      const clock = document.getElementById('clockSectionWrap');
+      document.getElementById('kidClockWidget').style.zoom = header.clockSize / 100;
+      clock.style.order = header.clockPos === 'right' ? '2' : '';
+      clock.style.width = header.clockPos === 'top' ? '100%' : '';
+      clock.style.justifyContent = header.clockPos === 'top' ? 'center' : '';
+      clock.style.maxWidth = '100%';
+      document.getElementById('kidClockWidget').style.flex = header.clockPos === 'top' ? '0 1 auto' : '';
+      renderLayoutPanel(header);
+    }
+
+    function renderLayoutPanel(header) {
+      document.getElementById('clockSizeRange').value = header.clockSize;
+      document.getElementById('clockSizeText').textContent = `${header.clockSize}%`;
+      document.getElementById('clockPosSelect').value = header.clockPos;
+      const sizeOptions = current => BUTTON_SIZES.map(([v, t]) => `<option value="${v}" ${v === current ? 'selected' : ''}>${t}</option>`).join('');
+      const sizes = new Set(header.order.map(k => header.items[k].size));
+      const common = sizes.size === 1 ? [...sizes][0] : null;
+      document.getElementById('allSizeSelect').innerHTML = (common ? '' : '<option value="" selected>各自設定</option>') + sizeOptions(common);
+      const shown = getLayoutPrefs().buttons || {};
+      const field = 'px-1.5 py-1 rounded-lg border border-stone-300 bg-white text-sm font-black';
+      const arrow = 'w-8 h-8 rounded-full border-2 border-sky-300 bg-white text-sky-900 font-black disabled:opacity-30';
+      document.getElementById('headerItemList').innerHTML = [1, 2, 3].flatMap(row => {
+        const keys = header.order.filter(k => header.items[k].row === row);
+        return keys.map((k, i) => `
+          <div class="flex items-center gap-1.5 rounded-xl border-2 border-stone-200 bg-stone-50 px-2.5 py-1.5" data-header-item="${k}">
+            <label class="flex items-center gap-2 flex-1 min-w-0 text-sm font-black text-stone-800">
+              <input type="checkbox" data-button-option="${k}" class="w-5 h-5 accent-emerald-600" ${shown[k] === false && k !== 'settings' ? '' : 'checked'} ${k === 'settings' ? 'disabled' : ''} />
+              <span class="truncate">${HEADER_ITEMS[k][0]}</span>
+            </label>
+            <select data-item-row aria-label="排數" class="${field}">${[1, 2, 3].map(n => `<option value="${n}" ${n === row ? 'selected' : ''}>第${n}排</option>`).join('')}</select>
+            <select data-item-size aria-label="大小" class="${field}">${sizeOptions(header.items[k].size)}</select>
+            <button type="button" data-item-move="-1" aria-label="往左" class="${arrow}" ${i === 0 ? 'disabled' : ''}>◀</button>
+            <button type="button" data-item-move="1" aria-label="往右" class="${arrow}" ${i === keys.length - 1 ? 'disabled' : ''}>▶</button>
+          </div>`);
+      }).join('');
+    }
+
+    function toggleLayoutPanel(open) {
+      const panel = document.getElementById('layoutPanel');
+      panel.classList.toggle('hidden', !open);
+      document.body.style.paddingBottom = open ? `${panel.offsetHeight}px` : '';
+      if (open) window.scrollTo(0, 0);
+      else updateDock();
+    }
+
+    function bindLayoutPanelEvents() {
+      document.getElementById('openLayoutPanelBtn').addEventListener('click', () => {
+        document.querySelector('[data-close-modal="settingsModal"]').click();
+        toggleLayoutPanel(true);
+      });
+      document.getElementById('closeLayoutPanelBtn').addEventListener('click', () => {
+        toggleLayoutPanel(false);
+        showToast('版面設定已儲存', 'success');
+      });
+      document.getElementById('resetHeaderBtn').addEventListener('click', () => {
+        delete getLayoutPrefs().header;
+        saveState();
+        applyLayoutPrefs();
+      });
+      document.getElementById('clockSizeRange').addEventListener('input', e =>
+        setHeaderPrefs(h => { h.clockSize = Number(e.target.value); }));
+      document.getElementById('clockPosSelect').addEventListener('change', e =>
+        setHeaderPrefs(h => { h.clockPos = e.target.value; }));
+      document.getElementById('allSizeSelect').addEventListener('change', e => {
+        const size = Number(e.target.value);
+        if (size) setHeaderPrefs(h => h.order.forEach(k => { h.items[k].size = size; }));
+      });
+      const list = document.getElementById('headerItemList');
+      list.addEventListener('change', e => {
+        const key = e.target.closest('[data-header-item]').dataset.headerItem;
+        if (e.target.matches('[data-item-size]')) setHeaderPrefs(h => { h.items[key].size = Number(e.target.value); });
+        if (e.target.matches('[data-item-row]')) setHeaderPrefs(h => {
+          h.items[key].row = Number(e.target.value);
+          h.order = [...h.order.filter(k => k !== key), key];
+        });
+        if (e.target.matches('[data-button-option]')) setButtonVisible(key, e.target.checked);
+      });
+      list.addEventListener('click', e => {
+        const btn = e.target.closest('[data-item-move]');
+        if (!btn) return;
+        const key = btn.closest('[data-header-item]').dataset.headerItem;
+        setHeaderPrefs(h => {
+          const row = h.order.filter(k => h.items[k].row === h.items[key].row);
+          const other = row[row.indexOf(key) + Number(btn.dataset.itemMove)];
+          if (!other) return;
+          const a = h.order.indexOf(key), b = h.order.indexOf(other);
+          [h.order[a], h.order[b]] = [h.order[b], h.order[a]];
+        });
+      });
+    }
+
+    function setButtonVisible(key, visible) {
+      const prefs = getLayoutPrefs();
+      prefs.buttons = { ...prefs.buttons, [key]: visible };
+      // 重新勾選時一併恢復顯示
+      if (visible && key in prefs.visible) prefs.visible[key] = true;
+      saveState();
+      applyLayoutPrefs();
+    }
+
     function applyButtonPrefs() {
       const chosen = getLayoutPrefs().buttons || {};
       OPTIONAL_BUTTONS.forEach(([key, , selector]) => {
@@ -3719,6 +3923,7 @@
 
     function applyLayoutPrefs() {
       applyButtonPrefs();
+      applyHeaderPrefs();
       const prefs = getLayoutPrefs();
       const zone = document.getElementById('topCustomizableZone');
       if (zone && Array.isArray(prefs.order)) {
@@ -3796,13 +4001,9 @@
       document.getElementById('buttonOptions').addEventListener('change', (e) => {
         const key = e.target.dataset.buttonOption;
         if (!key) return;
-        const prefs = getLayoutPrefs();
-        prefs.buttons = { ...prefs.buttons, [key]: e.target.checked };
-        // 重新勾選時一併恢復顯示
-        if (e.target.checked && key in prefs.visible) prefs.visible[key] = true;
-        saveState();
-        applyLayoutPrefs();
+        setButtonVisible(key, e.target.checked);
       });
+      bindLayoutPanelEvents();
       document.getElementById('showAllButtonsBtn').addEventListener('click', () => {
         const prefs = getLayoutPrefs();
         prefs.buttons = {};
