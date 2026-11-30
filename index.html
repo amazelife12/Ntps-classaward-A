@@ -578,11 +578,8 @@
 
       <!-- 中央 / 右側：兒童友善即時日期、星期與時間看板 + 功能按鈕 -->
       <div class="flex flex-wrap items-center gap-2">
-        <!-- 兒童友善超大字日期與時鐘（左上角帶常駐顯示/隱藏控制） -->
+        <!-- 兒童友善超大字日期與時鐘（常駐；要隱藏請到設定區「按鈕顯示」） -->
         <div id="clockSectionWrap" class="relative flex flex-col items-start">
-          <button type="button" data-corner-toggle="clock" class="corner-vis-bar mb-0.5" title="點擊切換顯示或隱藏日期時間">
-            <span>👁️ 日期時間</span>
-          </button>
           <div id="kidClockWidget" class="flex items-center gap-3 bg-gradient-to-r from-emerald-700 via-teal-700 to-emerald-800 border-2 border-amber-300 rounded-2xl px-4 py-1.5 shadow-md select-none" title="現在日期與時間">
             <div class="flex items-center gap-2">
               <span class="text-xl sm:text-2xl">📅</span>
@@ -3680,7 +3677,6 @@
     };
 
     const CORNER_LABELS = {
-      clock: '日期時間',
       toolbar: '加扣分列',
       stamps: '榮譽章總計',
       groupStamps: '小組榮譽章看板',
@@ -3731,11 +3727,6 @@
           if (el) zone.appendChild(el);
         });
       }
-
-      // 1. 日期時間看板
-      const clockEl = document.getElementById('kidClockWidget');
-      const clockVis = prefs.visible.clock !== false;
-      if (clockEl) clockEl.classList.toggle('section-collapsed-body', !clockVis);
 
       // 3. 榮譽章看板（保留左上角標籤，折疊下方卡片）
       const stampsBody = document.getElementById('stampBoard');
