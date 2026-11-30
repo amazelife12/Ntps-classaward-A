@@ -353,13 +353,15 @@
     }
 
     /* 動物榮譽看板卡片 */
-    #stampBoard > div {
+    #stampBoard > div,
+    #groupStampBoard > button {
       border-width: 3px;
       border-radius: 1.5rem;
       box-shadow: 0 4px 0 rgba(20, 83, 45, 0.12);
       transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
-    #stampBoard > div:hover {
+    #stampBoard > div:hover,
+    #groupStampBoard > button:hover {
       transform: translateY(-3px) scale(1.03);
     }
 
@@ -369,7 +371,8 @@
       display: inline-block;
       transition: transform 0.25s ease;
     }
-    #stampBoard > div:hover .animal {
+    #stampBoard > div:hover .animal,
+    #groupStampBoard > button:hover .animal {
       transform: rotate(-8deg) scale(1.15);
     }
 
@@ -498,7 +501,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .magnet-token.magnet-moving, #batchToolbar button, #stampBoard > div, .week-tile, .squirrel-mascot, .over20-track-cell {
+      .magnet-token.magnet-moving, #batchToolbar button, #stampBoard > div, #groupStampBoard > button, .week-tile, .squirrel-mascot, .over20-track-cell {
         transition: none;
         animation: none;
       }
@@ -644,15 +647,21 @@
       <div id="block-stamps" data-block-key="stamps" class="layout-block">
         <!-- 區塊左上角控制列（常駐顯示/隱藏；調整順序時右側出現上下移） -->
         <div class="flex items-center justify-between w-full px-1 mb-1">
-          <button type="button" data-corner-toggle="stamps" class="corner-vis-bar" title="點擊切換顯示或隱藏動物榮譽章看板">
-            <span>👁️ 榮譽章看板</span>
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-corner-toggle="stamps" class="corner-vis-bar" title="點擊切換顯示或隱藏動物榮譽章看板">
+              <span>👁️ 榮譽章看板</span>
+            </button>
+            <button type="button" data-corner-toggle="groupStamps" class="corner-vis-bar" title="點擊切換顯示或隱藏小組榮譽章看板">
+              <span>👁️ 小組榮譽章看板</span>
+            </button>
+          </div>
           <div class="layout-move-controls items-center gap-1 text-xs font-black text-amber-900">
             <button type="button" data-move-block="up" class="px-2.5 py-0.5 rounded-full bg-white border border-amber-300 hover:bg-amber-100">⬆️ 上移</button>
             <button type="button" data-move-block="down" class="px-2.5 py-0.5 rounded-full bg-white border border-amber-300 hover:bg-amber-100">⬇️ 下移</button>
           </div>
         </div>
         <div id="stampBoard" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
+        <div id="groupStampBoard" aria-label="小組榮譽章看板" class="grid gap-2.5 mt-2.5"></div>
       </div>
     </div>
 
@@ -2576,6 +2585,39 @@
       renderBoard();
     }
 
+    /** 小組榮譽章看板：以組員平均分數（無條件捨去）蓋章，人數不同也公平 */
+    function renderGroupStampBoard() {
+      const cls = getCurrentClass();
+      const rules = getRules();
+      const theme = getTheme();
+      const board = document.getElementById('groupStampBoard');
+      board.style.gridTemplateColumns = 'repeat(auto-fit, minmax(170px, 1fr))';
+      const list = getGroups(cls).map(g => {
+        const info = groupStats(g);
+        return { g, ...info, avg: info.total / info.members.length };
+      });
+      if (!list.length) {
+        board.innerHTML = '<button type="button" data-edit-groups class="col-span-full rounded-3xl border-dashed border-sky-400 bg-sky-50 px-4 py-3 text-base font-black text-sky-950">👥 還沒有分組，點這裡設定分組，就會出現小組榮譽章看板</button>';
+        return;
+      }
+      board.innerHTML = list.map(({ g, members, total, selected, avg }) => {
+        const rank = 1 + list.filter(x => x.avg > avg).length;
+        const medal = avg > 0 && rank <= 3 ? ['🥇', '🥈', '🥉'][rank - 1] : '';
+        const stamps = calcStamps(Math.floor(avg), rules);
+        const style = selected ? 'bg-emerald-200 border-emerald-500'
+          : (medal === '🥇' ? 'bg-gradient-to-br from-amber-100 via-yellow-200 to-orange-200 border-amber-500' : 'bg-sky-100 border-white');
+        const main = rules.step ? `🏅 ${stamps} 個章` : (avg > 0 ? `第 ${rank} 名` : '加油');
+        return `
+          <button type="button" data-select-group="${g}" aria-pressed="${selected}" title="點一下選整組，再點一下取消" class="p-2.5 text-center ${style}">
+            <span class="animal" aria-hidden="true">${theme.animals[(g - 1) % 5][0]}</span>
+            <span class="block text-sm font-black text-amber-900/80">${selected ? '✅ ' : ''}${groupName(g)} ${medal}</span>
+            <span class="block text-xl font-black text-stone-800 mt-0.5">${main}</span>
+            <span class="block text-xs font-bold text-stone-600">平均 ${avg.toFixed(1)} 分｜合計 ${total} 分</span>
+            <span class="flex flex-wrap justify-center gap-1 mt-1.5">${members.map(s => `<span title="${escapeHtml(s.name)}" class="min-w-[26px] px-1 rounded-full bg-white border border-amber-300 text-sm font-black text-stone-800">${s.seat}</span>`).join('')}</span>
+          </button>`;
+      }).join('');
+    }
+
     function renderBoard() {
       const cls = getCurrentClass();
       const body = document.getElementById('boardBody');
@@ -2724,6 +2766,7 @@
           </div>`;
       }).join('');
 
+      renderGroupStampBoard();
       renderModeBanner();
 
       document.getElementById('weekWarn').classList.toggle('hidden', !(cls.term && appState.currentWeek !== getTodayWeek()));
@@ -3306,7 +3349,8 @@
         openModal('batchDetailModal');
       }
 
-      ['groupChips', 'boardBody'].forEach(id => document.getElementById(id).addEventListener('click', e => {
+      ['groupChips', 'boardBody', 'groupStampBoard'].forEach(id => document.getElementById(id).addEventListener('click', e => {
+        if (e.target.closest('[data-edit-groups]')) return document.getElementById('editGroupBtn').click();
         const btn = e.target.closest('[data-select-group]');
         if (btn) toggleGroup(Number(btn.dataset.selectGroup));
       }));
@@ -3619,7 +3663,7 @@
     // ==================== 各區塊左上角獨立顯示/隱藏 & 順序調整 ====================
     const DEFAULT_LAYOUT_PREFS = {
       order: ['toolbar', 'stamps'],
-      visible: { clock: true, toolbar: true, stamps: true, stats: true, groups: true },
+      visible: { clock: true, toolbar: true, stamps: true, groupStamps: true, stats: true, groups: true },
       compact: false
     };
 
@@ -3627,6 +3671,7 @@
       clock: '日期時間',
       toolbar: '加扣分列',
       stamps: '榮譽章看板',
+      groupStamps: '小組榮譽章看板',
       stats: '本週統計',
       groups: '分組快捷列'
     };
@@ -3657,6 +3702,9 @@
       const stampsBody = document.getElementById('stampBoard');
       const stampsVis = prefs.visible.stamps !== false;
       if (stampsBody) stampsBody.classList.toggle('section-collapsed-body', !stampsVis);
+
+      // 4. 小組榮譽章看板（可獨立顯示/隱藏）
+      document.getElementById('groupStampBoard').classList.toggle('section-collapsed-body', prefs.visible.groupStamps === false);
 
       // 更新每個區塊左上角按鈕的文字與外觀
       document.querySelectorAll('[data-corner-toggle]').forEach(btn => {
