@@ -489,6 +489,35 @@
     }
 
 
+    /* 自助打卡：一排 10 人，30 人以內三排一次看完 */
+    #studentKioskModal { padding: 8px; }
+    #studentKioskModal > div { max-width: none; height: calc(100vh - 16px); height: calc(100dvh - 16px); max-height: none; }
+    #studentKioskModal .kiosk-grid-wrap { padding: 8px; min-height: 0; display: flex; flex-direction: column; }
+    #kioskStudentGrid { flex: 1 0 auto; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); grid-template-rows: repeat(var(--kiosk-rows, 3), minmax(min-content, 1fr)); gap: 6px; }
+    #kioskStudentGrid > * { min-width: 0; max-height: 220px; padding: 4px 3px; border-radius: .9rem; justify-content: center; container-type: inline-size; }
+    .kiosk-seat-no { width: 2rem; height: 2rem; flex: none; font-size: 1rem; }
+    .kiosk-name { width: 100%; margin-top: 2px; font-size: 1.125rem; font-size: clamp(.9rem, 17cqw, 1.6rem); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kiosk-chip { max-width: 100%; margin-top: 3px; padding: 2px 6px; font-size: .75rem; font-size: clamp(.7rem, 10cqw, 1rem); line-height: 1.3; }
+    .kiosk-sub { font-size: .7rem; font-size: clamp(.65rem, 8.5cqw, .875rem); font-weight: 700; line-height: 1.3; margin-top: 1px; }
+    .kiosk-task-list { width: 100%; margin-top: 3px; display: flex; flex-direction: column; gap: 3px; }
+    #kioskStudentGrid .kiosk-task-btn { width: 100%; padding: 4px 2px; border-radius: .6rem; font-size: .75rem; font-size: clamp(.7rem, 10cqw, 1rem); line-height: 1.2; }
+    /* 螢幕高度較小（筆電、平板橫放）時，壓縮上下區塊，把空間留給三排姓名 */
+    @media (max-height: 850px) {
+      #studentKioskModal .kiosk-head { padding-top: 4px; padding-bottom: 4px; row-gap: 2px; }
+      #studentKioskModal .kiosk-time { font-size: clamp(2.25rem, min(7vw, 8vh), 4.5rem); }
+      #studentKioskModal .kiosk-date, #studentKioskModal .kiosk-date-icon { font-size: 1.25rem; }
+      #studentKioskModal .kiosk-week, #studentKioskModal .kiosk-period { font-size: 1rem; }
+      #studentKioskModal #kioskModalSubtitle, #studentKioskModal .kiosk-foot { display: none; }
+      #studentKioskModal .kiosk-taskbar { padding-top: 5px; padding-bottom: 5px; }
+      #studentKioskModal #kioskExpiredBanner { padding-top: 4px; padding-bottom: 4px; font-size: .95rem; }
+      .kiosk-seat-no { width: 1.65rem; height: 1.65rem; font-size: .875rem; }
+    }
+    @media (min-height: 720px) { #kioskStudentGrid .kiosk-task-btn { padding-top: 9px; padding-bottom: 9px; } }
+    /* 手機直放：螢幕太窄放不下 10 欄，改為一排 5 人 */
+    @media (max-width: 700px) {
+      #kioskStudentGrid { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: min-content; }
+    }
+
     /* 學生自助打卡視窗樣式 */
     .kiosk-seat-btn {
       transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s ease, box-shadow 0.15s ease;
@@ -1379,7 +1408,7 @@
       </div>
 
       <!-- 任務選擇大按鈕列 + 時間狀態徽章 -->
-      <div class="px-5 py-3 bg-amber-50 border-b-2 border-amber-200 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="kiosk-taskbar px-5 py-3 bg-amber-50 border-b-2 border-amber-200 flex flex-wrap items-center justify-between gap-2.5">
         <div id="kioskTaskTabs" class="flex flex-wrap items-center gap-2.5">
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -1398,13 +1427,13 @@
       </div>
 
       <!-- 全班座號大按鈕網格（一鍵點選打卡，超過時間自動鎖定禁用） -->
-      <div class="p-4 sm:p-5 overflow-y-auto flex-1 bg-gradient-to-b from-emerald-50/40 to-amber-50/40">
-        <div id="kioskStudentGrid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-2.5 sm:gap-3">
+      <div class="kiosk-grid-wrap overflow-y-auto flex-1 bg-gradient-to-b from-emerald-50/40 to-amber-50/40">
+        <div id="kioskStudentGrid">
         </div>
       </div>
 
       <!-- 底部溫馨提示 -->
-      <div class="px-5 py-2.5 bg-stone-100 border-t border-stone-200 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-stone-600">
+      <div class="kiosk-foot px-5 py-1.5 bg-stone-100 border-t border-stone-200 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-stone-600">
         <span>💡 每人每天每項限打卡一次；按錯了在開放時間內再按一次即可取消。超過截止時間自動鎖定。</span>
         <span id="kioskLiveClockText" class="font-black text-teal-800"></span>
       </div>
@@ -4880,34 +4909,36 @@
           disabled: false,
           card: 'bg-white hover:bg-amber-50 border-amber-300 text-stone-800',
           chip: 'bg-amber-100 border-amber-400 text-amber-950',
-          text: multi ? `${label} +${ptsOf(t.name)}` : `點我 +${ptsOf(t.name)} (${getStudentScore(stu.id)}${getTheme().icon})`,
-          hint: ''
+          text: multi ? `${label} +${ptsOf(t.name)}` : `點我 +${ptsOf(t.name)}`,
+          hint: multi ? '' : `目前 ${getStudentScore(stu.id)}${getTheme().icon}`
         };
       };
 
-      document.getElementById('kioskStudentGrid').innerHTML = students.map(stu => {
+      const grid = document.getElementById('kioskStudentGrid');
+      grid.style.setProperty('--kiosk-rows', Math.max(3, Math.ceil(students.length / 10)));
+      grid.innerHTML = students.map(stu => {
         const views = shown.map((t, i) => ({ t, ...taskView(stu, t, i) }));
         const head = `
-          <div class="w-9 h-9 rounded-full flex items-center justify-center font-black text-base text-white shadow-2xs mag-c${stu.colorIndex % 8}">${stu.seat}</div>
-          <div class="font-black text-base sm:text-lg mt-1 truncate w-full">${escapeHtml(stu.name)}</div>`;
+          <div class="kiosk-seat-no rounded-full flex items-center justify-center font-black text-white shadow-2xs mag-c${stu.colorIndex % 8}">${stu.seat}</div>
+          <div class="kiosk-name font-black" title="${escapeHtml(stu.name)}">${escapeHtml(stu.name)}</div>`;
         if (!multi) {
           const v = views[0];
           return `
             <button type="button" data-kiosk-stu="${stu.id}" data-kiosk-task="${v.t.id}" ${v.disabled ? 'disabled' : ''}
-              class="kiosk-seat-btn p-3 rounded-2xl border-3 text-center flex flex-col items-center justify-center shadow-xs ${v.card} ${v.disabled ? 'cursor-not-allowed' : 'cursor-pointer'}">
+              class="kiosk-seat-btn border-3 text-center flex flex-col items-center justify-center shadow-xs ${v.card} ${v.disabled ? 'cursor-not-allowed' : 'cursor-pointer'}">
               ${head}
-              <div class="mt-1 text-xs font-black px-2.5 py-0.5 rounded-full border ${v.chip}">${v.text}</div>
-              ${v.hint ? `<div class="text-[11px] font-bold mt-0.5">${v.hint}</div>` : ''}
+              <div class="kiosk-chip font-black rounded-full border ${v.chip}">${v.text}</div>
+              ${v.hint ? `<div class="kiosk-sub">${v.hint}</div>` : ''}
             </button>`;
         }
         const allDone = views.every(v => hasAddedToday(stu.id, v.t.name));
         return `
-          <div class="p-2 rounded-2xl border-3 text-center flex flex-col items-center shadow-xs ${allDone ? 'bg-emerald-50 border-emerald-400' : 'bg-white border-amber-300'} text-stone-800">
+          <div class="border-3 text-center flex flex-col items-center shadow-xs ${allDone ? 'bg-emerald-50 border-emerald-400' : 'bg-white border-amber-300'} text-stone-800">
             ${head}
-            <div class="w-full mt-1 space-y-1.5">
+            <div class="kiosk-task-list">
               ${views.map(v => `
                 <button type="button" data-kiosk-stu="${stu.id}" data-kiosk-task="${v.t.id}" ${v.disabled ? 'disabled' : ''} title="${v.hint}"
-                  class="kiosk-task-btn w-full px-1.5 py-2 rounded-xl border-2 text-sm font-black leading-tight ${v.chip} ${v.disabled ? 'cursor-not-allowed opacity-80' : 'cursor-pointer'}">${v.text}${v.hint ? '<span class="block text-[10px] font-bold">再按取消</span>' : ''}</button>`).join('')}
+                  class="kiosk-task-btn border-2 font-black ${v.chip} ${v.disabled ? 'cursor-not-allowed opacity-80' : 'cursor-pointer'}">${v.text}${v.hint ? '<span class="block text-[10px] font-bold">再按取消</span>' : ''}</button>`).join('')}
             </div>
           </div>`;
       }).join('');
