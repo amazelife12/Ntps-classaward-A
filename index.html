@@ -508,6 +508,35 @@
       display: none !important;
     }
 
+    /* 版面調整中：按鈕可直接拖曳排列 */
+    body.layout-dragging [data-header-row] {
+      min-height: 42px;
+      padding: 2px 6px;
+      border: 2px dashed #38bdf8;
+      border-radius: 14px;
+      background: rgba(224, 242, 254, 0.6);
+    }
+    body.layout-dragging [data-header-row].btn-off { display: flex !important; }
+    body.layout-dragging [data-header-row]:not(:has(> :not(.btn-off):not(.hidden)))::after {
+      content: '可拖按鈕到這一排';
+      font-size: 12px;
+      font-weight: 900;
+      color: #0369a1;
+    }
+    body.layout-dragging [data-header-row] > * {
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    body.layout-dragging [data-header-row] > .is-dragging {
+      cursor: grabbing;
+      opacity: 0.65;
+      outline: 3px solid #0284c7;
+      outline-offset: 2px;
+      transition: none;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .magnet-token.magnet-moving, #batchToolbar button, #stampBoard > div, #groupStampBoard > button, .week-tile, .squirrel-mascot, .over20-track-cell {
         transition: none;
@@ -914,7 +943,7 @@
           <select id="allSizeSelect" class="px-2 py-1 rounded-lg border-2 border-stone-300 bg-white"></select>
         </label>
       </div>
-      <p class="text-xs font-bold text-stone-500 pb-1.5">勾選＝顯示；「排」決定在第幾排；◀ ▶ 調整同一排的左右順序。</p>
+      <p class="text-xs font-bold text-stone-500 pb-1.5">👆 直接按住上方的按鈕拖曳，就能換順序或換排。下方也可勾選顯示、選大小，或用「排」與 ◀ ▶ 調整。</p>
       <div id="headerItemList" class="grid grid-cols-1 lg:grid-cols-2 gap-2"></div>
     </div>
   </div>
@@ -3849,12 +3878,71 @@
     function toggleLayoutPanel(open) {
       const panel = document.getElementById('layoutPanel');
       panel.classList.toggle('hidden', !open);
+      document.body.classList.toggle('layout-dragging', open);
       document.body.style.paddingBottom = open ? `${panel.offsetHeight}px` : '';
       if (open) window.scrollTo(0, 0);
       else updateDock();
     }
 
+    /** 版面調整中，直接拖曳上方按鈕（滑鼠與觸控皆可） */
+    function bindHeaderDrag() {
+      const area = document.getElementById('headerButtons');
+      const editing = () => document.body.classList.contains('layout-dragging');
+      let dragged = null;
+
+      const move = e => {
+        if (!dragged) return;
+        const row = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-header-row]');
+        if (!row) return;
+        // 插到游標後面的第一顆按鈕之前；沒有就放到最後
+        const next = [...row.children].find(el => {
+          if (el === dragged) return false;
+          const r = el.getBoundingClientRect();
+          return r.width > 0 && (e.clientY < r.top || (e.clientY <= r.bottom && e.clientX < r.left + r.width / 2));
+        }) || null;
+        if (dragged.parentElement !== row || dragged.nextElementSibling !== next) row.insertBefore(dragged, next);
+      };
+
+      const drop = () => {
+        if (!dragged) return;
+        dragged.classList.remove('is-dragging');
+        dragged = null;
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', drop);
+        window.removeEventListener('pointercancel', drop);
+        setHeaderPrefs(h => {
+          const order = [];
+          area.querySelectorAll('[data-header-row]').forEach(row => [...row.children].forEach(el => {
+            const key = Object.keys(HEADER_ITEMS).find(k => el.matches(HEADER_ITEMS[k][1]));
+            if (!key) return;
+            order.push(key);
+            h.items[key].row = Number(row.dataset.headerRow);
+          }));
+          h.order = order;
+        });
+      };
+
+      area.addEventListener('pointerdown', e => {
+        const el = e.target.closest('[data-header-row] > *');
+        if (!editing() || !el || e.button !== 0) return;
+        e.preventDefault();
+        dragged = el;
+        el.classList.add('is-dragging');
+        window.addEventListener('pointermove', move);
+        window.addEventListener('pointerup', drop);
+        window.addEventListener('pointercancel', drop);
+      });
+
+      // 排列時按鈕不執行原本功能
+      area.addEventListener('click', e => {
+        if (!editing()) return;
+        e.preventDefault();
+        e.stopPropagation();
+      }, true);
+    }
+
     function bindLayoutPanelEvents() {
+      bindHeaderDrag();
       document.getElementById('openLayoutPanelBtn').addEventListener('click', () => {
         document.querySelector('[data-close-modal="settingsModal"]').click();
         toggleLayoutPanel(true);
