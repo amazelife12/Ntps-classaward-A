@@ -1580,34 +1580,47 @@
       ...(r.deduct || DEDUCT_ITEMS).map(n => item('deduct', n, false)),
       ...(r.charge || ['整理書櫃', '幫忙擦黑板', '補交作業']).map(n => item('charge', n, false))
     ];
-    const DEFAULT_RULES = { mode: 'week', step: 5, count: 'enter', star: false, progress: false, groupRace: false, noDeduct: false, goal: 0, slots: 20, view: 'grid', items: legacyItems({}) };
+    const DEFAULT_RULES = { mode: 'week', step: 5, count: 'enter', star: false, progress: false, groupRace: false, noDeduct: false, goal: 0, slots: 20, view: 'grid', base: 0, items: legacyItems({}) };
     const THEMES = {
       forest: { label: '森林樂園', place: '森林樂園', mascot: '🐿️', icon: '🌰', unit: '松果', station: '🌳 樹洞充電站', start: ['🌱', '橡果種子'], king: '松鼠王', champ: '楠梓松鼠王',
-        animals: [['🐣', '森林小雞'], ['🐰', '跳跳白兔'], ['🐻', '暖暖棕熊'], ['🦊', '聰明小狐'], ['🦉', '智慧貓頭鷹']], footer: '🌲🐿️🌰🍄🌿🐣🐰🐻🦊🌻🍀🌈' },
+        animals: [['🐣', '森林小雞'], ['🐰', '跳跳白兔'], ['🐻', '暖暖棕熊'], ['🦊', '聰明小狐'], ['🦉', '智慧貓頭鷹'],
+          ['🦌', '優雅小鹿'], ['🐸', '快樂青蛙'], ['🐼', '圓滾熊貓'], ['🐨', '抱樹無尾熊'], ['🐯', '勇氣小虎'], ['🦁', '威風獅子'], ['🐘', '智慧大象']], footer: '🌲🐿️🌰🍄🌿🐣🐰🐻🦊🌻🍀🌈' },
       ocean: { label: '海洋探險', place: '海洋世界', mascot: '🐳', icon: '🐚', unit: '貝殼', station: '🪸 珊瑚充電站', start: ['🫧', '小泡泡'], king: '鯨魚王', champ: '深海鯨魚王',
-        animals: [['🐠', '熱帶小魚'], ['🦀', '活力螃蟹'], ['🐢', '穩健海龜'], ['🐬', '聰明海豚'], ['🐙', '智多章魚']], footer: '🌊🐳🐚🐠🦀🐢🐬🐙⭐⚓🏝️⛵' },
+        animals: [['🐠', '熱帶小魚'], ['🦀', '活力螃蟹'], ['🐢', '穩健海龜'], ['🐬', '聰明海豚'], ['🐙', '智多章魚'],
+          ['🐡', '氣球河豚'], ['🦑', '靈巧花枝'], ['🦐', '跳跳小蝦'], ['🐚', '漂亮海螺'], ['🦞', '大力龍蝦'], ['🦈', '勇敢鯊魚'], ['🧜', '海洋精靈']], footer: '🌊🐳🐚🐠🦀🐢🐬🐙⭐⚓🏝️⛵' },
       sakura: { label: '櫻花甜點', place: '甜點花園', mascot: '🦄', icon: '🌸', unit: '花瓣', station: '🍯 蜂蜜充電站', start: ['🌱', '小花苞'], king: '獨角獸', champ: '夢幻獨角獸',
-        animals: [['🍓', '草莓寶寶'], ['🧁', '杯子蛋糕'], ['🍩', '甜甜圈'], ['🍭', '彩虹棒棒糖'], ['🎂', '慶祝蛋糕']], footer: '🌸🦄🍓🧁🍩🍭🌷🦋🎀🍰🌈💖' },
+        animals: [['🍓', '草莓寶寶'], ['🧁', '杯子蛋糕'], ['🍩', '甜甜圈'], ['🍭', '彩虹棒棒糖'], ['🎂', '慶祝蛋糕'],
+          ['🍪', '香脆餅乾'], ['🍮', '滑嫩布丁'], ['🍦', '牛奶霜淇淋'], ['🍒', '甜蜜櫻桃'], ['🍫', '濃濃巧克力'], ['🍑', '蜜桃仙子'], ['🍨', '繽紛聖代']], footer: '🌸🦄🍓🧁🍩🍭🌷🦋🎀🍰🌈💖' },
       space: { label: '星空冒險', place: '星際基地', mascot: '🚀', icon: '⭐', unit: '星星', station: '🔋 太空補給站', start: ['🌍', '地球出發'], king: '艦長', champ: '銀河艦長',
-        animals: [['🌙', '登月新手'], ['🛰️', '衛星巡航'], ['☄️', '彗星飛手'], ['🪐', '土星探險家'], ['🌌', '星雲達人']], footer: '🚀🌙⭐🪐🛰️☄️🌍👽🌟🔭🌌✨' },
+        animals: [['🌙', '登月新手'], ['🛰️', '衛星巡航'], ['☄️', '彗星飛手'], ['🪐', '土星探險家'], ['🌌', '星雲達人'],
+          ['🛸', '飛碟駕駛'], ['👽', '外星朋友'], ['🔭', '觀星專家'], ['🌠', '流星獵人'], ['☀️', '太陽勇士'], ['🌟', '超新星'], ['🌈', '宇宙彩虹']], footer: '🚀🌙⭐🪐🛰️☄️🌍👽🌟🔭🌌✨' },
       simple: { label: '清爽簡約', place: '榮譽榜', mascot: '🏆', icon: '分', unit: '分', station: '🔋 加油區', start: ['⚪', '起點'], king: '榮譽王', champ: '超級榮譽王',
-        animals: [['🥉', '銅級'], ['🥈', '銀級'], ['🥇', '金級'], ['🎖️', '菁英'], ['💎', '鑽石']], footer: '🏅 📘 ✏️ 🎯 🏆' },
+        animals: [['🥉', '銅級'], ['🥈', '銀級'], ['🥇', '金級'], ['🎖️', '菁英'], ['💎', '鑽石'],
+          ['⭐', '明日之星'], ['🌟', '閃耀之星'], ['🔥', '熱血高手'], ['🎯', '精準達人'], ['⚡', '閃電高手'], ['💫', '卓越非凡'], ['🌈', '傳奇']], footer: '🏅 📘 ✏️ 🎯 🏆' },
       dino: { label: '恐龍時代', place: '恐龍谷', mascot: '🦖', icon: '🦴', unit: '化石', station: '🌋 火山能量站', start: ["🥚", "恐龍蛋"], king: '暴龍王', champ: '霸氣暴龍王',
-        animals: [["🐣", "破殼寶寶"], ["🦎", "靈活蜥蜴"], ["🐊", "勇猛鱷龍"], ["🦕", "長頸龍"], ["🐉", "飛天翼龍"]], footer: '🦖🦕🌋🥚🦴🌿🌴🐊🦎☄️⛰️🍃' },
+        animals: [["🐣", "破殼寶寶"], ["🦎", "靈活蜥蜴"], ["🐊", "勇猛鱷龍"], ["🦕", "長頸龍"], ["🐉", "飛天翼龍"],
+          ['🐢', '遠古海龜'], ['🐍', '遠古巨蛇'], ['🦏', '三角龍'], ['🦅', '天空霸主'], ['🐘', '猛瑪象'], ['🦴', '化石大師'], ['🌋', '火山勇士']], footer: '🦖🦕🌋🥚🦴🌿🌴🐊🦎☄️⛰️🍃' },
       sports: { label: '運動競技', place: '運動會場', mascot: '🏆', icon: '🏅', unit: '金幣', station: '🥤 補給站', start: ["🏁", "起跑線"], king: '冠軍王', champ: '全能冠軍王',
-        animals: [["👟", "起步選手"], ["⚽", "足球好手"], ["🏀", "籃球高手"], ["🏸", "羽球健將"], ["🏊", "游泳名將"]], footer: '⚽🏀🏸🏓⚾🎾🏐🏊🚴🏃🥇🏟️' },
+        animals: [["👟", "起步選手"], ["⚽", "足球好手"], ["🏀", "籃球高手"], ["🏸", "羽球健將"], ["🏊", "游泳名將"],
+          ['🏓', '桌球快手'], ['⚾', '棒球強打'], ['🎾', '網球好手'], ['🏐', '排球健將'], ['🚴', '單車選手'], ['🤸', '體操明星'], ['🥋', '武術高手']], footer: '⚽🏀🏸🏓⚾🎾🏐🏊🚴🏃🥇🏟️' },
       winter: { label: '冬季雪國', place: '雪花村', mascot: '⛄', icon: '❄️', unit: '雪花', station: '🔥 暖爐加油站', start: ["🌨️", "初雪"], king: '雪王', champ: '冰雪雪人王',
-        animals: [["🧤", "暖暖手套"], ["🐧", "搖擺企鵝"], ["🦌", "森林麋鹿"], ["🐻‍❄️", "北極熊"], ["🎄", "聖誕樹"]], footer: '❄️⛄🎄🐧🦌🧣🧤🎁🔔⛷️🌟🛷' },
+        animals: [["🧤", "暖暖手套"], ["🐧", "搖擺企鵝"], ["🦌", "森林麋鹿"], ["🐻‍❄️", "北極熊"], ["🎄", "聖誕樹"],
+          ['❄️', '六角雪花'], ['⛸️', '滑冰好手'], ['🎿', '滑雪高手'], ['🛷', '雪橇快手'], ['🦉', '白色雪鴞'], ['🎁', '驚喜禮物'], ['🎅', '聖誕老公公']], footer: '❄️⛄🎄🐧🦌🧣🧤🎁🔔⛷️🌟🛷' },
       farm: { label: '快樂農場', place: '開心農場', mascot: '🐮', icon: '🥕', unit: '蘿蔔', station: '🌾 穀倉補給站', start: ["🌰", "小種子"], king: '場長', champ: '金牌農場長',
-        animals: [["🐥", "小雞"], ["🐷", "圓圓小豬"], ["🐑", "綿綿羊"], ["🐴", "奔跑小馬"], ["🐮", "乳牛"]], footer: '🐮🐷🐑🐥🐴🥕🌽🍅🌻🚜🌾🍎' },
+        animals: [["🐥", "小雞"], ["🐷", "圓圓小豬"], ["🐑", "綿綿羊"], ["🐴", "奔跑小馬"], ["🐮", "乳牛"],
+          ['🐇', '蹦跳兔子'], ['🦆', '划水鴨子'], ['🐓', '早起公雞'], ['🐐', '活力山羊'], ['🐕', '牧羊犬'], ['🚜', '拖拉機手'], ['🌻', '向日葵']], footer: '🐮🐷🐑🐥🐴🥕🌽🍅🌻🚜🌾🍎' },
       magic: { label: '魔法學院', place: '魔法城堡', mascot: '🧙', icon: '🔮', unit: '魔法石', station: '🧪 魔藥補給站', start: ["🕯️", "新生入學"], king: '大法師', champ: '傳奇大法師',
-        animals: [["🪄", "見習生"], ["🦉", "信使貓頭鷹"], ["📜", "咒語高手"], ["🧹", "飛天好手"], ["🐲", "馴龍高手"]], footer: '🏰🧙🪄🔮✨📜🦉🧹🐲🌙⭐🧪' },
+        animals: [["🪄", "見習生"], ["🦉", "信使貓頭鷹"], ["📜", "咒語高手"], ["🧹", "飛天好手"], ["🐲", "馴龍高手"],
+          ['⭐', '星光學徒'], ['🔮', '水晶占卜師'], ['🧪', '魔藥達人'], ['🦄', '獨角獸夥伴'], ['🧚', '精靈使者'], ['⚡', '閃電法師'], ['🏰', '城堡守護者']], footer: '🏰🧙🪄🔮✨📜🦉🧹🐲🌙⭐🧪' },
       market: { label: '台灣夜市', place: '熱鬧夜市', mascot: '🧋', icon: '🪙', unit: '銅板', station: '🏮 燈籠加油站', start: ["🎫", "入場券"], king: '夜市王', champ: '人氣夜市王',
-        animals: [["🍡", "糖葫蘆"], ["🥟", "熱煎包"], ["🍢", "關東煮"], ["🍧", "清涼剉冰"], ["🧋", "珍珠奶茶"]], footer: '🏮🧋🍢🍡🥟🍧🌽🎯🎈🦑🍗🪀' },
+        animals: [["🍡", "糖葫蘆"], ["🥟", "熱煎包"], ["🍢", "關東煮"], ["🍧", "清涼剉冰"], ["🧋", "珍珠奶茶"],
+          ['🍗', '香酥雞排'], ['🌽', '碳烤玉米'], ['🍜', '熱呼湯麵'], ['🍤', '酥炸鮮蝦'], ['🎯', '射靶高手'], ['🎈', '氣球達人'], ['🏮', '燈籠大師']], footer: '🏮🧋🍢🍡🥟🍧🌽🎯🎈🦑🍗🪀' },
       bug: { label: '昆蟲花園', place: '昆蟲花園', mascot: '🦋', icon: '🍯', unit: '花蜜', station: '🍃 樹葉休息站', start: ["🥚", "小蟲卵"], king: '蝴蝶王', champ: '彩翼蝴蝶王',
-        animals: [["🐛", "毛毛蟲"], ["🐜", "勤勞螞蟻"], ["🐞", "幸運瓢蟲"], ["🐝", "忙碌蜜蜂"], ["🪲", "帥氣甲蟲"]], footer: '🦋🐝🐞🐛🐜🪲🌼🌷🍄🌿🌻🐌' },
+        animals: [["🐛", "毛毛蟲"], ["🐜", "勤勞螞蟻"], ["🐞", "幸運瓢蟲"], ["🐝", "忙碌蜜蜂"], ["🪲", "帥氣甲蟲"],
+          ['🦗', '唱歌蟋蟀'], ['🐌', '慢慢蝸牛'], ['🕷️', '織網蜘蛛'], ['✨', '螢光精靈'], ['🌼', '雛菊守衛'], ['🌻', '葵花勇士'], ['🌈', '彩虹使者']], footer: '🦋🐝🐞🐛🐜🪲🌼🌷🍄🌿🌻🐌' },
       autumn: { label: '秋日豐收', place: '楓葉小徑', mascot: '🦊', icon: '🍁', unit: '楓葉', station: '🍂 落葉休息站', start: ["🌱", "新芽"], king: '豐收王', champ: '金秋豐收王',
-        animals: [["🌰", "圓栗子"], ["🍄", "小蘑菇"], ["🍎", "紅蘋果"], ["🎃", "大南瓜"], ["🦔", "小刺蝟"]], footer: '🍁🍂🦊🦔🌰🍄🎃🍎🌾🍇🐿️🌕' }
+        animals: [["🌰", "圓栗子"], ["🍄", "小蘑菇"], ["🍎", "紅蘋果"], ["🎃", "大南瓜"], ["🦔", "小刺蝟"],
+          ['🍐', '香甜梨子'], ['🍇', '紫色葡萄'], ['🌽', '金黃玉米'], ['🍠', '烤地瓜'], ['🐿️', '勤勞松鼠'], ['🦌', '秋林小鹿'], ['🌕', '中秋圓月']], footer: '🍁🍂🦊🦔🌰🍄🎃🍎🌾🍇🐿️🌕' }
     };
     const getThemeKey = (cls = getCurrentClass()) => (THEMES[cls.theme] ? cls.theme : 'forest');
     const getTheme = () => THEMES[getThemeKey()];
@@ -1631,7 +1644,7 @@
       document.getElementById('themeList').innerHTML = Object.entries(THEMES).map(([k, t]) => `
         <button type="button" class="theme-card" data-theme-key="${k}" aria-pressed="${k === getThemeKey()}">
           <div class="text-base font-black text-stone-800">${t.mascot} ${t.label}</div>
-          <div class="text-xl mt-1">${t.animals.map(a => a[0]).join(' ')}</div>
+          <div class="text-lg mt-1 leading-snug">${t.animals.map(a => a[0]).join(' ')}</div>
           <div class="mt-2 grid grid-cols-5 h-5 rounded-lg overflow-hidden border border-stone-200">${[0, 1, 2, 3, 4].map(i => `<span style="background:${THEME_SWATCH[k][i]}"></span>`).join('')}</div>
         </button>`).join('');
       openModal('themeModal');
@@ -1657,6 +1670,13 @@
     const boardLimit = (rules = getRules()) => rules.slots || 20;
     /** 加分板分區與角色升級的間隔 */
     const zoneUnit = (rules = getRules()) => rules.step || Math.max(1, Math.ceil(boardLimit(rules) / 4));
+    /** 第 n 區（1 起）的角色：每區一個不重複的角色；超過角色數時依序分配給相鄰區 */
+    function zoneAnimal(n, theme = getTheme(), rules = getRules()) {
+      const list = theme.animals;
+      const zones = Math.ceil(boardLimit(rules) / zoneUnit(rules));
+      const index = zones <= list.length ? n - 1 : Math.floor((n - 1) * list.length / zones);
+      return list[Math.max(0, Math.min(list.length - 1, index))];
+    }
     /** 套用模式時保留班級自訂的蓋章間隔（模式只決定要不要蓋章） */
     function applyModeValues(cls, values) {
       const rules = getRules(cls);
@@ -1678,7 +1698,7 @@
 
     const getRules = (cls = getCurrentClass()) => {
       const r = cls.rules || {};
-      return { ...DEFAULT_RULES, ...r, count: r.count || 'enter', slots: r.slots || 20, view: r.view || 'grid', items: r.items || legacyItems(r) };
+      return { ...DEFAULT_RULES, ...r, count: r.count || 'enter', slots: r.slots || 20, view: r.view || 'grid', base: r.base || 0, items: r.items || legacyItems(r) };
     };
 
     /** 章數上限：加分格內的區數，超過滿分再多 1 個 */
@@ -1916,12 +1936,12 @@
 
     /** 本結算期累計到指定週次的分數 */
     function periodScore(studentId, week = appState.currentWeek) {
-      const mode = getRules().mode;
-      if (mode === 'week') return weekPoints(studentId, week);
+      const { mode, base } = getRules();
+      if (mode === 'week') return base + weekPoints(studentId, week);
       const key = periodKey(week, mode);
       return Object.keys(getCurrentClass().weeklyLogs || {}).map(Number)
         .filter(no => no <= week && periodKey(no, mode) === key)
-        .reduce((sum, no) => sum + weekPoints(studentId, no), 0);
+        .reduce((sum, no) => sum + weekPoints(studentId, no), base);
     }
 
     /** 加分板上顯示的分數；換獎模式只顯示本輪分數 */
@@ -1961,11 +1981,11 @@
           const members = cls.students.filter(s => (s.group || 0) === g);
           return { g, avg: members.reduce((a, s) => a + periodScore(s.id), 0) / members.length };
         }).sort((a, b) => b.avg - a.avg);
-        const medal = r => r.avg > 0 ? (['🥇', '🥈', '🥉'][ranks.filter(o => o.avg > r.avg).length] || '') : '';
+        const medal = r => r.avg > rules.base ? (['🥇', '🥈', '🥉'][ranks.filter(o => o.avg > r.avg).length] || '') : '';
         lines.push(`<span class="text-2xl">👥 小組競賽</span> <span class="text-xs">（${label}平均）</span> ` + (ranks.length ? ranks.map(r => chip(`${medal(r)} ${groupName(r.g)} ${r.avg.toFixed(1)}分`)).join('') : '<span>請先按加分板上方的「✏️ 設定分組」</span>'));
       }
       if (rules.goal > 0) {
-        const sum = cls.students.reduce((a, s) => a + periodScore(s.id), 0);
+        const sum = cls.students.reduce((a, s) => a + periodScore(s.id) - rules.base, 0);
         const pct = Math.max(0, Math.min(100, Math.round(sum / rules.goal * 100)));
         lines.push(`<span class="text-2xl">🤝 全班合作目標</span> <span>${label} ${sum} / ${rules.goal} 分 ${sum >= rules.goal ? '🎉 達成！' : `還差 ${rules.goal - sum} 分`}</span>
           <div class="mt-1 h-4 rounded-full bg-white border-2 border-amber-400 overflow-hidden"><div class="h-full bg-emerald-500" style="width:${pct}%"></div></div>`);
@@ -2015,7 +2035,7 @@
       </div>`;
     }
 
-    function fillRulesForm(p, rules) {
+    function fillRulesForm(p, rules, themeKey = getThemeKey()) {
       const f = 'w-full px-3 py-2 rounded-xl border-2 border-stone-300 bg-white text-sm font-bold';
       const opt = (v, text, cur) => `<option value="${v}" ${String(cur) === String(v) ? 'selected' : ''}>${text}</option>`;
       const small = 'w-20 px-2 py-1 rounded-lg border-2 border-stone-300 bg-white text-center';
@@ -2023,6 +2043,10 @@
       box.innerHTML = `
         <div class="rounded-2xl border-2 border-emerald-200 bg-emerald-50/60 p-2.5 space-y-2">
           <label class="block text-sm font-black text-stone-700">🧮 計分方式<select id="${p}Mode" class="${f} mt-1">${opt('week', '每週重新計算', rules.mode)}${opt('biweek', '雙週結算', rules.mode)}${opt('month', '每月結算', rules.mode)}${opt('total', '整學期連續累計', rules.mode)}${opt('cycle', '集滿一輪換獎（循環）', rules.mode)}${opt('custom', '自訂：每幾週結算一次', rules.mode)}</select></label>
+          <label class="flex flex-wrap items-center gap-2 text-sm font-black text-stone-800">🚩 起始基本分
+            <input id="${p}Base" type="number" min="0" max="50" value="${rules.base || 0}" class="${small}" />
+            <span class="text-xs font-bold text-stone-500">每一期開始時每人先有幾分；0＝從零開始</span>
+          </label>
           <div id="${p}CustomBox" class="${rules.mode === 'custom' ? 'flex' : 'hidden'} flex-wrap items-center gap-x-4 gap-y-2 text-sm font-black text-stone-800">
             <label class="flex items-center gap-1.5">每 <input id="${p}PeriodWeeks" type="number" min="2" max="30" value="${rules.periodWeeks || 3}" class="${small}" /> 週結算一次</label>
             <label class="flex items-center gap-1.5">從第 <input id="${p}PeriodStart" type="number" min="1" max="60" value="${rules.periodStart || ''}" placeholder="開學" class="${small}" /> 週起算</label>
@@ -2043,6 +2067,10 @@
             <label class="text-xs font-bold text-stone-600">呈現方式<select id="${p}View" class="${f}">${opt('grid', '加分格（磁鐵移動）', rules.view)}${opt('cards', '角色數字卡（不顯示加分格）', rules.view)}</select></label>
             <label class="text-xs font-bold text-stone-600">加分格數／滿分（5～50，超過就閃亮）<input id="${p}Slots" type="number" min="5" max="50" value="${rules.slots || 20}" class="${f}" /></label>
           </div>
+        </div>
+        <div class="rounded-2xl border-2 border-teal-300 bg-teal-50/60 p-2.5 space-y-2">
+          <label class="block text-sm font-black text-stone-700">🎨 套用風格<select id="${p}Theme" class="${f} mt-1">${Object.entries(THEMES).map(([k, t]) => opt(k, `${t.mascot} ${t.label}`, themeKey)).join('')}</select></label>
+          <div id="${p}RolePreview" aria-live="polite" class="space-y-2"></div>
         </div>
         <div class="rounded-2xl border-2 border-amber-200 bg-amber-50/60 p-2.5 space-y-2">
           <div class="text-sm font-black text-stone-700">⭐ 其他選項 <span class="text-xs font-bold text-stone-500">（按一下開啟，再按一次關閉）</span></div>
@@ -2066,7 +2094,10 @@
         }
         e.target.closest('.item-remove')?.closest('.item-row').remove();
       };
+      renderRulePreview(p);
+      box.oninput = () => renderRulePreview(p);
       box.onchange = e => {
+        renderRulePreview(p);
         const showBox = (id, show, display) => {
           const el = document.getElementById(p + id);
           el.classList.toggle('hidden', !show);
@@ -2080,10 +2111,59 @@
       };
     }
 
+    /** 依表單目前的格數、蓋章間隔與基本分，列出所選風格的角色代表 */
+    function renderRulePreview(p) {
+      const field = id => document.getElementById(p + id);
+      const theme = THEMES[field('Theme').value] || THEMES.forest;
+      const badge = field('Badge').checked;
+      const slots = Number(field('Slots').value);
+      const step = badge ? Number(field('Step').value) : 0;
+      const base = Number(field('Base').value || 0);
+      const box = field('RolePreview');
+      if (!Number.isInteger(slots) || slots < 5 || slots > 50 || !Number.isInteger(base) || base < 0 || base > slots
+        || (badge && (!Number.isInteger(step) || step < 1 || step > slots))) {
+        box.innerHTML = '<p class="text-sm font-black text-rose-700">請填入正確的數字（加分格 5～50、蓋章間隔與基本分不超過格數），即可看到角色說明。</p>';
+        return;
+      }
+      const rules = { ...DEFAULT_RULES, step, slots, base, count: field('StampWhen').value, mode: field('Mode').value };
+      const unit = zoneUnit(rules);
+      const zones = Math.ceil(slots / unit);
+      const full = rules.count === 'full';
+      const cards = [{ icon: theme.start[0], name: theme.start[1], range: '0 分', stamps: 0, from: 0, to: 0 }];
+      for (let n = 1; n <= zones; n++) {
+        const from = (n - 1) * unit + 1;
+        const to = Math.min(slots, n * unit);
+        const [icon, name] = zoneAnimal(n, theme, rules);
+        cards.push({ icon, name, range: from === to ? `${from} 分` : `${from}–${to} 分`, from, to,
+          stamps: calcStamps(to, rules), note: full && step ? `滿 ${n * step <= slots ? n * step : to} 分` : '' });
+      }
+      if (rules.mode !== 'cycle') {
+        cards.push({ icon: theme.mascot, name: theme.champ, range: `${slots + 1} 分以上`, stamps: calcStamps(slots + 1, rules), from: slots + 1, to: Infinity });
+      }
+      const characters = new Set(cards.slice(1, zones + 1).map(c => c.name)).size;
+      const summary = `套用「${theme.label}」風格：加分格 ${slots} 格，${step ? `每 ${step} 分 1 章` : '不蓋榮譽章'}，分成 ${zones} 區、使用 ${characters} 個角色${rules.mode === 'cycle' ? '；集滿一輪重新開始' : `，超過 ${slots} 分由「${theme.champ}」代表`}。`;
+      box.innerHTML = `
+        <p class="text-sm font-black text-teal-950">${summary}</p>
+        ${characters < zones ? '<p class="text-xs font-bold text-amber-800">區數超過角色數，相鄰的區會共用角色。</p>' : ''}
+        ${step && slots % step ? `<p class="text-xs font-bold text-amber-800">格數不是 ${step} 的倍數，最後一區只有 ${slots % step} 格。</p>` : ''}
+        <div class="grid grid-cols-3 sm:grid-cols-4 gap-1.5">
+          ${cards.map(c => {
+            const isStart = base >= c.from && base <= c.to;
+            return `<div class="rule-role rounded-xl border-2 ${isStart ? 'border-rose-500 bg-rose-50' : 'border-white bg-white'} px-1 py-1.5 text-center">
+              <div class="text-2xl leading-tight" aria-hidden="true">${c.icon}</div>
+              <div class="text-xs font-black text-stone-800">${c.name}</div>
+              <div class="text-[11px] font-bold text-stone-600">${c.range}</div>
+              ${step ? `<div class="text-[11px] font-black text-violet-800">🏅 ${full && c.note ? `${c.note}得 ` : ''}${c.stamps} 章</div>` : ''}
+              ${isStart ? '<div class="text-[11px] font-black text-rose-700">🚩 起始</div>' : ''}
+            </div>`;
+          }).join('')}
+        </div>`;
+    }
+
     function readRulesForm(p) {
       const v = k => document.getElementById(p + k).value;
       const badge = document.getElementById(p + 'Badge').checked;
-      const rules = { mode: v('Mode'), step: badge ? Number(v('Step')) : 0, slots: Number(v('Slots')), view: v('View'), count: v('StampWhen'), star: document.getElementById(p + 'Star').checked,
+      const rules = { base: Number(v('Base') || 0), mode: v('Mode'), step: badge ? Number(v('Step')) : 0, slots: Number(v('Slots')), view: v('View'), count: v('StampWhen'), star: document.getElementById(p + 'Star').checked,
         progress: document.getElementById(p + 'Progress').checked, groupRace: document.getElementById(p + 'Group').checked,
         noDeduct: document.getElementById(p + 'NoDeduct').checked, goal: Number(document.getElementById(p + 'Goal').value) };
       rules.periodWeeks = Number(v('PeriodWeeks')) || 3;
@@ -2094,6 +2174,7 @@
       }
       if (!Number.isInteger(rules.slots) || rules.slots < 5 || rules.slots > 50) return { error: '加分格數請填 5～50 的整數' };
       if (badge && (!Number.isInteger(rules.step) || rules.step < 1 || rules.step > rules.slots)) return { error: `榮譽章間隔請填 1～${rules.slots} 的整數` };
+      if (!Number.isInteger(rules.base) || rules.base < 0 || rules.base > rules.slots) return { error: `起始基本分請填 0～${rules.slots} 的整數` };
       if (!Number.isInteger(rules.goal) || rules.goal < 0 || rules.goal > 9999) return { error: '全班目標分數請填 0～9999 的整數' };
       const seen = new Set(['其他']);
       rules.items = [];
@@ -2421,7 +2502,7 @@
         document.getElementById('wizCount').textContent = placeholder ? '尚未輸入名單' : `目前 ${cls.students.length} 位學生`;
       }
       fillTermForm('wiz');
-      fillRulesForm('wiz', wizardCreateNewMode ? DEFAULT_RULES : getRules());
+      fillRulesForm('wiz', wizardCreateNewMode ? DEFAULT_RULES : getRules(), wizardCreateNewMode ? 'forest' : getThemeKey());
       renderAllSpecialDatesLists();
       openModal('wizardModal');
     }
@@ -2461,6 +2542,7 @@
       }
 
       targetCls.rules = rules;
+      targetCls.theme = document.getElementById('wizTheme').value;
       applyTerm(targetCls, term);
       selectedStudentIds.clear();
       saveState();
@@ -2479,6 +2561,7 @@
         const { rules, error } = readRulesForm('set');
         if (error) return showToast(error, 'warning');
         getCurrentClass().rules = rules;
+        getCurrentClass().theme = document.getElementById('setTheme').value;
         delete getCurrentClass().modeBackup;
         delete getCurrentClass().modeOff;
         selectedStudentIds.clear();
@@ -2649,15 +2732,15 @@
       const unit = zoneUnit(rules);
       const limit = boardLimit(rules);
       const t = getTheme();
-      const icons = t.animals.map(a => a[0]);
       let zones = `<div class="zh-0 flex items-center justify-center py-2 zone-divider-right text-[11px] whitespace-nowrap overflow-hidden">${t.start[0]}${limit > 24 ? '' : '起點'}</div>`;
       for (let n = 1, from = 1; from <= limit; n++, from += unit) {
         const to = Math.min(limit, from + unit - 1);
         const span = to - from + 1;
         const stamps = rules.count === 'full' ? Math.floor(to / rules.step) : n;
-        const narrow = span * (limit > 24 ? 26 : 34) < 120;
-        const label = !rules.step ? icons[(n - 1) % 5]
-          : (narrow ? `${stamps}章` : `${icons[(n - 1) % 5]} ${rules.count === 'full' ? `${to}分得 ${stamps}章` : `${stamps}章`}`);
+        const width = span * (limit > 24 ? 26 : 34);
+        const narrow = width < 100;
+        const label = !rules.step ? zoneAnimal(n, t, rules)[0]
+          : (narrow ? `${width >= 50 ? zoneAnimal(n, t, rules)[0] : ''}${stamps}章` : `${zoneAnimal(n, t, rules)[0]} ${rules.count === 'full' ? `${to}分得 ${stamps}章` : `${stamps}章`}`);
         zones += `<div class="zh-${((n - 1) % 4) + 1} min-w-0 overflow-hidden whitespace-nowrap flex items-center justify-center gap-1 py-2 zone-divider-right" style="grid-column: span ${span};" title="${from}–${to} 分"><span>${label}</span>${narrow ? '' : `<span class="text-[11px] opacity-80">(${from}–${to})</span>`}</div>`;
       }
       const zoneRow = document.getElementById('zoneHeaderRow');
@@ -2757,7 +2840,7 @@
       const over = score > limit;
       const stage = score > 0 ? Math.ceil(Math.min(score, limit) / unit) : 0;
       const [icon, title] = score < 0 ? ['🪫', '需要充電'] : over ? [theme.mascot, theme.champ]
-        : (stage ? theme.animals[(stage - 1) % 5] : theme.start);
+        : (stage ? zoneAnimal(stage, theme, rules) : theme.start);
       const size = over ? 4.2 : 2.4 + 1.5 * Math.max(0, Math.min(1, score / limit));
       const nextAt = score > 0 ? stage * unit + 1 : 1;
       const hint = score < 0 ? `補 ${-score} 分回到起點`
@@ -2793,8 +2876,9 @@
         const { members, total } = groupStats(g);
         return { g, avg: total / members.length };
       });
-      const best = Math.max(0, ...list.map(x => x.avg));
-      return new Set(best > 0 ? list.filter(x => x.avg === best).map(x => x.g) : []);
+      const base = getRules().base;
+      const best = Math.max(base, ...list.map(x => x.avg));
+      return new Set(best > base ? list.filter(x => x.avg === best).map(x => x.g) : []);
     }
 
     function groupHeaderHtml(g) {
@@ -2842,19 +2926,19 @@
         board.innerHTML = '<button type="button" data-edit-groups class="col-span-full rounded-3xl border-dashed border-sky-400 bg-sky-50 px-4 py-3 text-base font-black text-sky-950">👥 還沒有分組，點這裡設定分組，就會出現小組榮譽章看板</button>';
         return;
       }
-      board.style.paddingTop = list.some(x => x.avg > 0) ? '30px' : '';
+      board.style.paddingTop = list.some(x => x.avg > rules.base) ? '30px' : '';
       board.innerHTML = list.map(({ g, members, total, selected, avg }) => {
         const rank = 1 + list.filter(x => x.avg > avg).length;
-        const medal = avg > 0 && rank <= 3 ? ['🥇', '🥈', '🥉'][rank - 1] : '';
+        const medal = avg > rules.base && rank <= 3 ? ['🥇', '🥈', '🥉'][rank - 1] : '';
         const stamps = calcStamps(Math.floor(avg), rules);
-        const champion = rank === 1 && avg > 0;
+        const champion = rank === 1 && avg > rules.base;
         const style = selected ? 'bg-emerald-200 border-emerald-500'
           : (medal === '🥇' ? 'bg-gradient-to-br from-amber-100 via-yellow-200 to-orange-200 border-amber-500' : 'bg-sky-100 border-white');
-        const main = rules.step ? `🏅 ${stamps} 個章` : (avg > 0 ? `第 ${rank} 名` : '加油');
+        const main = rules.step ? `🏅 ${stamps} 個章` : (avg > rules.base ? `第 ${rank} 名` : '加油');
         return `
           <button type="button" data-select-group="${g}" aria-pressed="${selected}" title="點一下選整組，再點一下取消" class="relative p-2.5 text-center ${style} ${champion ? 'group-champion' : ''}">
             ${champion ? '<span class="champion-crown" aria-hidden="true">👑</span><span class="block mx-auto w-max mb-0.5 px-3 py-0.5 rounded-full bg-rose-600 text-white text-xs font-black">冠軍小組</span>' : ''}
-            <span class="animal" aria-hidden="true">${theme.animals[(g - 1) % 5][0]}</span>
+            <span class="animal" aria-hidden="true">${theme.animals[(g - 1) % theme.animals.length][0]}</span>
             <span class="block text-sm font-black text-amber-900/80">${selected ? '✅ ' : ''}${groupName(g)} ${medal}</span>
             <span class="block text-xl font-black text-stone-800 mt-0.5">${main}</span>
             <span class="block text-xs font-bold text-stone-600">平均 ${avg.toFixed(1)} 分｜合計 ${total} 分</span>
@@ -3007,13 +3091,13 @@
 
       const top = maxStamps(rules);
       const board = document.getElementById('stampBoard');
-      board.style.gridTemplateColumns = 'repeat(auto-fit, minmax(145px, 1fr))';
+      board.style.gridTemplateColumns = `repeat(auto-fit, minmax(${top > 5 ? 118 : 145}px, 1fr))`;
       board.innerHTML = !rules.step ? '' : Array.from({ length: top + 1 }, (_, n) => {
         const range = stampRange(n, rules);
         if (!range) return '';
         const list = students.filter(s => { const v = getStudentScore(s.id); return v >= 0 && calcStamps(v, rules) === n; });
         const isTop = n === top;
-        const [icon, title] = n === 0 ? theme.start : (isTop ? [theme.mascot, theme.champ] : theme.animals[(n - 1) % 5]);
+        const [icon, title] = n === 0 ? theme.start : (isTop ? [theme.mascot, theme.champ] : zoneAnimal(n, theme, rules));
         const style = isTop ? 'bg-gradient-to-br from-amber-100 via-yellow-200 to-orange-200 border-amber-500' : `zh-${n === 0 ? 0 : ((n - 1) % 4) + 1} border-white`;
         return `
           <div class="p-2.5 text-center ${style}">
@@ -3155,7 +3239,7 @@
       const stamps = calcStamps(score);
 
       document.getElementById('logModalTitle').textContent = `📋 ${stu.seat}號 ${stu.name} — 第 ${appState.currentWeek} 週明細`;
-      document.getElementById('logModalSubtitle').textContent = `目前總分：${score} 分 ｜ 應蓋榮譽章：${stamps} 個 ｜ 共 ${logs.length} 筆紀錄`;
+      document.getElementById('logModalSubtitle').textContent = `目前總分：${score} 分${getRules().base ? `（含基本分 ${getRules().base}）` : ''} ｜ 應蓋榮譽章：${stamps} 個 ｜ 共 ${logs.length} 筆紀錄`;
       document.getElementById('logModalFootHint').textContent = isTeacherUnlocked
         ? '「✏️ 修改」可更改項目、分數並補寫原因；「復原」會刪除該筆'
         : '';
@@ -3312,17 +3396,21 @@
         if (from && to && from > to) [from, to] = [to, from];
       }
       const weeks = Object.keys(cls.weeklyLogs || {}).map(Number).sort((a, b) => a - b);
+      const pick = (week, stu) => {
+        if (summaryRange.type === 'week' && (week < from || week > to)) return [];
+        return (cls.weeklyLogs[String(week)]?.[stu.id] || []).filter(l => {
+          if (summaryRange.type === 'week') return true;
+          const day = l.dateStr || formatDateObjStr(new Date(l.ts));
+          return (!from || day >= from) && (!to || day <= to);
+        });
+      };
+      // 區間內全班有紀錄的週次
+      const activeWeeks = weeks.filter(week => cls.students.some(stu => pick(week, stu).length));
       return cls.students.map(stu => {
         const logs = [];
         const weekSums = [];
-        weeks.forEach(week => {
-          if (summaryRange.type === 'week' && (week < from || week > to)) return;
-          const picked = (cls.weeklyLogs[String(week)]?.[stu.id] || []).filter(l => {
-            if (summaryRange.type === 'week') return true;
-            const day = l.dateStr || formatDateObjStr(new Date(l.ts));
-            return (!from || day >= from) && (!to || day <= to);
-          });
-          if (!picked.length) return;
+        activeWeeks.forEach(week => {
+          const picked = pick(week, stu);
           weekSums.push(picked.reduce((a, l) => a + (l.delta || 0), 0));
           picked.forEach(l => logs.push({ ...l, week }));
         });
@@ -3330,8 +3418,8 @@
         let stamps = 0;
         if (rules.step) {
           stamps = summaryRange.calc === 'weekly'
-            ? weekSums.reduce((a, v) => a + calcStamps(v, rules), 0)
-            : Math.max(0, (rules.count === 'full' ? Math.floor : Math.ceil)(score / rules.step));
+            ? weekSums.reduce((a, v) => a + calcStamps(rules.base + v, rules), 0)
+            : Math.max(0, (rules.count === 'full' ? Math.floor : Math.ceil)((activeWeeks.length ? rules.base + score : 0) / rules.step));
         }
         return {
           stu, logs, score, stamps,
@@ -3350,6 +3438,7 @@
       document.getElementById('summaryModalTitle').textContent = `📊 ${cls.name} — ${rangeLabel()}結算`;
       document.getElementById('summaryModalSub').textContent = !rules.step ? '依區間內的加扣分紀錄加總（不蓋章）'
         : `每 ${rules.step} 分 1 章｜${summaryRange.calc === 'weekly' ? '每週分別蓋章再加總' : '區間總分一次換算'}`;
+      if (rules.base) document.getElementById('summaryModalSub').textContent += `｜區間得分不含基本分，榮譽章換算計入基本 ${rules.base} 分`;
       document.getElementById('summaryTableBody').innerHTML = rows.map(r => `
         <tr class="hover:bg-emerald-50/40">
           <td class="py-2 px-3 font-bold text-stone-500">${r.stu.seat}</td>
@@ -3538,6 +3627,7 @@
 
       push(`${cls.name} ${term} 學期總表`);
       push('匯出日期', getTodayStr());
+      if (rules.base) push('起始基本分', rules.base, '每週得分與學期總分不含基本分；榮譽章換算計入');
       push('');
       push('一、每週得分');
       push('座號', '姓名', '組別', ...weeks.map(label), '學期總分', '加分合計', '扣分合計',
@@ -3548,7 +3638,7 @@
         const total = sum(pts);
         push(stu.seat, stu.name, groupName(stu.group || 0), ...pts, total,
           sum(logs.map(l => Math.max(l.delta, 0))), -sum(logs.map(l => Math.min(l.delta, 0))),
-          ...(rules.mode === 'cycle' ? [Math.max(0, Math.floor(total / boardLimit()))] : (rules.step ? [rules.mode === 'total' ? calcStamps(total, rules)
+          ...(rules.mode === 'cycle' ? [Math.max(0, Math.floor((rules.base + total) / boardLimit()))] : (rules.step ? [rules.mode === 'total' ? calcStamps(rules.base + total, rules)
             // 每個結算期取最後一週的章數再加總
             : sum(weeks.filter((w, i) => i === weeks.length - 1 || periodKey(weeks[i + 1]) !== periodKey(w)).map(w => calcStamps(getStudentScore(stu.id, w), rules)))] : [])),
           ...(rules.star ? [starWeeks.filter(set => set.has(stu.id)).length] : []));
