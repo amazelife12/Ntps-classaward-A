@@ -496,6 +496,13 @@
       color: #92400e;
       transform: scale(1.03);
     }
+    .corner-vis-bar.board-toggle {
+      font-size: 12px;
+      padding: 4px 12px;
+      border-width: 2px;
+      border-color: #fbbf24;
+    }
+    .btn-off,
     .section-collapsed-body {
       display: none !important;
     }
@@ -591,6 +598,8 @@
           </div>
         </div>
 
+        <div class="flex flex-col gap-1.5 flex-1 basis-[26rem] min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
         <button id="openKioskBtn" title="開啟學生自助打卡大畫面（早上準時到校 / 中午刷牙擦餐具）" class="px-3.5 py-1.5 text-xs sm:text-sm font-black border-2 border-teal-400 bg-teal-100 text-teal-950 hover:bg-teal-200 flex items-center gap-1.5 shadow-xs">
           <span>🖐️</span><span>自助打卡</span>
         </button>
@@ -618,6 +627,16 @@
         <button id="soundToggleBtn" title="切換森林提示音效" class="w-9 h-9 border-2 border-emerald-200 bg-white hover:bg-emerald-50 flex items-center justify-center text-base shadow-xs">
           🔊
         </button>
+          </div>
+          <div id="boardToggleRow" class="flex flex-wrap items-center gap-2">
+            <button type="button" data-corner-toggle="stamps" class="corner-vis-bar board-toggle" title="點擊切換顯示或隱藏榮譽章總計">
+              <span>👁️ 榮譽章總計</span>
+            </button>
+            <button type="button" data-corner-toggle="groupStamps" class="corner-vis-bar board-toggle" title="點擊切換顯示或隱藏小組榮譽章看板">
+              <span>👁️ 小組榮譽章看板</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -645,21 +664,6 @@
     <div id="topCustomizableZone" class="space-y-2.5 mb-2.5">
       <!-- 區塊 B：森林動物榮譽章看板 -->
       <div id="block-stamps" data-block-key="stamps" class="layout-block">
-        <!-- 區塊左上角控制列（常駐顯示/隱藏；調整順序時右側出現上下移） -->
-        <div class="flex items-center justify-between w-full px-1 mb-1">
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" data-corner-toggle="stamps" class="corner-vis-bar" title="點擊切換顯示或隱藏動物榮譽章看板">
-              <span>👁️ 榮譽章看板</span>
-            </button>
-            <button type="button" data-corner-toggle="groupStamps" class="corner-vis-bar" title="點擊切換顯示或隱藏小組榮譽章看板">
-              <span>👁️ 小組榮譽章看板</span>
-            </button>
-          </div>
-          <div class="layout-move-controls items-center gap-1 text-xs font-black text-amber-900">
-            <button type="button" data-move-block="up" class="px-2.5 py-0.5 rounded-full bg-white border border-amber-300 hover:bg-amber-100">⬆️ 上移</button>
-            <button type="button" data-move-block="down" class="px-2.5 py-0.5 rounded-full bg-white border border-amber-300 hover:bg-amber-100">⬇️ 下移</button>
-          </div>
-        </div>
         <div id="stampBoard" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
         <div id="groupStampBoard" aria-label="小組榮譽章看板" class="grid gap-2.5 mt-2.5"></div>
       </div>
@@ -898,6 +902,7 @@
         <button data-tab="newclass" class="settings-tab px-4 py-2 text-sm font-bold rounded-t-xl border-b-2 border-transparent text-stone-500 hover:text-stone-800">🏫 班級管理 / 新增班級</button>
         <button data-tab="prefs" class="settings-tab px-4 py-2 text-sm font-bold rounded-t-xl border-b-2 border-transparent text-stone-500 hover:text-stone-800">📅 學期與週次</button>
         <button data-tab="rules" class="settings-tab px-4 py-2 text-sm font-bold rounded-t-xl border-b-2 border-transparent text-stone-500 hover:text-stone-800">🎁 獎勵設定</button>
+        <button data-tab="buttons" class="settings-tab px-4 py-2 text-sm font-bold rounded-t-xl border-b-2 border-transparent text-stone-500 hover:text-stone-800">🔘 按鈕顯示</button>
         <button data-tab="backup" class="settings-tab px-4 py-2 text-sm font-bold rounded-t-xl border-b-2 border-transparent text-stone-500 hover:text-stone-800">💾 備份還原</button>
       </div>
 
@@ -1044,6 +1049,13 @@
           <div id="setRules" class="space-y-3"></div>
           <button type="button" id="saveRulesBtn" class="px-5 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black">儲存獎勵設定</button>
           <p class="text-xs text-stone-500">只影響目前班級。原有紀錄會保留，分數與章數依新規則重新計算。</p>
+        </div>
+
+        <div id="tab-buttons" class="hidden space-y-3">
+          <p class="text-sm font-bold text-stone-700">勾選畫面上需要的按鈕，改了立即生效。取消勾選時，該按鈕（含對應的時鐘或看板）會收起來。</p>
+          <div id="buttonOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          <button type="button" id="showAllButtonsBtn" class="px-4 py-2 rounded-full border-2 border-emerald-300 bg-emerald-50 text-emerald-900 text-sm font-black">全部勾選</button>
+          <p class="text-xs text-stone-500">這台電腦的所有班級共用此設定。「名單與設定」按鈕固定顯示。取消「自助打卡」只收起按鈕，定時自動跳出仍依打卡設定。</p>
         </div>
 
         <!-- 分頁 4：備份還原 -->
@@ -3509,7 +3521,7 @@
             t.className = 'settings-tab px-4 py-2 text-sm font-bold rounded-t-xl border-b-2 border-transparent text-stone-500 hover:text-stone-800';
           });
           tab.className = 'settings-tab px-4 py-2 text-sm font-black rounded-t-xl border-b-2 border-emerald-600 text-emerald-800 bg-white';
-          ['roster', 'newclass', 'prefs', 'rules', 'backup'].forEach(name => {
+          ['roster', 'newclass', 'prefs', 'rules', 'buttons', 'backup'].forEach(name => {
             document.getElementById(`tab-${name}`).classList.toggle('hidden', name !== target);
           });
         });
@@ -3670,7 +3682,7 @@
     const CORNER_LABELS = {
       clock: '日期時間',
       toolbar: '加扣分列',
-      stamps: '榮譽章看板',
+      stamps: '榮譽章總計',
       groupStamps: '小組榮譽章看板',
       stats: '本週統計',
       groups: '分組快捷列'
@@ -3683,7 +3695,34 @@
       return appState.settings.layoutPrefs;
     }
 
+    /** 可在設定區勾選的按鈕：[代號, 名稱, 一併收起的元素] */
+    const OPTIONAL_BUTTONS = [
+      ['clock', '📅 日期時間', '#clockSectionWrap'],
+      ['weekPicker', '🗓️ 週次查詢', '#weekPickerBtn'],
+      ['kiosk', '🖐️ 自助打卡', '#openKioskBtn'],
+      ['summary', '📊 本週結算', '#summaryBtn'],
+      ['newClass', '➕ 新增/設定新班級', '#openNewClassWizardBtn'],
+      ['mode', '🎯 模式', '#modeBtn'],
+      ['theme', '🎨 風格', '#themeBtn'],
+      ['sound', '🔊 音效開關', '#soundToggleBtn'],
+      ['stamps', '🏅 榮譽章總計', '[data-corner-toggle="stamps"], #stampBoard'],
+      ['groupStamps', '👥 小組榮譽章看板', '[data-corner-toggle="groupStamps"], #groupStampBoard']
+    ];
+
+    function applyButtonPrefs() {
+      const chosen = getLayoutPrefs().buttons || {};
+      OPTIONAL_BUTTONS.forEach(([key, , selector]) => {
+        document.querySelectorAll(selector).forEach(el => el.classList.toggle('btn-off', chosen[key] === false));
+      });
+      document.getElementById('buttonOptions').innerHTML = OPTIONAL_BUTTONS.map(([key, label]) => `
+        <label class="flex items-center gap-2.5 rounded-xl border-2 border-stone-200 bg-stone-50 px-3 py-2.5 text-sm font-black text-stone-800 cursor-pointer">
+          <input type="checkbox" data-button-option="${key}" class="w-5 h-5 accent-emerald-600" ${chosen[key] === false ? '' : 'checked'} />
+          <span>${label}</span>
+        </label>`).join('');
+    }
+
     function applyLayoutPrefs() {
+      applyButtonPrefs();
       const prefs = getLayoutPrefs();
       const zone = document.getElementById('topCustomizableZone');
       if (zone && Array.isArray(prefs.order)) {
@@ -3715,7 +3754,7 @@
           btn.innerHTML = `<span>👁️ ${label}</span>`;
           btn.classList.remove('!bg-stone-200', '!text-stone-500', '!border-stone-300');
         } else {
-          btn.innerHTML = `<span>🙈 ${label}（已隱藏，點此顯示）</span>`;
+          btn.innerHTML = `<span>🙈 ${label}（已隱藏）</span>`;
           btn.classList.add('!bg-stone-200', '!text-stone-500', '!border-stone-300');
         }
       });
@@ -3759,6 +3798,23 @@
         const key = cornerBtn.dataset.cornerToggle;
         const prefs = getLayoutPrefs();
         prefs.visible[key] = !(prefs.visible[key] !== false);
+        saveState();
+        applyLayoutPrefs();
+      });
+
+      document.getElementById('buttonOptions').addEventListener('change', (e) => {
+        const key = e.target.dataset.buttonOption;
+        if (!key) return;
+        const prefs = getLayoutPrefs();
+        prefs.buttons = { ...prefs.buttons, [key]: e.target.checked };
+        // 重新勾選時一併恢復顯示
+        if (e.target.checked && key in prefs.visible) prefs.visible[key] = true;
+        saveState();
+        applyLayoutPrefs();
+      });
+      document.getElementById('showAllButtonsBtn').addEventListener('click', () => {
+        const prefs = getLayoutPrefs();
+        prefs.buttons = {};
         saveState();
         applyLayoutPrefs();
       });
