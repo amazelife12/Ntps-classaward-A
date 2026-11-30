@@ -1924,7 +1924,21 @@
       return `${d.getFullYear()}-${d.getMonth()}`;
     }
 
-    const periodStartWeek = () => getRules().periodStart || Number(getCurrentClass().term?.first) || 1;
+    const periodStartWeek = () => {
+      const r = getRules(), term = getCurrentClass().term;
+      if (r.periodStartDate && term) return (Number(term.first) || 1) + weeksBetween(toDate(term.start), toDate(r.periodStartDate));
+      return r.periodStart || Number(term?.first) || 1;
+    };
+
+    /** 自訂結算的起算日期（舊資料只存週次時，換算成該週星期一） */
+    function customStartDate(rules) {
+      if (rules.periodStartDate) return rules.periodStartDate;
+      const term = getCurrentClass().term;
+      if (!rules.periodStart || !term) return '';
+      const d = mondayOf(toDate(term.start));
+      d.setDate(d.getDate() + (rules.periodStart - (Number(term.first) || 1)) * 7);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
 
     /** 兩個週次是否屬於同一個結算期（雙週、每月） */
     function periodKey(week, mode = getRules().mode) {
@@ -2041,6 +2055,13 @@
       const small = 'w-20 px-2 py-1 rounded-lg border-2 border-stone-300 bg-white text-center';
       const box = document.getElementById(p + 'Rules');
       box.innerHTML = `
+        <div class="rounded-2xl border-2 border-sky-200 bg-sky-50/60 p-2.5 space-y-2">
+          <div class="text-sm font-black text-stone-700">📋 加分板模式</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <label class="text-xs font-bold text-stone-600">呈現方式<select id="${p}View" class="${f}">${opt('grid', '加分格（磁鐵移動）', rules.view)}${opt('cards', '角色數字卡（不顯示加分格）', rules.view)}</select></label>
+            <label class="text-xs font-bold text-stone-600">加分格數／滿分（5～50，超過就閃亮）<input id="${p}Slots" type="number" min="5" max="50" value="${rules.slots || 20}" class="${f}" /></label>
+          </div>
+        </div>
         <div class="rounded-2xl border-2 border-emerald-200 bg-emerald-50/60 p-2.5 space-y-2">
           <label class="block text-sm font-black text-stone-700">🧮 計分方式<select id="${p}Mode" class="${f} mt-1">${opt('week', '每週重新計算', rules.mode)}${opt('biweek', '雙週結算', rules.mode)}${opt('month', '每月結算', rules.mode)}${opt('total', '整學期連續累計', rules.mode)}${opt('cycle', '集滿一輪換獎（循環）', rules.mode)}${opt('custom', '自訂：每幾週結算一次', rules.mode)}</select></label>
           <label class="flex flex-wrap items-center gap-2 text-sm font-black text-stone-800">🚩 起始基本分
@@ -2049,8 +2070,8 @@
           </label>
           <div id="${p}CustomBox" class="${rules.mode === 'custom' ? 'flex' : 'hidden'} flex-wrap items-center gap-x-4 gap-y-2 text-sm font-black text-stone-800">
             <label class="flex items-center gap-1.5">每 <input id="${p}PeriodWeeks" type="number" min="2" max="30" value="${rules.periodWeeks || 3}" class="${small}" /> 週結算一次</label>
-            <label class="flex items-center gap-1.5">從第 <input id="${p}PeriodStart" type="number" min="1" max="60" value="${rules.periodStart || ''}" placeholder="開學" class="${small}" /> 週起算</label>
-            <span class="text-xs font-bold text-stone-500">起算週留白＝開學第一週</span>
+            <label class="flex items-center gap-1.5">起算日期 <input id="${p}PeriodStartDate" type="date" value="${customStartDate(rules)}" class="px-2 py-1 rounded-lg border-2 border-stone-300 bg-white text-center" /></label>
+            <span class="text-xs font-bold text-stone-500">以該日所在的週為第一期的起點；留白＝開學第一週</span>
           </div>
         </div>
         <div class="rounded-2xl border-2 border-violet-200 bg-violet-50/60 p-2.5 space-y-2">
@@ -2060,13 +2081,6 @@
             <label class="text-xs font-bold text-stone-600">何時蓋章<select id="${p}StampWhen" class="${f}">${opt('enter', '進入該區就蓋（1分起）', rules.count)}${opt('full', '集滿才蓋', rules.count)}</select></label>
           </div>
           <p class="text-xs font-bold text-stone-500">不勾選則不蓋章，只顯示分數與角色。</p>
-        </div>
-        <div class="rounded-2xl border-2 border-sky-200 bg-sky-50/60 p-2.5 space-y-2">
-          <div class="text-sm font-black text-stone-700">📋 加分板顯示</div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <label class="text-xs font-bold text-stone-600">呈現方式<select id="${p}View" class="${f}">${opt('grid', '加分格（磁鐵移動）', rules.view)}${opt('cards', '角色數字卡（不顯示加分格）', rules.view)}</select></label>
-            <label class="text-xs font-bold text-stone-600">加分格數／滿分（5～50，超過就閃亮）<input id="${p}Slots" type="number" min="5" max="50" value="${rules.slots || 20}" class="${f}" /></label>
-          </div>
         </div>
         <div class="rounded-2xl border-2 border-teal-300 bg-teal-50/60 p-2.5 space-y-2">
           <label class="block text-sm font-black text-stone-700">🎨 套用風格<select id="${p}Theme" class="${f} mt-1">${Object.entries(THEMES).map(([k, t]) => opt(k, `${t.mascot} ${t.label}`, themeKey)).join('')}</select></label>
@@ -2167,10 +2181,11 @@
         progress: document.getElementById(p + 'Progress').checked, groupRace: document.getElementById(p + 'Group').checked,
         noDeduct: document.getElementById(p + 'NoDeduct').checked, goal: Number(document.getElementById(p + 'Goal').value) };
       rules.periodWeeks = Number(v('PeriodWeeks')) || 3;
-      rules.periodStart = v('PeriodStart') ? Number(v('PeriodStart')) : 0;
+      rules.periodStartDate = v('PeriodStartDate');
+      rules.periodStart = 0;
       if (rules.mode === 'custom') {
         if (!Number.isInteger(rules.periodWeeks) || rules.periodWeeks < 2 || rules.periodWeeks > 30) return { error: '自訂結算週數請填 2～30 的整數' };
-        if (!Number.isInteger(rules.periodStart) || rules.periodStart < 0 || rules.periodStart > 60) return { error: '起算週請填 1～60 的整數，或留白' };
+        if (rules.periodStartDate && !getCurrentClass().term && p !== 'wiz') return { error: '請先設定學期日期，才能用日期起算' };
       }
       if (!Number.isInteger(rules.slots) || rules.slots < 5 || rules.slots > 50) return { error: '加分格數請填 5～50 的整數' };
       if (badge && (!Number.isInteger(rules.step) || rules.step < 1 || rules.step > rules.slots)) return { error: `榮譽章間隔請填 1～${rules.slots} 的整數` };
@@ -3511,7 +3526,14 @@
         (rules.mode === 'week' ? '每週計算' : rules.mode === 'custom'
           ? (() => {
             const from = periodStartWeek() + periodKey(appState.currentWeek) * rules.periodWeeks;
-            return `每 ${rules.periodWeeks} 週結算（本期第 ${Math.max(1, from)}–${from + rules.periodWeeks - 1} 週，累計到本週）`;
+            const term = getCurrentClass().term;
+            let dates = '';
+            if (term) {
+              const a = mondayOf(toDate(term.start)); a.setDate(a.getDate() + (from - (Number(term.first) || 1)) * 7);
+              const b = new Date(a); b.setDate(b.getDate() + rules.periodWeeks * 7 - 3);
+              dates = `，${md(a)}–${md(b)}`;
+            }
+            return `每 ${rules.periodWeeks} 週結算（本期第 ${Math.max(1, from)}–${from + rules.periodWeeks - 1} 週${dates}，累計到本週）`;
           })()
           : `${PERIOD[rules.mode]}計分（累計到本週）`) +
         (rules.step ? '｜' + Array.from({ length: maxStamps(rules) + 1 }, (_, n) => stampRange(n, rules) ? `${stampRange(n, rules)}(${n}章)` : '').filter(Boolean).join('、') : '｜不蓋章') +
