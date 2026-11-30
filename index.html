@@ -318,6 +318,9 @@
       .wood-board-frame { overflow: clip !important; }
     }
 
+    .sort-btn { background: #fff; color: #0c4a6e; }
+    .sort-btn[aria-pressed="true"] { background: #0284c7; color: #fff; }
+
     .theme-card { border: 3px solid #e7e5e4; border-radius: 1.25rem; padding: 12px; text-align: left; background: #fff; }
     .theme-card[aria-pressed="true"] { border-color: #059669; box-shadow: 0 0 0 3px #a7f3d0; }
 
@@ -676,16 +679,27 @@
 
             <!-- 第二層：數字刻度 0 到 20 -->
             <div class="flex items-stretch text-xs font-black">
-              <div class="w-[248px] shrink-0 flex items-center justify-between gap-1 bg-emerald-50 border-r-2 border-amber-300 px-1.5 py-1">
+              <div class="w-[248px] shrink-0 flex flex-col justify-center gap-1 bg-emerald-50 border-r-2 border-amber-300 px-2 py-1.5">
+                <div class="flex items-center justify-between gap-1">
                 <span class="text-sm font-black text-emerald-800 whitespace-nowrap">已選 <span id="batchSelectedCount">0</span> 人</span>
                 <div class="flex gap-1">
                   <button type="button" id="batchSelectAllBtn" class="text-xs font-extrabold border-2 border-emerald-300 bg-white hover:bg-emerald-100 text-emerald-800 px-2 py-1 rounded-full whitespace-nowrap">全選</button>
                   <button type="button" id="batchClearAllBtn" class="text-xs font-extrabold border-2 border-emerald-300 bg-white hover:bg-emerald-100 text-emerald-800 px-2 py-1 rounded-full whitespace-nowrap">清除</button>
-                  <button type="button" id="groupSortBtn" class="text-xs font-extrabold border-2 border-sky-300 bg-white hover:bg-sky-100 text-sky-800 px-2 py-1 rounded-full whitespace-nowrap">👥分組</button>
+                </div>
                 </div>
               </div>
               <div id="scaleNumbersRow" class="flex-1 grid" style="grid-template-columns: repeat(21, minmax(0, 1fr));">
               </div>
+            </div>
+
+            <!-- 第三層：排列方式與各組按鈕 -->
+            <div class="flex flex-wrap items-center gap-1.5 bg-sky-50 border-t border-amber-200 px-2 py-1.5">
+              <div role="group" aria-label="排列方式" class="flex w-[232px] shrink-0 rounded-full border-2 border-sky-600 overflow-hidden">
+                <button type="button" id="sortSeatBtn" class="sort-btn flex-1 py-1 text-sm font-black whitespace-nowrap">🔢 座號排列</button>
+                <button type="button" id="sortGroupBtn" class="sort-btn flex-1 py-1 text-sm font-black whitespace-nowrap">👥 分組排列</button>
+              </div>
+              <div id="groupChips" class="flex flex-wrap items-center gap-1.5 pl-2"></div>
+              <button type="button" id="editGroupBtn" class="shrink-0 px-3 py-1 text-xs font-black rounded-full border-2 border-sky-300 bg-white text-sky-900">✏️ 設定分組</button>
             </div>
           </div>
 
@@ -1785,7 +1799,7 @@
           return { g, avg: members.reduce((a, s) => a + periodScore(s.id), 0) / members.length };
         }).sort((a, b) => b.avg - a.avg);
         const medal = r => r.avg > 0 ? (['🥇', '🥈', '🥉'][ranks.filter(o => o.avg > r.avg).length] || '') : '';
-        lines.push(`<span class="text-2xl">👥 小組競賽</span> <span class="text-xs">（${label}平均）</span> ` + (ranks.length ? ranks.map(r => chip(`${medal(r)} ${groupName(r.g)} ${r.avg.toFixed(1)}分`)).join('') : '<span>請先按加分板左上的「👥分組」設定</span>'));
+        lines.push(`<span class="text-2xl">👥 小組競賽</span> <span class="text-xs">（${label}平均）</span> ` + (ranks.length ? ranks.map(r => chip(`${medal(r)} ${groupName(r.g)} ${r.avg.toFixed(1)}分`)).join('') : '<span>請先按加分板上方的「✏️ 設定分組」</span>'));
       }
       if (rules.goal > 0) {
         const sum = cls.students.reduce((a, s) => a + periodScore(s.id), 0);
@@ -2321,18 +2335,24 @@
         showToast('已清除分組，請按「儲存名單修改」', 'info');
       });
 
-      document.getElementById('groupSortBtn').addEventListener('click', () => {
+      const openGroupSettings = () => {
+        renderSettingsModal();
+        openModal('settingsModal');
+        document.querySelector('.settings-tab[data-tab="roster"]').click();
+      };
+      const sortBoard = byGroup => {
         const cls = getCurrentClass();
-        if (!getGroups(cls).length) {
-          renderSettingsModal();
-          openModal('settingsModal');
-          document.querySelector('.settings-tab[data-tab="roster"]').click();
+        if (byGroup && !getGroups(cls).length) {
+          openGroupSettings();
           return showToast('請先在名單設定分組', 'info');
         }
-        cls.sortByGroup = !cls.sortByGroup;
+        cls.sortByGroup = byGroup;
         saveState();
         renderBoard();
-      });
+      };
+      document.getElementById('sortSeatBtn').addEventListener('click', () => sortBoard(false));
+      document.getElementById('sortGroupBtn').addEventListener('click', () => sortBoard(true));
+      document.getElementById('editGroupBtn').addEventListener('click', openGroupSettings);
       document.getElementById('dockClearBtn').addEventListener('click', () => document.getElementById('batchClearAllBtn').click());
       window.addEventListener('resize', updateDock);
 
@@ -2641,9 +2661,14 @@
         return groupHeaderHtml(g) + html;
       }).join('');
 
-      const sortBtn = document.getElementById('groupSortBtn');
-      sortBtn.textContent = byGroup ? '🔢座號' : '👥分組';
-      sortBtn.title = byGroup ? '改回座號排列' : '改成分組排列，點組別標題可選整組';
+      document.getElementById('sortSeatBtn').setAttribute('aria-pressed', !byGroup);
+      document.getElementById('sortGroupBtn').setAttribute('aria-pressed', byGroup);
+      document.getElementById('groupChips').innerHTML = groups.length
+        ? groups.map(g => {
+          const { selected } = groupStats(g);
+          return `<button type="button" data-select-group="${g}" aria-pressed="${selected}" title="點一下選整組，再點一下取消" class="px-3.5 py-1 rounded-full border-2 text-sm font-black whitespace-nowrap ${selected ? 'bg-emerald-600 border-emerald-700 text-white' : 'bg-white border-sky-400 text-sky-950 hover:bg-sky-100'}">${selected ? '✅ ' : ''}${groupName(g)}</button>`;
+        }).join('')
+        : '<span class="text-xs font-bold text-sky-900">尚未分組，請按右邊「設定分組」</span>';
 
       // 記住磁鐵原位置，重畫後從原位置滑到新位置
       const viewKey = `${byGroup}|${cls.id}|${cls.term ? cls.term.year + cls.term.sem : ''}|${appState.currentWeek}`;
@@ -3281,7 +3306,7 @@
         openModal('batchDetailModal');
       }
 
-      ['boardBody'].forEach(id => document.getElementById(id).addEventListener('click', e => {
+      ['groupChips', 'boardBody'].forEach(id => document.getElementById(id).addEventListener('click', e => {
         const btn = e.target.closest('[data-select-group]');
         if (btn) toggleGroup(Number(btn.dataset.selectGroup));
       }));
