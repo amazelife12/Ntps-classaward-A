@@ -1295,6 +1295,7 @@
                 <button type="button" id="cloudSyncNowBtn" class="px-4 py-2 rounded-full bg-white border-2 border-stone-300 hover:bg-stone-100 text-stone-800 font-black text-sm">立即同步</button>
               </div>
               <p id="cloudStatusText" class="text-xs font-black text-sky-900"></p>
+              <p class="text-xs text-stone-500">同步後，試算表會多一個「學期總表_班級名稱」分頁，內容和「學期總表」匯出相同（每週得分、榮譽章、加扣分明細、各組統計），可直接檢視或列印。資料變動後約 10 秒更新；請不要在該分頁修改，下次同步會被覆蓋。</p>
             </div>
 
             <div class="rounded-xl border-2 border-sky-300 bg-white p-3 space-y-2">
@@ -3782,8 +3783,8 @@
       showToast('已匯出本週結算 CSV 報表！', 'success');
     }
 
-    /** 學期總表：每位學生每週得分、榮譽章與合計 */
-    function exportTermCsv() {
+    /** 學期總表：每位學生每週得分、榮譽章與合計（匯出 CSV 與雲端試算表共用） */
+    function buildTermReport() {
       const cls = getCurrentClass();
       const rules = getRules();
       const hasData = no => Object.values(cls.weeklyLogs?.[String(no)] || {}).some(l => l.length);
@@ -3796,10 +3797,8 @@
         const range = list.find(w => w.no === no)?.range;
         return `第${no}週${range ? `(${range})` : ''}`;
       };
-      // 避免以 = + - @ 開頭的文字被試算表當成公式
-      const q = v => typeof v === 'number' ? v : `"${String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
       const rows = [];
-      const push = (...cells) => rows.push(cells.map(q).join(','));
+      const push = (...cells) => rows.push(cells);
       const term = cls.term ? `${cls.term.year}學年度${cls.term.sem}學期` : '';
       const sum = a => a.reduce((x, y) => x + y, 0);
       const starWeeks = rules.star ? weeks.map(w => new Set(getWeekStars(w).map(x => x.s.id))) : [];
@@ -3848,7 +3847,14 @@
         });
       }
 
-      const blob = new Blob(['\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      return { rows, term, cls };
+    }
+
+    function exportTermCsv() {
+      const { rows, term, cls } = buildTermReport();
+      // 避免以 = + - @ 開頭的文字被試算表當成公式
+      const q = v => typeof v === 'number' ? v : `"${String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
+      const blob = new Blob(['\uFEFF' + rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -5364,7 +5370,7 @@
       const line = document.getElementById('cloudStatusText');
       if (line) {
         const last = getCloud().lastSync;
-        line.textContent = !cloudOn() ? '' : `${CLOUD_STATUS[status][0]}${detail ? '：' + detail : ''}${last && cloudOn() ? `（上次同步 ${formatTime(last)}）` : ''}`;
+        line.textContent = !cloudOn() ? '' : `${CLOUD_STATUS[status][0]}${detail ? '：' + detail : ''}${last && cloudOn() ? `（上次同步 ${formatTime(last)}）` : ''}${cloudOn() && getCloud().reportOk === false ? '｜試算表程式是舊版，需更新後端程式才會產生「學期總表」分頁' : ''}`;
       }
     }
 
@@ -5451,11 +5457,29 @@
       cloudRerender();
     }
 
+    /** 把目前班級的「學期總表」寫到試算表的獨立分頁，方便直接檢視、列印（資料變動後 10 秒內送出一次） */
+    function cloudScheduleReport() {
+      if (!cloudOn()) return;
+      clearTimeout(cloudRt.reportTimer);
+      cloudRt.reportTimer = setTimeout(cloudSendReport, 10000);
+    }
+    async function cloudSendReport() {
+      if (!cloudOn() || !navigator.onLine) return;
+      try {
+        const { rows, cls } = buildTermReport();
+        const clean = rows.map(r => r.map(v => typeof v === 'number' ? v : String(v ?? '').replace(/^[=+\-@]/, "'$&")));
+        const res = await cloudPost({ action: 'report', key: getCloud().key || '', name: cls.name, rows: clean });
+        setCloud({ reportOk: !!res.ok });
+      } catch (e) { /* 網路問題下次資料變動時會再送 */ }
+      setCloudStatus(cloudRt.status);
+    }
+
     async function cloudPush(c) {
       const v = cloudRt.ver;
       const res = await cloudPost({ key: c.key, baseRev: c.rev || 0, data: cloudPayload() });
       if (res.ok) {
         setCloud({ rev: res.rev, dirty: cloudRt.ver !== v, lastSync: Date.now() });
+        cloudScheduleReport();
         if (cloudRt.ver !== v) cloudRt.again = true;
       } else if (res.conflict) {
         await cloudResolve(res.rev, getCloud());
