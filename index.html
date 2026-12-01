@@ -379,7 +379,7 @@
     #studentKioskModal:has(#kioskConfigPanel:not(.hidden)) .kiosk-cfg-row select { font-size: 1.2rem; min-height: 52px; }
     /* 數字卡模式：階段圖例（各階段的顏色與代表角色） */
     .stage-chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 6px; border-radius: 999px; border: 2px solid #fff; font-weight: 900; line-height: 1.15; box-shadow: 0 1px 2px rgba(0,0,0,.14); color: #1c1917; }
-    .stage-chip .stage-ico { font-size: 1.55rem; line-height: 1; }
+    .stage-chip .stage-ico { font-size: 2.1rem; line-height: 1; }
     .stage-chip .stage-txt { display: flex; flex-direction: column; font-size: .82rem; white-space: nowrap; }
     .stage-chip .stage-txt small { font-size: .68rem; font-weight: 800; opacity: .75; }
     .stage-chip .stage-count { font-size: .72rem; background: rgba(255,255,255,.78); border-radius: 999px; padding: 0 7px; white-space: nowrap; }
@@ -713,6 +713,9 @@
         animation: none;
       }
     }
+  .zone-ico-s{font-size:2.1rem!important}
+    #zoneHeaderRow .zone-txt{font-size:1.1rem;font-weight:900}
+    .zone-ico{font-size:2.8rem;line-height:1.1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.18))}
   </style>
 </head>
 <body class="min-h-screen flex flex-col" data-theme="forest">
@@ -1155,7 +1158,7 @@
   </div>
 
   <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/55 backdrop-blur-xs p-3">
-    <div class="bg-white rounded-3xl shadow-2xl border-4 border-amber-300 w-full max-w-2xl overflow-hidden animate-modal flex flex-col max-h-[88vh]">
+    <div class="bg-white rounded-3xl shadow-2xl border-4 border-amber-300 w-full max-w-5xl overflow-hidden animate-modal flex flex-col max-h-[94vh]">
       <div class="shrink-0 px-5 py-4 bg-amber-50 border-b border-amber-200 flex items-center justify-between">
         <h2 class="text-lg font-black text-amber-950">⚙️ 楠梓國小班級名單與系統設定</h2>
         <button data-close-modal="settingsModal" class="w-8 h-8 rounded-full bg-amber-200/70 hover:bg-amber-300 text-amber-900 font-black flex items-center justify-center transition">✕</button>
@@ -2422,13 +2425,13 @@
         <p class="text-sm font-black text-teal-950">${summary}</p>
         ${characters < zones ? '<p class="text-xs font-bold text-amber-800">區數超過角色數，相鄰的區會共用角色。</p>' : ''}
         ${step && slots % step ? `<p class="text-xs font-bold text-amber-800">格數不是 ${step} 的倍數，最後一區只有 ${slots % step} 格。</p>` : ''}
-        <div class="grid grid-cols-3 sm:grid-cols-4 gap-1.5">
+        <div class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2">
           ${cards.map(c => {
             const isStart = base >= c.from && base <= c.to;
             return `<div class="rule-role rounded-xl border-2 ${isStart ? 'border-rose-500 bg-rose-50' : 'border-white bg-white'} px-1 py-1.5 text-center">
-              <div class="text-2xl leading-tight" aria-hidden="true">${c.icon}</div>
-              <div class="text-xs font-black text-stone-800">${c.name}</div>
-              <div class="text-[11px] font-bold text-stone-600">${c.range}</div>
+              <div class="leading-tight" style="font-size:2.6rem" aria-hidden="true">${c.icon}</div>
+              <div class="text-sm font-black text-stone-800">${c.name}</div>
+              <div class="text-xs font-bold text-stone-600">${c.range}</div>
               ${step ? `<div class="text-[11px] font-black text-violet-800">🏅 ${full && c.note ? `${c.note}得 ` : ''}${c.stamps} 章</div>` : ''}
               ${isStart ? '<div class="text-[11px] font-black text-rose-700">🚩 起始</div>' : ''}
             </div>`;
@@ -3020,16 +3023,19 @@
       const unit = zoneUnit(rules);
       const limit = boardLimit(rules);
       const t = getTheme();
-      let zones = `<div class="zh-0 flex items-center justify-center py-2 zone-divider-right text-[11px] whitespace-nowrap overflow-hidden">${t.start[0]}${limit > 24 ? '' : '起點'}</div>`;
+      let zones = `<div class="zh-0 flex items-center justify-center py-2 zone-divider-right text-[11px] whitespace-nowrap overflow-hidden gap-0.5"><span class="zone-ico">${t.start[0]}</span></div>`;
       for (let n = 1, from = 1; from <= limit; n++, from += unit) {
         const to = Math.min(limit, from + unit - 1);
         const span = to - from + 1;
         const stamps = rules.count === 'full' ? Math.floor(to / rules.step) : n;
         const width = span * (limit > 24 ? 26 : 34);
         const narrow = width < 100;
-        const label = !rules.step ? zoneAnimal(n, t, rules)[0]
-          : (narrow ? `${width >= 50 ? zoneAnimal(n, t, rules)[0] : ''}${stamps}章` : `${zoneAnimal(n, t, rules)[0]} ${rules.count === 'full' ? `${to}分得 ${stamps}章` : `${stamps}章`}`);
-        zones += `<div class="zh-${((n - 1) % 4) + 1} min-w-0 overflow-hidden whitespace-nowrap flex items-center justify-center gap-1 py-2 zone-divider-right" style="grid-column: span ${span};" title="${from}–${to} 分"><span>${label}</span>${narrow ? '' : `<span class="text-[11px] opacity-80">(${from}–${to})</span>`}</div>`;
+        const ico = zoneAnimal(n, t, rules)[0];
+        const showIco = !rules.step || !narrow || width >= 50;
+        const icoHtml = showIco ? `<span class="zone-ico${narrow ? ' zone-ico-s' : ''}">${ico}</span>` : '';
+        const txt = !rules.step ? ''
+          : (narrow ? `${stamps}章` : (rules.count === 'full' ? `${to}分得 ${stamps}章` : `${stamps}章`));
+        zones += `<div class="zh-${((n - 1) % 4) + 1} min-w-0 overflow-hidden whitespace-nowrap flex items-center justify-center gap-1 py-1 zone-divider-right" style="grid-column: span ${span};" title="${from}–${to} 分">${icoHtml}<span class="zone-txt">${txt}</span>${narrow ? '' : `<span class="text-xs opacity-80">(${from}–${to})</span>`}</div>`;
       }
       const zoneRow = document.getElementById('zoneHeaderRow');
       zoneRow.style.gridTemplateColumns = gridColumns();
