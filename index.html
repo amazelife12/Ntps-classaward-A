@@ -309,17 +309,26 @@
     #studentKioskModal:has(#kioskConfigPanel:not(.hidden)) .kiosk-cfg-row .kcfg-del-btn { min-width: 52px; min-height: 52px; }
 
     /* 自助打卡：超大時鐘 */
-    .kiosk-head { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "title clock" "actions clock"; gap: 6px 16px; align-items: center; }
+    .kiosk-head { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; grid-template-areas: "title clock marquee close" "actions clock marquee close"; gap: 6px 16px; align-items: center; }
     .kiosk-title { grid-area: title; }
     .kiosk-actions { grid-area: actions; }
-    .kiosk-clock { grid-area: clock; min-width: 0; line-height: 1.15; }
+    .kiosk-clock { grid-area: clock; min-width: 0; line-height: 1.15; font-variant-numeric: tabular-nums; }
+    .kiosk-end { grid-area: close; justify-self: end; align-self: start; width: 3.25rem; height: 3.25rem; }
     .kiosk-date, .kiosk-date-icon { font-size: clamp(1.25rem, min(3vw, 4.5vh), 2.5rem); }
     .kiosk-week, .kiosk-period { font-size: clamp(1rem, min(2.2vw, 3.5vh), 1.75rem); }
     .kiosk-time { font-size: clamp(2.5rem, min(7.5vw, 11vh), 6.5rem); line-height: 1.05; }
     @media (max-width: 760px) {
-      .kiosk-head { grid-template-columns: 1fr; grid-template-areas: "title" "clock" "actions"; }
+      .kiosk-head { grid-template-columns: 1fr auto; grid-template-areas: "title close" "clock clock" "marquee marquee" "actions actions"; }
+      .kiosk-clock { justify-self: center; }
       .kiosk-time { font-size: 13vw; }
     }
+
+    /* 自助打卡：精神喊話跑馬燈（兩段相同內容接力，循環不中斷） */
+    .kiosk-marquee { grid-area: marquee; align-self: stretch; min-width: 0; overflow: hidden; display: flex; align-items: center; }
+    .kiosk-marquee-track { display: flex; width: max-content; animation: kioskMarquee 45s linear infinite; }
+    .kiosk-marquee-track > span { white-space: nowrap; padding-right: 3rem; font-size: clamp(1.25rem, min(2.6vw, 4.5vh), 2.5rem); line-height: 1.6; }
+    @keyframes kioskMarquee { to { transform: translateX(-50%); } }
+    #studentKioskModal:has(#kioskConfigPanel:not(.hidden)) .kiosk-marquee { visibility: hidden; }
 
     /* 角色數字卡 */
     .board-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; padding: 12px; }
@@ -1338,7 +1347,7 @@
         <div class="kiosk-title flex items-center gap-3">
           <span class="text-3xl sm:text-4xl">🐿️</span>
           <div>
-            <h2 id="kioskModalTitle" class="text-xl sm:text-2xl font-black tracking-tight">楠梓國小．小朋友自助打卡站</h2>
+            <h2 id="kioskModalTitle" class="text-xl sm:text-2xl font-black tracking-tight">自助打卡站</h2>
             <p id="kioskModalSubtitle" class="text-xs sm:text-sm font-bold text-emerald-100 mt-0.5">找到自己的名字，按打卡按鈕；按錯了再按一次就取消！</p>
           </div>
         </div>
@@ -1356,14 +1365,21 @@
           </div>
         </div>
 
+        <!-- 精神喊話跑馬燈：要改標語時，下面兩段文字請改成一樣的內容 -->
+        <div class="kiosk-marquee text-white font-black select-none">
+          <div class="kiosk-marquee-track">
+            <span>💪 加油！把握時間，快來打卡喔！　⏰ 準時小達人，就是你！　🌟 今天的你，比昨天更棒！　🐿️ 一點一滴累積，好習慣跟著你！　🚀 動作快一點，榮譽多一點！　😁 刷牙亮晶晶，笑容最迷人！　🤝 互相提醒，全班一起進步！　🏆 每天進步一點點，你就是冠軍！</span>
+            <span aria-hidden="true">💪 加油！把握時間，快來打卡喔！　⏰ 準時小達人，就是你！　🌟 今天的你，比昨天更棒！　🐿️ 一點一滴累積，好習慣跟著你！　🚀 動作快一點，榮譽多一點！　😁 刷牙亮晶晶，笑容最迷人！　🤝 互相提醒，全班一起進步！　🏆 每天進步一點點，你就是冠軍！</span>
+          </div>
+        </div>
+
         <div class="kiosk-actions flex flex-wrap items-center gap-2">
           <button type="button" id="toggleKioskConfigBtn" class="px-3.5 py-2 rounded-full bg-amber-300 hover:bg-amber-400 text-stone-950 text-xs sm:text-sm font-black shadow-sm border-2 border-amber-100 transition flex items-center gap-1">
             <span>⚙️</span><span>打卡項目與時間設定</span>
           </button>
-          <button type="button" id="kioskCloseBtn" class="px-3.5 py-2 rounded-full bg-white/20 hover:bg-white/30 text-white text-xs sm:text-sm font-black transition">
-            ✕ 返回加分板
-          </button>
         </div>
+
+        <button type="button" id="kioskEndBtn" aria-label="結束打卡" title="結束打卡" class="kiosk-end rounded-full bg-rose-600 hover:bg-rose-700 border-2 border-white text-white text-2xl font-black shadow-lg flex items-center justify-center transition">✕</button>
       </div>
 
       <!-- 打卡視窗內獨立「打卡項目與時間設定」面板（可隨時展開/收合） -->
@@ -5039,7 +5055,7 @@
     function bindKioskEvents() {
       document.getElementById('openKioskBtn').addEventListener('click', () => openStudentKiosk(false));
 
-      document.getElementById('kioskCloseBtn').addEventListener('click', () => {
+      document.getElementById('kioskEndBtn').addEventListener('click', () => {
         const modal = document.getElementById('studentKioskModal');
         if (modal.dataset.slotKey) {
           kioskDismissedSlots[modal.dataset.slotKey] = true;
