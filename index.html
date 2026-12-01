@@ -302,7 +302,7 @@
     #studentKioskModal:has(#kioskConfigPanel:not(.hidden)) .kiosk-cfg-row > div:nth-of-type(1) { order: 1; flex: 0 0 84px; }
     #studentKioskModal:has(#kioskConfigPanel:not(.hidden)) .kiosk-cfg-row > div:nth-of-type(2) { order: 2; flex: 1 1 0; min-width: 0; }
     #studentKioskModal:has(#kioskConfigPanel:not(.hidden)) .kiosk-cfg-row > div:nth-of-type(3) { order: 5; flex: 0 1 auto; flex-wrap: wrap; gap: 8px; font-size: 1.1rem; }
-    #studentKioskModal:has(#kioskConfigPanel:not(.hidden)) .kiosk-cfg-row > div:nth-of-type(4) { order: 6; flex: 1 1 260px; max-width: 360px; gap: 8px; }
+    #studentKioskModal:has(#kioskConfigPanel:not(.hidden)) .kiosk-cfg-row > div:nth-of-type(4) { order: 6; flex: 1 1 320px; max-width: 640px; gap: 8px; }
     #studentKioskModal:has(#kioskConfigPanel:not(.hidden)) .kiosk-cfg-row > div:nth-of-type(5) { order: 3; flex: 0 0 auto; }
     #studentKioskModal:has(#kioskConfigPanel:not(.hidden)) #kioskConfigPanel .kiosk-cfg-row input { font-size: 1.35rem; min-height: 52px; }
     #studentKioskModal:has(#kioskConfigPanel:not(.hidden)) #kioskConfigPanel .kiosk-cfg-row input[type="time"] { min-width: 11rem; padding: 6px 12px; }
@@ -372,6 +372,11 @@
     .student-card.card-over { background: linear-gradient(135deg, #fef08a, #fde047 45%, #fdba74); animation: crownPulse 1.8s infinite ease-in-out; }
     .card-hero { display: inline-block; line-height: 1; }
     .hero-pop { animation: heroPop 0.8s ease; }
+    /* 打卡項目設定：每週重複的星期按鈕 */
+    .kcfg-day { width: 2rem; height: 2rem; border-radius: 999px; border: 2px solid #fcd34d; background: #fff; color: #57534e; font-weight: 900; line-height: 1; }
+    .kcfg-day[aria-pressed="true"] { background: #0d9488; border-color: #0f766e; color: #fff; }
+    #studentKioskModal:has(#kioskConfigPanel:not(.hidden)) .kcfg-day { width: 2.75rem; height: 2.75rem; padding: 0; font-size: 1.15rem; }
+    #studentKioskModal:has(#kioskConfigPanel:not(.hidden)) .kiosk-cfg-row select { font-size: 1.2rem; min-height: 52px; }
     /* 數字卡模式：階段圖例（各階段的顏色與代表角色） */
     .stage-chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 6px; border-radius: 999px; border: 2px solid #fff; font-weight: 900; line-height: 1.15; box-shadow: 0 1px 2px rgba(0,0,0,.14); color: #1c1917; }
     .stage-chip .stage-ico { font-size: 1.55rem; line-height: 1; }
@@ -1435,6 +1440,7 @@
       <div class="px-5 py-4 bg-gradient-to-r from-emerald-200 via-amber-200 to-orange-200">
         <h2 class="text-2xl font-black text-emerald-950">🐿️ 楠梓國小老師您好！請先新增名單</h2>
         <p class="text-sm font-bold text-stone-800 mt-1">完成下面三步，就能產生您班級的森林加分板。</p>
+        <p class="text-sm font-black text-emerald-900 mt-2 px-3 py-1.5 rounded-xl bg-white/70 border border-emerald-300">😊 請安心操作！這裡填的名單、日期都<b>可以隨時在「設定」裡修改</b>，不用怕填錯。</p>
       </div>
       <div class="p-5 overflow-y-auto space-y-5">
         <div class="space-y-2">
@@ -1531,7 +1537,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="text-base font-black text-amber-950">⚙️ 專屬打卡項目與時間設定</h3>
-            <p class="text-xs font-bold text-stone-600">可設定日常打卡項目，或為「運動會／活動日」新增限定特定日期的打卡項目（隔天自動隱藏）。</p>
+            <p class="text-xs font-bold text-stone-600">每個項目可設定「每個上課日」、「每週固定星期」（例如英語課每週二 10:30）或「只有某一天」（運動會等活動，隔天自動隱藏）。</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <label class="inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-full border-2 border-teal-300 text-xs font-black text-teal-950 cursor-pointer">
@@ -5031,9 +5037,9 @@
     const DEFAULT_KIOSK_CONFIG = {
       autoPopup: true,
       tasks: [
-        { id: 'kt_1', icon: '☀️', name: '準時到校', start: '07:15', end: '07:40', onlyDate: '' },
-        { id: 'kt_2', icon: '🪥', name: '刷牙', start: '12:00', end: '12:30', onlyDate: '' },
-        { id: 'kt_3', icon: '🥢', name: '擦餐具', start: '12:00', end: '12:30', onlyDate: '' }
+        { id: 'kt_1', icon: '☀️', name: '準時到校', start: '07:15', end: '07:40', repeat: 'daily', onlyDate: '' },
+        { id: 'kt_2', icon: '🪥', name: '刷牙', start: '12:00', end: '12:30', repeat: 'daily', onlyDate: '' },
+        { id: 'kt_3', icon: '🥢', name: '擦餐具', start: '12:00', end: '12:30', repeat: 'daily', onlyDate: '' }
       ],
       specialDates: [
         { date: '2026-12-05', type: 'workday', note: '運動會' },
@@ -5083,11 +5089,23 @@
       return day >= 1 && day <= 5;
     }
 
-    /** 取得今天適用的打卡項目（每天項目 + 指定為今天的限定項目） */
+    /** 打卡項目的重複方式：daily 每個上課日｜weekly 每週固定星期｜once 只有某一天（舊資料有日期＝once） */
+    const kioskRepeat = t => t.repeat || (t.onlyDate ? 'once' : 'daily');
+    const WEEKDAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
+    const weekdayName = d => '日一二三四五六'[d];
+    const weeklyLabel = t => `每週${WEEKDAY_ORDER.filter(d => (t.days || []).includes(d)).map(weekdayName).join('、')}`;
+
+    /** 這個打卡項目在指定日期是否適用 */
+    function kioskTaskAppliesOn(t, date = new Date()) {
+      const repeat = kioskRepeat(t);
+      if (repeat === 'once') return t.onlyDate === formatDateObjStr(date);
+      if (repeat === 'weekly') return (t.days || []).includes(date.getDay());
+      return true;
+    }
+
+    /** 取得今天適用的打卡項目（每天項目、今天星期幾的每週項目、指定為今天的限定項目） */
     function getTodayApplicableKioskTasks(now = new Date()) {
-      const cfg = getKioskConfig();
-      const todayStr = formatDateObjStr(now);
-      return cfg.tasks.filter(t => !t.onlyDate || t.onlyDate === todayStr);
+      return getKioskConfig().tasks.filter(t => kioskTaskAppliesOn(t, now));
     }
 
     function timeToMinutes(hhmm) {
@@ -5208,7 +5226,9 @@
           : (tState === 'expired'
             ? '<span class="text-[11px] px-1.5 py-0.5 rounded-full bg-rose-200 text-rose-900">時間已過</span>'
             : '<span class="text-[11px] px-1.5 py-0.5 rounded-full bg-stone-200 text-stone-700">未開始</span>');
-        const dateBadge = list.some(t => t.onlyDate) ? '<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-300 text-amber-950">今日限定</span>' : '';
+        const badgeOf = t => kioskRepeat(t) === 'once' ? '今日限定' : kioskRepeat(t) === 'weekly' ? weeklyLabel(t) : '';
+        const badgeText = [...new Set(list.map(badgeOf).filter(Boolean))].join('、');
+        const dateBadge = badgeText ? `<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-300 text-amber-950">${escapeHtml(badgeText)}</span>` : '';
         return `
           <button type="button" data-kiosk-task-id="${list[0].id}" class="px-4 py-2 rounded-full text-sm sm:text-base font-black border-2 transition flex items-center gap-1.5 ${
             isActive
@@ -5382,14 +5402,15 @@
       renderAllSpecialDatesLists();
     }
 
-    function buildKioskConfigRowHtml(t = { id: genId('kt'), icon: '🏃', name: '', start: '09:10', end: '09:25', onlyDate: getTodayStr() }) {
+    function buildKioskConfigRowHtml(t = { id: genId('kt'), icon: '🏃', name: '', start: '09:10', end: '09:25', repeat: 'once', days: [], onlyDate: getTodayStr() }) {
+      const repeat = kioskRepeat(t), days = t.days || [];
       return `
         <div class="kiosk-cfg-row grid grid-cols-12 gap-1.5 items-center bg-white p-2.5 rounded-2xl border border-amber-300" data-task-id="${escapeHtml(t.id)}">
           <div class="col-span-2 sm:col-span-1">
             <input type="text" maxlength="4" value="${escapeHtml(t.icon || '🌟')}" class="kcfg-icon w-full px-1 py-1.5 rounded-xl border border-stone-300 text-center text-base" title="圖示" />
           </div>
           <div class="col-span-10 sm:col-span-3">
-            <input type="text" maxlength="16" value="${escapeHtml(t.name)}" placeholder="項目（例：運動會回教室）" class="kcfg-name w-full px-2.5 py-1.5 rounded-xl border border-stone-300 text-xs sm:text-sm font-black text-stone-800" />
+            <input type="text" maxlength="16" value="${escapeHtml(t.name)}" placeholder="項目（例：英語課打卡）" class="kcfg-name w-full px-2.5 py-1.5 rounded-xl border border-stone-300 text-xs sm:text-sm font-black text-stone-800" />
           </div>
           <div class="col-span-12 sm:col-span-4 flex items-center gap-1 text-xs font-bold text-stone-700">
             <span>開放</span>
@@ -5397,9 +5418,16 @@
             <span>～截止</span>
             <input type="time" value="${t.end || '07:40'}" class="kcfg-end px-1.5 py-1.5 rounded-xl border border-rose-300 bg-rose-50/50 font-black text-stone-800" />
           </div>
-          <div class="col-span-9 sm:col-span-3 flex items-center gap-1 text-xs font-bold text-stone-600" title="留空表示每個上課日都適用；選擇日期則僅限該日出現">
-            <span class="shrink-0">📅</span>
-            <input type="date" value="${escapeHtml(t.onlyDate || '')}" class="kcfg-only-date w-full px-1.5 py-1.5 rounded-xl border border-sky-300 bg-sky-50/40 text-xs font-bold text-stone-700" />
+          <div class="kcfg-repeat-cell col-span-9 sm:col-span-3 flex flex-wrap items-center gap-1.5 text-xs font-bold text-stone-600">
+            <select class="kcfg-repeat px-1.5 py-1.5 rounded-xl border border-sky-300 bg-sky-50/40 text-xs font-black text-stone-800" title="這個打卡項目多久出現一次">
+              <option value="daily" ${repeat === 'daily' ? 'selected' : ''}>🔁 每個上課日</option>
+              <option value="weekly" ${repeat === 'weekly' ? 'selected' : ''}>📆 每週固定星期</option>
+              <option value="once" ${repeat === 'once' ? 'selected' : ''}>📅 只有某一天</option>
+            </select>
+            <span class="kcfg-days ${repeat === 'weekly' ? 'flex' : 'hidden'} flex-wrap gap-1" role="group" aria-label="星期">
+              ${WEEKDAY_ORDER.map(d => `<button type="button" data-day="${d}" aria-pressed="${days.includes(d)}" class="kcfg-day">${weekdayName(d)}</button>`).join('')}
+            </span>
+            <input type="date" value="${escapeHtml(t.onlyDate || '')}" class="kcfg-only-date ${repeat === 'once' ? '' : 'hidden'} px-1.5 py-1.5 rounded-xl border border-sky-300 bg-sky-50/40 text-xs font-bold text-stone-700" />
           </div>
           <div class="col-span-3 sm:col-span-1 text-right">
             <button type="button" class="kcfg-del-btn px-2 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-black" title="刪除">🗑️</button>
@@ -5440,10 +5468,32 @@
           name: '',
           start: '09:10',
           end: '09:25',
+          repeat: 'once',
+          days: [],
           onlyDate: getTodayStr()
         }));
         const lastInput = rowsWrap.lastElementChild?.querySelector('.kcfg-name');
         if (lastInput) lastInput.focus();
+      });
+
+      // 重複方式：切換「每週固定星期」的星期按鈕、「只有某一天」的日期欄
+      const cfgRows = document.getElementById('kioskConfigRows');
+      cfgRows.addEventListener('change', (e) => {
+        const sel = e.target.closest('.kcfg-repeat');
+        if (!sel) return;
+        const row = sel.closest('.kiosk-cfg-row');
+        const daysBox = row.querySelector('.kcfg-days');
+        daysBox.classList.toggle('flex', sel.value === 'weekly');
+        daysBox.classList.toggle('hidden', sel.value !== 'weekly');
+        row.querySelector('.kcfg-only-date').classList.toggle('hidden', sel.value !== 'once');
+        // 剛選「每週」且還沒選星期時，預設為今天星期幾，省一次點選
+        if (sel.value === 'weekly' && !row.querySelector('.kcfg-day[aria-pressed="true"]')) {
+          row.querySelector(`.kcfg-day[data-day="${new Date().getDay()}"]`)?.setAttribute('aria-pressed', 'true');
+        }
+      });
+      cfgRows.addEventListener('click', (e) => {
+        const chip = e.target.closest('.kcfg-day');
+        if (chip) chip.setAttribute('aria-pressed', chip.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
       });
 
       // 刪除一列打卡項目
@@ -5498,14 +5548,18 @@
           const name = r.querySelector('.kcfg-name').value.trim();
           const start = r.querySelector('.kcfg-start').value;
           const end = r.querySelector('.kcfg-end').value;
-          const onlyDate = r.querySelector('.kcfg-only-date').value || '';
+          const repeat = r.querySelector('.kcfg-repeat').value;
+          const days = WEEKDAY_ORDER.filter(d => r.querySelector(`.kcfg-day[data-day="${d}"]`)?.getAttribute('aria-pressed') === 'true');
+          const onlyDate = repeat === 'once' ? (r.querySelector('.kcfg-only-date').value || '') : '';
           const id = r.dataset.taskId || genId('kt');
           if (!name) return showToast('請輸入每個打卡項目的名稱', 'warning');
           if (!start || !end) return showToast(`請設定「${name}」的開放與截止時間`, 'warning');
           if (timeToMinutes(end) <= timeToMinutes(start)) {
             return showToast(`「${name}」的截止時間必須晚於開放時間`, 'warning');
           }
-          newTasks.push({ id, icon, name, start, end, onlyDate });
+          if (repeat === 'weekly' && !days.length) return showToast(`請替「${name}」選擇每週的星期幾`, 'warning');
+          if (repeat === 'once' && !onlyDate) return showToast(`請替「${name}」選擇日期，或改成每週／每個上課日`, 'warning');
+          newTasks.push({ id, icon, name, start, end, repeat, days: repeat === 'weekly' ? days : [], onlyDate });
         }
         if (newTasks.length === 0) return showToast('至少需要一個打卡項目', 'warning');
 
