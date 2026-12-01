@@ -372,6 +372,64 @@
     .student-card.card-over { background: linear-gradient(135deg, #fef08a, #fde047 45%, #fdba74); animation: crownPulse 1.8s infinite ease-in-out; }
     .card-hero { display: inline-block; line-height: 1; }
     .hero-pop { animation: heroPop 0.8s ease; }
+    /* 數字卡模式：階段圖例（各階段的顏色與代表角色） */
+    .stage-chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 6px; border-radius: 999px; border: 2px solid #fff; font-weight: 900; line-height: 1.15; box-shadow: 0 1px 2px rgba(0,0,0,.14); color: #1c1917; }
+    .stage-chip .stage-ico { font-size: 1.55rem; line-height: 1; }
+    .stage-chip .stage-txt { display: flex; flex-direction: column; font-size: .82rem; white-space: nowrap; }
+    .stage-chip .stage-txt small { font-size: .68rem; font-weight: 800; opacity: .75; }
+    .stage-chip .stage-count { font-size: .72rem; background: rgba(255,255,255,.78); border-radius: 999px; padding: 0 7px; white-space: nowrap; }
+    .stage-chip.stage-over { background: linear-gradient(135deg, #fef08a, #fde047 45%, #fdba74); border-color: #f59e0b; }
+    .stage-chip.stage-neg { background: #f5f5f4; border-color: #a8a29e; }
+    /* 升階變身：角色放大轉換 */
+    #evolveOverlay { position: fixed; inset: 0; z-index: 70; align-items: center; justify-content: center; }
+    #evolveOverlay.hidden { display: none; }
+    #evolveOverlay.flex { display: flex; }
+    #evolveOverlay { background: radial-gradient(circle at 50% 45%, rgba(var(--evo-bg, 49,46,129), .7), rgba(0,0,0,.86)); cursor: pointer; padding: 16px; }
+    .evo-box { position: relative; text-align: center; color: #fff; max-width: 94vw; }
+    .evo-hero { position: relative; width: clamp(9rem, 34vmin, 20rem); height: clamp(9rem, 34vmin, 20rem); margin: 0 auto; display: flex; align-items: center; justify-content: center; font-size: clamp(6.5rem, 26vmin, 15rem); line-height: 1; }
+    .evo-hero > span { position: absolute; }
+    .evo-old { animation: evoOld .95s ease-in forwards; filter: drop-shadow(0 0 18px rgba(255,255,255,.7)); }
+    .evo-new-wrap { animation: evoBob 1.6s ease-in-out 2.2s infinite; }
+    .evo-new { display: inline-block; opacity: 0; animation: evoNew 1.15s cubic-bezier(.2,1.4,.4,1) .85s forwards; filter: drop-shadow(0 0 28px rgba(var(--evo-glow, 253,224,71), .95)); }
+    .evo-rays { position: absolute; left: 50%; top: 0; width: clamp(18rem, 70vmin, 40rem); height: clamp(18rem, 70vmin, 40rem); transform: translate(-50%, -22%); border-radius: 50%; opacity: 0; background: repeating-conic-gradient(from 0deg, rgba(var(--evo-ray, 253,224,71), .55) 0 8deg, transparent 8deg 22deg); -webkit-mask-image: radial-gradient(circle, #000 18%, transparent 68%); mask-image: radial-gradient(circle, #000 18%, transparent 68%); animation: evoRays 6s linear .8s infinite, evoFade .6s ease .8s forwards; pointer-events: none; }
+    .evo-flash { position: fixed; inset: 0; background: radial-gradient(circle at 50% 42%, #fff, rgba(255,255,255,0) 62%); opacity: 0; animation: evoFlash .6s ease-out .78s; pointer-events: none; }
+    .evo-text { position: relative; margin-top: 12px; opacity: 0; animation: evoUp .6s ease 1.45s forwards; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+    .evo-congrats { font-size: clamp(1.4rem, 4.2vmin, 2.6rem); font-weight: 900; }
+    .evo-change { font-size: clamp(1.1rem, 3.2vmin, 2rem); font-weight: 900; margin-top: 4px; color: rgb(var(--evo-ray, 253,224,71)); }
+    .evo-score { font-size: clamp(.9rem, 2.4vmin, 1.4rem); font-weight: 800; margin-top: 4px; opacity: .9; }
+    .evo-hint { position: relative; margin-top: 14px; font-size: .8rem; font-weight: 700; opacity: 0; animation: evoUp .6s ease 2.4s forwards; color: #e7e5e4; }
+    .evo-grid { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 18px; margin-top: 8px; }
+    .evo-mini { min-width: 7rem; opacity: 0; animation: evoMini .8s cubic-bezier(.2,1.4,.4,1) forwards; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+    .evo-mini .ico { font-size: clamp(3.4rem, 12vmin, 6.5rem); line-height: 1.1; filter: drop-shadow(0 0 16px rgba(var(--evo-glow, 253,224,71), .9)); }
+    .evo-mini .nm { font-size: clamp(1rem, 2.6vmin, 1.5rem); font-weight: 900; }
+    .evo-mini .tt { font-size: clamp(.8rem, 2vmin, 1.1rem); font-weight: 800; color: rgb(var(--evo-ray, 253,224,71)); }
+    .evo-mini .crown { font-size: clamp(1.6rem, 5vmin, 3rem); line-height: 1; animation: evoBob 1.2s ease-in-out infinite; }
+    /* 最高階段（超過滿分變成王者）：更大、雙層光芒、擴散光圈、皇冠降臨、閃亮標題與震動 */
+    .evo-king .evo-hero { width: clamp(11rem, 42vmin, 25rem); height: clamp(11rem, 42vmin, 25rem); font-size: clamp(8rem, 33vmin, 19rem); }
+    .evo-king .evo-box { animation: evoShake .7s ease .85s; }
+    .evo-rays2 { position: absolute; left: 50%; top: 0; width: clamp(26rem, 104vmin, 58rem); height: clamp(26rem, 104vmin, 58rem); transform: translate(-50%, -30%); border-radius: 50%; opacity: 0; background: repeating-conic-gradient(from 10deg, rgba(var(--evo-ray, 253,224,71), .42) 0 4deg, transparent 4deg 12deg); -webkit-mask-image: radial-gradient(circle, #000 12%, transparent 70%); mask-image: radial-gradient(circle, #000 12%, transparent 70%); animation: evoRays2 9s linear .9s infinite, evoFade .6s ease .9s forwards; pointer-events: none; }
+    .evo-ring { position: absolute; left: 50%; top: 50%; width: 10rem; height: 10rem; margin: -5rem 0 0 -5rem; border-radius: 50%; border: 6px solid rgba(var(--evo-glow, 253,224,71), .9); opacity: 0; animation: evoRing 1.9s ease-out var(--d, .9s) infinite backwards; pointer-events: none; }
+    .evo-crown { left: 50%; top: -16%; font-size: clamp(3.8rem, 15vmin, 9rem); opacity: 0; z-index: 3; filter: drop-shadow(0 0 18px rgba(255,220,80,.95)); animation: evoCrown 1.1s cubic-bezier(.3,1.4,.5,1) 1.6s forwards; }
+    .evo-king-title { position: relative; margin-top: 8px; font-size: clamp(1.8rem, 6.2vmin, 3.8rem); font-weight: 900; opacity: 0; background: linear-gradient(90deg, #fde68a, #fff, #fbbf24, #fff, #fde68a); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 6px rgba(0,0,0,.65)); animation: evoUp .6s ease 1.75s forwards, evoShine 2.2s linear 1.75s infinite; }
+    @keyframes evoRays2 { to { transform: translate(-50%, -30%) rotate(-360deg); } }
+    @keyframes evoRing { 0% { transform: scale(.3); opacity: .95; } 100% { transform: scale(4.6); opacity: 0; } }
+    @keyframes evoCrown { 0% { opacity: 0; transform: translate(-50%, -280%) scale(2.6) rotate(-28deg); } 55% { opacity: 1; transform: translate(-50%, 10%) scale(1.05) rotate(4deg); } 100% { opacity: 1; transform: translate(-50%, 0) scale(1) rotate(-6deg); } }
+    @keyframes evoShine { to { background-position: -300% 0; } }
+    @keyframes evoShake { 0%, 100% { transform: translate(0, 0); } 15% { transform: translate(-10px, 6px); } 30% { transform: translate(9px, -7px); } 45% { transform: translate(-7px, -5px); } 60% { transform: translate(6px, 6px); } 80% { transform: translate(-3px, 2px); } }
+    @keyframes evoOld { 0% { transform: scale(1); } 12% { transform: scale(1.04) rotate(-9deg); } 28% { transform: scale(1.08) rotate(9deg); } 44% { transform: scale(1.12) rotate(-9deg); } 60% { transform: scale(1.2) rotate(0); filter: brightness(2.2) drop-shadow(0 0 30px #fff); } 100% { transform: scale(0.05) rotate(200deg); opacity: 0; } }
+    @keyframes evoNew { 0% { opacity: 0; transform: scale(.05) rotate(-220deg); } 55% { opacity: 1; transform: scale(1.5) rotate(12deg); } 78% { transform: scale(.94) rotate(-4deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
+    @keyframes evoBob { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-3%) scale(1.04); } }
+    @keyframes evoRays { to { transform: translate(-50%, -22%) rotate(360deg); } }
+    @keyframes evoFade { to { opacity: 1; } }
+    @keyframes evoFlash { 0% { opacity: 0; } 25% { opacity: .95; } 100% { opacity: 0; } }
+    @keyframes evoUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes evoMini { 0% { opacity: 0; transform: scale(.1) rotate(-160deg); } 60% { opacity: 1; transform: scale(1.25) rotate(8deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
+    @media (prefers-reduced-motion: reduce) {
+      .evo-old, .evo-rays, .evo-rays2, .evo-ring, .evo-flash { display: none; }
+      .evo-king .evo-box { animation: none; }
+      .evo-new, .evo-new-wrap, .evo-mini, .evo-text, .evo-hint, .evo-crown, .evo-king-title { animation: evoFade .4s ease forwards; opacity: 0; transform: none; }
+      .evo-crown { transform: translateX(-50%); }
+    }
     @keyframes heroPop { 30% { transform: scale(1.5) rotate(-12deg); } 60% { transform: scale(0.85) rotate(8deg); } }
     @media (prefers-reduced-motion: reduce) { .hero-pop, .student-card.card-over { animation: none; } }
 
@@ -655,6 +713,7 @@
 <body class="min-h-screen flex flex-col" data-theme="forest">
 
   <!-- 森林彩葉紙花畫布 -->
+  <div id="evolveOverlay" class="hidden fixed inset-0 z-[70] items-center justify-center" role="dialog" aria-label="角色升階變身" title="點一下關閉"></div>
   <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-[80]"></canvas>
 
   <!-- ==================== 頂部工具列 ==================== -->
@@ -855,6 +914,7 @@
               </div>
               <div id="scaleNumbersRow" class="flex-1 grid" style="grid-template-columns: repeat(21, minmax(0, 1fr));">
               </div>
+              <div id="stageLegend" class="flex-1 min-w-0 flex-wrap items-center gap-1.5 px-2 py-1.5 bg-amber-50/70" style="display:none" aria-label="各階段的顏色與代表角色"></div>
             </div>
 
           </div>
@@ -1619,19 +1679,22 @@
     let confettiParticles = [];
     let confettiAnimating = false;
 
-    function launchForestConfetti(intensity = 38) {
+    function launchForestConfetti(intensity = 38, fx = null) {
       const canvas = document.getElementById('confettiCanvas');
       if (!canvas) return;
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
-      const colors = ['#22c55e', '#facc15', '#fb923c', '#38bdf8', '#f472b6', '#a3e635'];
+      const colors = fx?.colors || ['#22c55e', '#facc15', '#fb923c', '#38bdf8', '#f472b6', '#a3e635'];
       for (let i = 0; i < intensity; i++) {
+        const emoji = fx?.bits && Math.random() < 0.45 ? fx.bits[Math.floor(Math.random() * fx.bits.length)] : '';
         confettiParticles.push({
+          emoji,
+          decay: fx?.slow ? 0.0075 : 0.014,
           x: canvas.width * (0.2 + Math.random() * 0.6),
           y: canvas.height * 0.25,
           vx: (Math.random() - 0.5) * 14,
           vy: -Math.random() * 11 - 4,
-          size: Math.random() * 7 + 5,
+          size: emoji ? Math.random() * 6 + 9 : Math.random() * 7 + 5,
           color: colors[Math.floor(Math.random() * colors.length)],
           rot: Math.random() * Math.PI * 2,
           vRot: (Math.random() - 0.5) * 0.25,
@@ -1656,16 +1719,23 @@
         p.vy += 0.36;
         p.vx *= 0.98;
         p.rot += p.vRot;
-        p.life -= 0.014;
+        p.life -= p.decay || 0.014;
 
         ctx.save();
         ctx.globalAlpha = Math.max(0, p.life);
         ctx.translate(p.x, p.y);
         ctx.rotate(p.rot);
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2);
-        ctx.fill();
+        if (p.emoji) {
+          ctx.font = `${Math.round(p.size * 2.4)}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(p.emoji, 0, 0);
+        } else {
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
         ctx.restore();
       });
 
@@ -1709,7 +1779,7 @@
       ...(r.deduct || DEDUCT_ITEMS).map(n => item('deduct', n, false)),
       ...(r.charge || ['整理書櫃', '幫忙擦黑板', '補交作業']).map(n => item('charge', n, false))
     ];
-    const DEFAULT_RULES = { mode: 'week', step: 5, count: 'enter', star: false, progress: false, groupRace: false, noDeduct: false, goal: 0, slots: 20, view: 'grid', base: 0, items: legacyItems({}) };
+    const DEFAULT_RULES = { mode: 'week', step: 5, count: 'enter', star: false, progress: false, groupRace: false, noDeduct: false, evolve: true, goal: 0, slots: 20, view: 'grid', base: 0, items: legacyItems({}) };
     const THEMES = {
       forest: { label: '森林樂園', place: '森林樂園', mascot: '🐿️', icon: '🌰', unit: '松果', station: '🌳 樹洞充電站', start: ['🌱', '橡果種子'], king: '松鼠王', champ: '楠梓松鼠王',
         animals: [['🐣', '森林小雞'], ['🐰', '跳跳白兔'], ['🐻', '暖暖棕熊'], ['🦊', '聰明小狐'], ['🦉', '智慧貓頭鷹'],
@@ -1750,6 +1820,22 @@
       autumn: { label: '秋日豐收', place: '楓葉小徑', mascot: '🦊', icon: '🍁', unit: '楓葉', station: '🍂 落葉休息站', start: ["🌱", "新芽"], king: '豐收王', champ: '金秋豐收王',
         animals: [["🌰", "圓栗子"], ["🍄", "小蘑菇"], ["🍎", "紅蘋果"], ["🎃", "大南瓜"], ["🦔", "小刺蝟"],
           ['🍐', '香甜梨子'], ['🍇', '紫色葡萄'], ['🌽', '金黃玉米'], ['🍠', '烤地瓜'], ['🐿️', '勤勞松鼠'], ['🦌', '秋林小鹿'], ['🌕', '中秋圓月']], footer: '🍁🍂🦊🦔🌰🍄🎃🍎🌾🍇🐿️🌕' }
+    };
+    /** 升階變身的風格效果：ray 光芒色、glow 角色光暈、bg 背景暈染色（皆為 R,G,B）、colors 彩帶色、bits 飄落的表情符號 */
+    const THEME_FX = {
+      forest: { ray: '253,224,71', glow: '253,224,71', bg: '20,83,45', colors: ['#22c55e', '#facc15', '#a3e635', '#86efac', '#fde047'], bits: ['🍃', '🌰', '🍂', '🍄'] },
+      ocean: { ray: '125,211,252', glow: '103,232,249', bg: '12,74,110', colors: ['#38bdf8', '#22d3ee', '#2dd4bf', '#e0f2fe', '#818cf8'], bits: ['🫧', '🐚', '⭐', '💧'] },
+      sakura: { ray: '249,168,212', glow: '251,207,232', bg: '112,26,117', colors: ['#f9a8d4', '#f472b6', '#fbcfe8', '#fde68a', '#c4b5fd'], bits: ['🌸', '💖', '✨', '🎀'] },
+      space: { ray: '196,181,253', glow: '165,180,252', bg: '30,27,75', colors: ['#a78bfa', '#818cf8', '#e0e7ff', '#f0abfc', '#fde047'], bits: ['⭐', '✨', '🌟', '☄️'] },
+      simple: { ray: '250,204,21', glow: '250,204,21', bg: '30,41,59', colors: ['#facc15', '#e2e8f0', '#94a3b8', '#60a5fa', '#fde68a'], bits: ['⭐', '🏅', '✨'] },
+      dino: { ray: '190,242,100', glow: '253,186,116', bg: '66,32,6', colors: ['#fb923c', '#a3e635', '#fbbf24', '#84cc16', '#fdba74'], bits: ['🦴', '🌿', '🌋', '🥚'] },
+      sports: { ray: '253,224,71', glow: '253,224,71', bg: '23,37,84', colors: ['#ef4444', '#3b82f6', '#22c55e', '#facc15', '#ffffff'], bits: ['⚽', '🏀', '🏅', '🎉'] },
+      winter: { ray: '186,230,253', glow: '224,242,254', bg: '23,37,84', colors: ['#ffffff', '#bae6fd', '#e0f2fe', '#fca5a5', '#86efac'], bits: ['❄️', '⛄', '🎄', '✨'] },
+      farm: { ray: '253,230,138', glow: '253,224,71', bg: '54,83,20', colors: ['#facc15', '#ef4444', '#22c55e', '#fb923c', '#fde68a'], bits: ['🌻', '🥕', '🌽', '🍎'] },
+      magic: { ray: '216,180,254', glow: '233,213,255', bg: '59,7,100', colors: ['#c084fc', '#f0abfc', '#fde047', '#a5b4fc', '#ffffff'], bits: ['✨', '🔮', '⭐', '🪄'] },
+      market: { ray: '252,165,165', glow: '254,215,170', bg: '69,10,10', colors: ['#ef4444', '#f97316', '#facc15', '#fb7185', '#fde68a'], bits: ['🏮', '🧋', '🍢', '🎈'] },
+      bug: { ray: '217,249,157', glow: '253,224,71', bg: '63,98,18', colors: ['#a3e635', '#facc15', '#fb923c', '#f9a8d4', '#86efac'], bits: ['🦋', '🌼', '🐝', '🍃'] },
+      autumn: { ray: '253,186,116', glow: '251,146,60', bg: '124,45,18', colors: ['#f97316', '#ef4444', '#facc15', '#b45309', '#fdba74'], bits: ['🍁', '🍂', '🌰', '🎃'] }
     };
     const getThemeKey = (cls = getCurrentClass()) => (THEMES[cls.theme] ? cls.theme : 'forest');
     const getTheme = () => THEMES[getThemeKey()];
@@ -1806,6 +1892,16 @@
       const index = zones <= list.length ? n - 1 : Math.floor((n - 1) * list.length / zones);
       return list[Math.max(0, Math.min(list.length - 1, index))];
     }
+    /** 分數對應的角色：階段（0＝起點）、圖示、名稱、顏色代號、排序（超過滿分最高、負分最低） */
+    function roleOf(score, theme = getTheme(), rules = getRules()) {
+      const limit = boardLimit(rules), unit = zoneUnit(rules);
+      const over = score > limit;
+      const stage = score > 0 ? Math.ceil(Math.min(score, limit) / unit) : 0;
+      const [icon, title] = score < 0 ? ['🪫', '需要充電'] : over ? [theme.mascot, theme.champ]
+        : (stage ? zoneAnimal(stage, theme, rules) : theme.start);
+      return { stage, over, icon, title, rank: over ? 1000 : score < 0 ? -1 : stage };
+    }
+
     /** 套用模式時保留班級自訂的蓋章間隔（模式只決定要不要蓋章） */
     function applyModeValues(cls, values) {
       const rules = getRules(cls);
@@ -1886,6 +1982,17 @@
           playTone(659.25, now + 0.08, 0.12, 'triangle', 0.15);
           playTone(783.99, now + 0.16, 0.14, 'triangle', 0.15);
           playTone(1046.5, now + 0.24, 0.26, 'sine', 0.16);
+        } else if (type === 'evolve') {
+          playEvolveBase(now);
+        } else if (type === 'evolveKing') {
+          // 王者版：基礎變身音效＋低音鼓點＋兩段上行琶音＋盛大終結和弦
+          playEvolveBase(now);
+          playTone(98, now + 0.85, 0.7, 'sine', 0.22);
+          playTone(73.4, now + 0.85, 0.9, 'sine', 0.2);
+          playTone(98, now + 1.45, 0.5, 'sine', 0.16);
+          [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.7, 1318.5, 1568, 1760, 2093].forEach((f, i) => playTone(f, now + 2.0 + i * 0.1, 0.28, 'triangle', 0.1));
+          [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568].forEach(f => playTone(f, now + 3.2, 1.3, 'triangle', 0.1));
+          [2093, 2637, 3136, 2637, 3136, 4186].forEach((f, i) => playTone(f, now + 3.25 + i * 0.12, 0.3, 'sine', 0.06));
         } else if (type === 'snap') {
           playTone(180, now, 0.07, 'square', 0.08);
         } else if (type === 'deduct') {
@@ -1893,6 +2000,25 @@
           playTone(261.63, now + 0.11, 0.2, 'triangle', 0.12);
         }
       } catch (e) {}
+    }
+
+    /** 變身基礎音效：蓄力上升 → 閃光和弦 → 閃亮琶音（對應變身動畫 0.85 秒的閃光） */
+    function playEvolveBase(now) {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(180, now);
+      o.frequency.exponentialRampToValueAtTime(1100, now + 0.8);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.exponentialRampToValueAtTime(0.07, now + 0.2);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.86);
+      o.connect(g);
+      g.connect(audioCtx.destination);
+      o.start(now);
+      o.stop(now + 0.9);
+      [523.25, 659.25, 783.99, 1046.5].forEach(f => playTone(f, now + 0.85, 0.75, 'triangle', 0.13));
+      [1318.5, 1568, 1760, 2093, 2637].forEach((f, i) => playTone(f, now + 1.0 + i * 0.09, 0.24, 'sine', 0.09));
+      playTone(1046.5, now + 1.55, 0.65, 'sine', 0.12);
+      playTone(1568, now + 1.55, 0.65, 'sine', 0.1);
     }
 
     function playTone(freq, startTime, duration, waveType, peakGain) {
@@ -2219,7 +2345,7 @@
         <div class="rounded-2xl border-2 border-amber-200 bg-amber-50/60 p-2.5 space-y-2">
           <div class="text-sm font-black text-stone-700">⭐ 其他選項 <span class="text-xs font-bold text-stone-500">（按一下開啟，再按一次關閉）</span></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            ${[['star', 'Star', '🌟 公布每週榮譽之星'], ['progress', 'Progress', '🚀 公布進步之星'], ['groupRace', 'Group', '👥 小組競賽排名'], ['noDeduct', 'NoDeduct', '💖 只加分（隱藏扣分）']].map(([k, id, text]) => `<label class="rule-toggle"><input type="checkbox" id="${p}${id}" ${rules[k] ? 'checked' : ''} /><span>${text}</span></label>`).join('')}
+            ${[['star', 'Star', '🌟 公布每週榮譽之星'], ['progress', 'Progress', '🚀 公布進步之星'], ['groupRace', 'Group', '👥 小組競賽排名'], ['noDeduct', 'NoDeduct', '💖 只加分（隱藏扣分）'], ['evolve', 'Evolve', '✨ 升階時角色變身動畫與音效']].map(([k, id, text]) => `<label class="rule-toggle"><input type="checkbox" id="${p}${id}" ${rules[k] ? 'checked' : ''} /><span>${text}</span></label>`).join('')}
           </div>
           <label class="flex flex-wrap items-center gap-2 text-sm font-black text-stone-800">🤝 全班目標分數<input type="number" id="${p}Goal" min="0" max="9999" value="${rules.goal || 0}" class="${small} w-24" /><span class="text-xs font-bold text-stone-500">0＝不使用</span></label>
         </div>
@@ -2309,7 +2435,7 @@
       const badge = document.getElementById(p + 'Badge').checked;
       const rules = { base: Number(v('Base') || 0), mode: v('Mode'), step: badge ? Number(v('Step')) : 0, slots: Number(v('Slots')), view: v('View'), count: v('StampWhen'), star: document.getElementById(p + 'Star').checked,
         progress: document.getElementById(p + 'Progress').checked, groupRace: document.getElementById(p + 'Group').checked,
-        noDeduct: document.getElementById(p + 'NoDeduct').checked, goal: Number(document.getElementById(p + 'Goal').value) };
+        noDeduct: document.getElementById(p + 'NoDeduct').checked, evolve: document.getElementById(p + 'Evolve').checked, goal: Number(document.getElementById(p + 'Goal').value) };
       rules.periodWeeks = Number(v('PeriodWeeks')) || 3;
       rules.periodStartDate = v('PeriodStartDate');
       rules.periodStart = 0;
@@ -2923,6 +3049,7 @@
       scroller.classList.toggle('needs-scroll', width > scroller.clientWidth);
       document.getElementById('boardZoneBar').classList.toggle('hidden', cards);
       document.getElementById('scaleNumbersRow').classList.toggle('hidden', cards);
+      document.getElementById('stageLegend').style.display = cards ? 'flex' : 'none';
     }
 
     /** 角色數字卡高度 = 視窗高度扣掉加分板上方的切換列，讓全班剛好一頁 */
@@ -2996,14 +3123,111 @@
       return html;
     }
 
+    /** 數字卡模式：在「已選人數／全選／清除」右邊列出各階段的顏色、代表角色、分數範圍與目前人數 */
+    function renderStageLegend() {
+      const rules = getRules(), theme = getTheme();
+      const limit = boardLimit(rules), unit = zoneUnit(rules), zones = Math.ceil(limit / unit);
+      const roles = getCurrentClass().students.map(stu => roleOf(getStudentScore(stu.id), theme, rules));
+      const entries = [{ tone: 0, icon: theme.start[0], title: theme.start[1], range: '0 分', from: 0, to: 0 }];
+      for (let n = 1; n <= zones; n++) {
+        const [icon, title] = zoneAnimal(n, theme, rules);
+        const tone = ((n - 1) % 4) + 1, lo = (n - 1) * unit + 1, hi = Math.min(n * unit, limit);
+        const last = entries.at(-1);
+        // 區數比角色多時，相鄰且同角色同顏色的合併成一格
+        if (last.from > 0 && last.title === title && last.tone === tone) { last.hi = hi; last.to = n; } else entries.push({ tone, icon, title, lo, hi, from: n, to: n });
+      }
+      const chip = (cls, icon, title, range, count) => `<span class="stage-chip ${cls}" title="${escapeHtml(title)}｜${range}｜${count} 人"><span class="stage-ico" aria-hidden="true">${icon}</span><span class="stage-txt"><b>${escapeHtml(title)}</b><small>${range}</small></span><span class="stage-count">${count}人</span></span>`;
+      const range = e => e.lo === undefined ? e.range : (e.lo === e.hi ? `${e.lo} 分` : `${e.lo}–${e.hi} 分`);
+      document.getElementById('stageLegend').innerHTML =
+        entries.map(e => chip(`zh-${e.tone}`, e.icon, e.title, range(e), roles.filter(r => !r.over && r.rank >= 0 && r.stage >= e.from && r.stage <= e.to).length)).join('') +
+        chip('stage-over', theme.mascot, theme.champ, `超過 ${limit} 分`, roles.filter(r => r.over).length) +
+        chip('stage-neg', '🪫', '需要充電', '負分', roles.filter(r => r.rank === -1).length);
+    }
+
+    // ---------- 升階變身：角色放大轉換與音效 ----------
+    const stageMemo = new Map();
+    let evoQueue = [], evoTimer = null, evoBusy = false, evoHideTimer = null, evoShownAt = 0;
+
+    function queueEvolution(list) {
+      evoQueue.push(...list);
+      clearTimeout(evoTimer);
+      evoTimer = setTimeout(flushEvolution, 250);
+    }
+
+    function flushEvolution() {
+      if (evoBusy || !evoQueue.length) return;
+      showEvolution(evoQueue.splice(0));
+    }
+
+    function showEvolution(batch) {
+      const ov = document.getElementById('evolveOverlay');
+      const e0 = batch[0];
+      const fx = THEME_FX[getThemeKey()] || THEME_FX.forest;
+      const king = batch.some(e => e.to.over);
+      ov.style.setProperty('--evo-ray', fx.ray);
+      ov.style.setProperty('--evo-glow', fx.glow);
+      ov.style.setProperty('--evo-bg', fx.bg);
+      ov.classList.toggle('evo-king', king);
+      const single = batch.length === 1;
+      let inner;
+      if (single) {
+        inner = `<div class="evo-box">
+          <div class="evo-rays"></div>${king ? '<div class="evo-rays2"></div>' : ''}
+          <div class="evo-hero">
+            ${king ? '<i class="evo-ring" style="--d:.9s"></i><i class="evo-ring" style="--d:1.5s"></i><i class="evo-ring" style="--d:2.1s"></i>' : ''}
+            <span class="evo-old">${e0.from.icon}</span><span class="evo-new-wrap"><span class="evo-new">${e0.to.icon}</span></span>
+            ${king ? '<span class="evo-crown">👑</span>' : ''}
+          </div>
+          ${king ? `<div class="evo-king-title">👑 ${escapeHtml(e0.to.title)} 誕生！</div>` : ''}
+          <div class="evo-text">
+            <div class="evo-congrats">🎉 ${e0.stu.seat}號 ${escapeHtml(e0.stu.name)} ${king ? '超越滿分！' : '升級變身！'}</div>
+            <div class="evo-change">${e0.from.icon} ${escapeHtml(e0.from.title)} → ${e0.to.icon} ${escapeHtml(e0.to.title)}</div>
+            <div class="evo-score">目前 ${e0.score} 分</div>
+          </div>
+          <div class="evo-hint">點一下畫面關閉</div>
+        </div>`;
+      } else {
+        const shown = batch.slice(0, 8);
+        inner = `<div class="evo-box">
+          <div class="evo-congrats" style="font-size:clamp(1.4rem,4.2vmin,2.6rem);font-weight:900;text-shadow:0 2px 8px rgba(0,0,0,.6)">${king ? '👑' : '🎉'} ${batch.length} 位同學升級變身！</div>
+          <div class="evo-grid">${shown.map((e, i) => `<div class="evo-mini" style="animation-delay:${(0.25 + i * 0.22).toFixed(2)}s">${e.to.over ? '<div class="crown">👑</div>' : ''}<div class="ico">${e.to.icon}</div><div class="nm">${e.stu.seat}號 ${escapeHtml(e.stu.name)}</div><div class="tt">${escapeHtml(e.to.title)}</div></div>`).join('')}</div>
+          ${batch.length > shown.length ? `<div class="evo-hint" style="opacity:1;animation:none">…還有 ${batch.length - shown.length} 位同學也升級了</div>` : ''}
+          <div class="evo-hint">點一下畫面關閉</div>
+        </div>`;
+      }
+      ov.innerHTML = `${single ? '<div class="evo-flash"></div>' : ''}${inner}`;
+      ov.classList.remove('hidden');
+      ov.classList.add('flex');
+      evoBusy = true;
+      evoShownAt = Date.now();
+      playSound(king ? 'evolveKing' : 'evolve');
+      // 彩帶與風格表情符號：一般升階兩波，王者版連續多波並在終結和弦時再爆一次
+      const cf = { colors: fx.colors, bits: fx.bits, slow: king };
+      const waves = king && single ? [[800, 140], [1200, 110], [1700, 110], [2300, 100], [2900, 170], [3500, 90]]
+        : king ? [[400, 130], [1000, 110], [1800, 100]]
+        : single ? [[850, 90], [1500, 60]] : [[400, 110], [1200, 60]];
+      waves.forEach(([t, n]) => setTimeout(() => { if (evoBusy) launchForestConfetti(n, cf); }, t));
+      evoHideTimer = setTimeout(hideEvolution, king ? 5000 : (single ? 4600 : 5600));
+    }
+
+    function hideEvolution() {
+      clearTimeout(evoHideTimer);
+      const ov = document.getElementById('evolveOverlay');
+      ov.classList.add('hidden');
+      ov.classList.remove('flex');
+      ov.innerHTML = '';
+      evoBusy = false;
+      setTimeout(flushEvolution, 300);
+    }
+
+    document.getElementById('evolveOverlay').addEventListener('click', () => { if (Date.now() - evoShownAt > 700) hideEvolution(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && evoBusy) hideEvolution(); });
+
     /** 角色數字卡：不用加分格，角色隨分數升級變身 */
     function studentCardHtml(stu, { rules, theme, score, stamps, rewards, isSelected, isStar }) {
       const limit = boardLimit(rules);
       const unit = zoneUnit(rules);
-      const over = score > limit;
-      const stage = score > 0 ? Math.ceil(Math.min(score, limit) / unit) : 0;
-      const [icon, title] = score < 0 ? ['🪫', '需要充電'] : over ? [theme.mascot, theme.champ]
-        : (stage ? zoneAnimal(stage, theme, rules) : theme.start);
+      const { over, stage, icon, title } = roleOf(score, theme, rules);
       const size = over ? 4.2 : 2.4 + 1.5 * Math.max(0, Math.min(1, score / limit));
       const nextAt = score > 0 ? stage * unit + 1 : 1;
       const hint = score < 0 ? `補 ${-score} 分回到起點`
@@ -3122,6 +3346,8 @@
       const theme = getTheme();
       const limit = boardLimit(rules);
       const cards = rules.view === 'cards';
+      if (cards) renderStageLegend();
+      const evolved = [];
 
       let totalStamps = 0;
       let over20Count = 0;
@@ -3138,6 +3364,12 @@
       const rowList = ordered.map(stu => {
         const score = getStudentScore(stu.id);
         const stamps = calcStamps(score);
+        // 與上一次畫面比較，階段往上就是升階（涵蓋單人、批次、其他裝置同步進來的加分）
+        const role = roleOf(score, theme, rules);
+        const memoKey = [cls.id, appState.currentWeek, limit, zoneUnit(rules), rules.mode, rules.base, stu.id].join('|');
+        const prev = stageMemo.get(memoKey);
+        if (prev && rules.evolve !== false && role.rank >= 1 && role.rank > prev.rank) evolved.push({ stu, from: prev, to: role, score });
+        stageMemo.set(memoKey, role);
         const isOver20 = score > limit;
         totalStamps += stamps;
         if (isOver20) over20Count++;
@@ -3231,6 +3463,7 @@
       body.innerHTML = rowsHtml;
       body.dataset.view = viewKey;
       fitCardsHeight();
+      if (evolved.length) queueEvolution(evolved);
       // 角色卡：分數改變時角色跳一下
       body.querySelectorAll('[data-score]').forEach(el => {
         const before = oldScores[el.dataset.studentId];
@@ -3325,8 +3558,11 @@
 
       saveState();
 
+      const evolves = getRules().evolve !== false && roleOf(newScore).rank >= 1 && roleOf(newScore).rank > roleOf(oldScore).rank;
       if (type === 'add') {
-        if (newStamps > oldStamps || (oldScore <= boardLimit() && newScore > boardLimit())) {
+        if (evolves) {
+          // 升階：音效與彩帶由變身動畫負責
+        } else if (newStamps > oldStamps || (oldScore <= boardLimit() && newScore > boardLimit())) {
           playSound('milestone');
           launchForestConfetti(45);
         } else {
