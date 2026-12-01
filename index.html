@@ -1091,12 +1091,12 @@
 
   <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/55 backdrop-blur-xs p-3">
     <div class="bg-white rounded-3xl shadow-2xl border-4 border-amber-300 w-full max-w-2xl overflow-hidden animate-modal flex flex-col max-h-[88vh]">
-      <div class="px-5 py-4 bg-amber-50 border-b border-amber-200 flex items-center justify-between">
+      <div class="shrink-0 px-5 py-4 bg-amber-50 border-b border-amber-200 flex items-center justify-between">
         <h2 class="text-lg font-black text-amber-950">⚙️ 楠梓國小班級名單與系統設定</h2>
         <button data-close-modal="settingsModal" class="w-8 h-8 rounded-full bg-amber-200/70 hover:bg-amber-300 text-amber-900 font-black flex items-center justify-center transition">✕</button>
       </div>
 
-      <div class="flex overflow-x-auto border-b border-stone-200 bg-stone-50/60 px-4 pt-2 gap-1">
+      <div class="flex shrink-0 overflow-x-auto border-b border-stone-200 bg-stone-50/60 px-4 pt-2 gap-1">
         <button data-tab="roster" class="settings-tab shrink-0 whitespace-nowrap px-4 py-2 text-sm font-black rounded-t-xl border-b-2 border-emerald-600 text-emerald-800 bg-white">✏️ 編修目前名單</button>
         <button data-tab="newclass" class="settings-tab shrink-0 whitespace-nowrap px-4 py-2 text-sm font-bold rounded-t-xl border-b-2 border-transparent text-stone-500 hover:text-stone-800">🏫 班級管理 / 新增班級</button>
         <button data-tab="prefs" class="settings-tab shrink-0 whitespace-nowrap px-4 py-2 text-sm font-bold rounded-t-xl border-b-2 border-transparent text-stone-500 hover:text-stone-800">📅 學期與週次</button>
@@ -1264,39 +1264,18 @@
 
         <!-- 分頁 4：備份還原 -->
         <div id="tab-backup" class="hidden space-y-4">
-          <div class="p-4 rounded-2xl border-2 border-sky-200 bg-sky-50/60 space-y-2.5">
+          <div class="p-4 rounded-2xl border-2 border-sky-200 bg-sky-50/60 space-y-3">
             <h3 class="text-sm font-black text-stone-800">☁️ 雲端同步（Google 試算表）</h3>
-            <p class="text-xs text-stone-600">貼上自己部署的 Apps Script 網址後，不同裝置就能看到同一份資料。</p>
-            <input id="cloudUrlInput" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" class="w-full px-3 py-2 rounded-xl border-2 border-stone-300 bg-white text-sm font-bold" />
-            <details class="text-xs text-stone-600"><summary class="cursor-pointer font-bold">進階：同步密碼（選填，一般不用填）</summary>
-              <input id="cloudKeyInput" type="password" placeholder="只有在 Apps Script 裡改了 SECRET 才需要填" autocomplete="off" class="w-full mt-1.5 px-3 py-2 rounded-xl border-2 border-stone-300 bg-white text-sm font-bold" />
-            </details>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" id="cloudSaveBtn" class="px-4 py-2 rounded-full bg-sky-600 hover:bg-sky-700 text-white font-black text-sm shadow-sm">儲存並測試連線</button>
-              <button type="button" id="cloudSyncNowBtn" class="px-4 py-2 rounded-full bg-white border-2 border-stone-300 hover:bg-stone-100 text-stone-800 font-black text-sm">立即同步</button>
-              <button type="button" id="cloudCopyLinkBtn" class="px-4 py-2 rounded-full bg-white border-2 border-stone-300 hover:bg-stone-100 text-stone-800 font-black text-sm">📋 複製跨裝置連結</button>
-              <button type="button" id="cloudOffBtn" class="px-4 py-2 rounded-full bg-white border-2 border-rose-200 hover:bg-rose-50 text-rose-800 font-black text-sm">停用雲端同步</button>
-            </div>
-            <p id="cloudStatusText" class="text-xs font-black text-sky-900"></p>
             <details id="cloudGuide" class="rounded-xl border-2 border-sky-200 bg-white p-3 text-xs text-stone-700 leading-relaxed">
-              <summary class="cursor-pointer text-sm font-black text-sky-900">📖 第一次設定教學（4 步，約 3 分鐘）</summary>
-              <div id="cloudTemplateBlock" class="hidden mt-2 rounded-lg bg-sky-50 border border-sky-200 p-2.5 space-y-1.5">
-                <p class="font-black text-sky-900">⚡ 最快：用範本（約 1 分鐘）</p>
-                <ol class="space-y-1.5 list-decimal pl-5">
-                  <li><a id="cloudTemplateLink" href="#" target="_blank" rel="noopener" class="inline-block px-3 py-1.5 rounded-full bg-sky-600 hover:bg-sky-700 text-white font-black text-xs no-underline">📋 複製範本試算表</a>，在跳出的畫面按「建立副本」。</li>
-                  <li>在副本上方選單點「擴充功能」→「Apps Script」，右上「部署」→「新增部署作業」→ 齒輪選「網頁應用程式」→ 執行身分<b>我</b>、誰可以存取<b>所有人</b> →「部署」。第一次要授權：「授予存取權」→ 選帳號 →「進階」→「前往…（不安全）」→「允許」，然後複製網址（結尾 /exec）。</li>
-                  <li>把網址貼到上面的欄位，按「儲存並測試連線」。</li>
-                </ol>
-              </div>
-              <p id="cloudManualTitle" class="hidden mt-3 font-black text-stone-800">不用範本，自行建立：</p>
-              <ol class="mt-2 space-y-2 list-decimal pl-5">
-                <li><b>開 Apps Script：</b><a href="https://sheets.new" target="_blank" rel="noopener" class="text-sky-700 underline font-black">點這裡新增一份試算表</a>，上方選單點「擴充功能」→「Apps Script」。</li>
-                <li><b>貼程式碼：</b>按下方按鈕複製，回到 Apps Script 把原本內容全部刪掉後貼上，按磁碟片存檔。
-                  <div class="mt-1.5"><button type="button" id="cloudCopyCodeBtn" class="px-3 py-1.5 rounded-full bg-sky-600 hover:bg-sky-700 text-white font-black text-xs">📄 複製後端程式碼</button></div></li>
-                <li><b>部署：</b>右上「部署」→「新增部署作業」→ 齒輪選「網頁應用程式」→ 執行身分<b>我</b>、誰可以存取<b>所有人</b> →「部署」。第一次會要授權：「授予存取權」→ 選帳號 →「進階」→「前往…（不安全）」→「允許」，然後複製出現的網址（結尾 /exec）。</li>
-                <li><b>貼回這裡：</b>把網址貼到上面的欄位，按「儲存並測試連線」。顯示「☁️ 雲端已同步」就完成了。</li>
+              <summary class="cursor-pointer text-sm font-black text-sky-900">📖 第一次設定教學（約 3 分鐘）</summary>
+              <p class="mt-2 px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200 font-black text-amber-900">💻 第一次設定請使用<b>電腦</b>操作（手機畫面太小，容易點錯）。設定完成後，手機、平板都可以使用。</p>
+              <ol class="mt-2 space-y-2.5 list-decimal pl-5">
+                <li><b>複製範本：</b><a id="cloudTemplateLink" href="#" target="_blank" rel="noopener" class="inline-block px-3 py-1.5 rounded-full bg-sky-600 hover:bg-sky-700 text-white font-black text-xs no-underline">📋 複製範本試算表</a>，在跳出的畫面按「建立副本」。
+                  <div class="mt-1 text-stone-600">建議把副本改個好認的名稱，例如「115年上學期209班級學生獎勵統計表」。日後再修改檔名，不會影響雲端同步。</div></li>
+                <li><b>部署：</b>在副本上方選單點「擴充功能」→「Apps Script」，再按右上角「部署」→「新增部署作業」→ 點齒輪選「網頁應用程式」→「執行身分」選<b>我</b>、「誰可以存取」選<b>所有人</b> →「部署」。</li>
+                <li><b>授權（只有第一次）：</b>按「授予存取權」→ 選你的 Google 帳號 → 畫面出現「Google 尚未驗證這個應用程式」時，點左下角的<b>「進階」（Advanced）</b>→ 再點<b>「前往…（不安全）」（Go to … (unsafe)）</b>→ 按「允許」（Allow）。這是你自己寫入自己試算表的程式，可以放心。完成後複製畫面上的「網頁應用程式」網址（結尾是 /exec）。</li>
               </ol>
-              <p class="mt-2">要在手機或另一台電腦用：按「複製跨裝置連結」傳給自己，打開就會自動綁定。</p>
+              <p class="mt-2 text-stone-600">接著請到下方第 4 步貼上網址。</p>
               <p class="mt-2 font-black text-stone-800">常見問題</p>
               <ul class="list-disc pl-5 space-y-1">
                 <li>顯示「同步失敗」：確認網址結尾是 /exec，且部署時「誰可以存取」選「所有人」。</li>
@@ -1304,7 +1283,27 @@
                 <li>試算表的 CloudBackup 分頁會保留前一天的資料備份，必要時可找回。</li>
               </ul>
             </details>
-            <p class="text-xs text-stone-500">跨裝置連結含同步密碼，只傳給自己（例如 LINE 傳給自己的手機），不要貼到公開地方。</p>
+
+            <div class="rounded-xl border-2 border-sky-300 bg-white p-3 space-y-2">
+              <p class="text-xs font-black text-sky-900">④ 貼上網址：把剛複製的網址貼在這裡，再按「儲存並測試連線」</p>
+              <input id="cloudUrlInput" type="url" placeholder="在這裡貼上 https://script.google.com/macros/s/…/exec" autocomplete="off" class="w-full px-3 py-2 rounded-xl border-2 border-stone-300 bg-white text-sm font-bold" />
+              <details class="text-xs text-stone-600"><summary class="cursor-pointer font-bold">進階：同步密碼（選填，一般不用填）</summary>
+                <input id="cloudKeyInput" type="password" placeholder="只有在 Apps Script 裡改了 SECRET 才需要填" autocomplete="off" class="w-full mt-1.5 px-3 py-2 rounded-xl border-2 border-stone-300 bg-white text-sm font-bold" />
+              </details>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" id="cloudSaveBtn" class="px-4 py-2 rounded-full bg-sky-600 hover:bg-sky-700 text-white font-black text-sm shadow-sm">儲存並測試連線</button>
+                <button type="button" id="cloudSyncNowBtn" class="px-4 py-2 rounded-full bg-white border-2 border-stone-300 hover:bg-stone-100 text-stone-800 font-black text-sm">立即同步</button>
+              </div>
+              <p id="cloudStatusText" class="text-xs font-black text-sky-900"></p>
+            </div>
+
+            <div class="rounded-xl border-2 border-sky-300 bg-white p-3 space-y-2">
+              <p class="text-xs font-black text-sky-900">⑤ 想在手機或其他裝置操作：請按「複製跨裝置連結」，並<b>傳給自己留存</b>（例如傳到 LINE 的 Keep 筆記，或寄信給自己）。在那台裝置點開連結，就會自動綁定並載入資料。</p>
+              <button type="button" id="cloudCopyLinkBtn" class="px-4 py-2 rounded-full bg-white border-2 border-stone-300 hover:bg-stone-100 text-stone-800 font-black text-sm">📋 複製跨裝置連結</button>
+              <p class="text-xs text-stone-500">連結含雲端網址，只傳給自己，不要貼到公開地方。設定好後會自動同步，平常不用手動按。</p>
+            </div>
+
+            <div class="text-right"><button type="button" id="cloudOffBtn" class="px-3 py-1.5 rounded-full bg-white border-2 border-rose-200 hover:bg-rose-50 text-rose-800 font-black text-xs">停用雲端同步</button></div>
           </div>
 
           <div class="p-4 rounded-2xl border border-stone-200 bg-stone-50 space-y-2.5">
@@ -1555,103 +1554,6 @@
 
   <!-- ==================== 浮動提示訊息（Toast） ==================== -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
-
-  <script type="text/plain" id="cloudGsCode">
-/**
- * 班級加分板雲端同步後端（Google Apps Script）
- * 每位老師各自貼到自己試算表的 Apps Script 並部署，資料只存在自己的雲端硬碟。
- *
- * 直接貼上、部署即可，不需要改任何東西。
- * （進階）想多一道密碼的話，把下面 SECRET 改成自己的密碼，網頁設定的「同步密碼」要填同一組。
- */
-const SECRET = '';
-
-const CHUNK = 40000;            // 每格最多 4 萬字（試算表單格上限約 5 萬字）
-const DATA_SHEET = 'CloudData'; // A 欄＝資料分段；D1＝版本號；D2＝最後更新時間
-const BACKUP_SHEET = 'CloudBackup'; // 每天保留一份前一版資料，萬一誤覆蓋可手動還原
-
-function doGet(e) {
-  const p = (e && e.parameter) || {};
-  if ((p.key || '') !== SECRET) return out({ ok: false, error: 'auth' });
-  const sh = sheet_(DATA_SHEET);
-  const rev = Number(sh.getRange('D1').getValue()) || 0;
-  if (p.action === 'get') {
-    return out({ ok: true, rev: rev, data: readChunks_(sh) });
-  }
-  return out({ ok: true, rev: rev, updated: String(sh.getRange('D2').getValue() || '') });
-}
-
-function doPost(e) {
-  let body;
-  try { body = JSON.parse(e.postData.contents); } catch (err) { return out({ ok: false, error: 'bad json' }); }
-  if (!body || (body.key || '') !== SECRET) return out({ ok: false, error: 'auth' });
-  if (typeof body.data !== 'string') return out({ ok: false, error: 'no data' });
-  try {
-    const parsed = JSON.parse(body.data);
-    if (!parsed || !Array.isArray(parsed.classes)) throw new Error('format');
-  } catch (err) { return out({ ok: false, error: 'bad format' }); }
-
-  const lock = LockService.getScriptLock();
-  if (!lock.tryLock(20000)) return out({ ok: false, error: 'busy' });
-  try {
-    const sh = sheet_(DATA_SHEET);
-    const rev = Number(sh.getRange('D1').getValue()) || 0;
-    // 版本檢查：對方看到的版本不是最新，代表別台裝置已改過，拒絕覆蓋
-    if (Number(body.baseRev) !== rev) return out({ ok: false, conflict: true, rev: rev });
-    backupOncePerDay_(sh);
-    writeChunks_(sh, body.data);
-    sh.getRange('D1').setValue(rev + 1);
-    sh.getRange('D2').setValue(new Date().toLocaleString('zh-TW', { timeZone: 'Asia/Taipei' }));
-    return out({ ok: true, rev: rev + 1 });
-  } finally {
-    lock.releaseLock();
-  }
-}
-
-function out(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
-}
-
-function sheet_(name) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sh = ss.getSheetByName(name);
-  if (!sh) {
-    sh = ss.insertSheet(name);
-    if (name === DATA_SHEET) {
-      sh.getRange('C1').setValue('版本');
-      sh.getRange('C2').setValue('最後更新');
-      sh.getRange('D1').setValue(0);
-    }
-  }
-  return sh;
-}
-
-function readChunks_(sh) {
-  const last = sh.getLastRow();
-  if (last < 1) return '';
-  return sh.getRange(1, 1, last, 1).getValues().map(function (r) { return r[0]; }).join('');
-}
-
-function writeChunks_(sh, text) {
-  const rows = [];
-  for (let i = 0; i < text.length; i += CHUNK) rows.push([text.substring(i, i + CHUNK)]);
-  if (!rows.length) rows.push(['']);
-  const old = sh.getLastRow();
-  sh.getRange(1, 1, rows.length, 1).setNumberFormat('@').setValues(rows);
-  if (old > rows.length) sh.getRange(rows.length + 1, 1, old - rows.length, 1).clearContent();
-}
-
-function backupOncePerDay_(sh) {
-  const cur = readChunks_(sh);
-  if (!cur) return;
-  const bk = sheet_(BACKUP_SHEET);
-  const today = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd');
-  if (bk.getRange('D1').getValue() === today) return;
-  writeChunks_(bk, cur);
-  bk.getRange('C1').setValue('備份日期');
-  bk.getRange('D1').setNumberFormat('@').setValue(today);
-}
-</script>
 
   <script>
     const STORAGE_KEY = 'class_honor_board_tw_v1';
@@ -5427,7 +5329,7 @@ function backupOncePerDay_(sh) {
 
     // ==================== 雲端同步（Google 試算表，本機優先） ====================
     // 資料一律先存在這台裝置；有設定雲端時，在背景上傳／下載。沒設定就是純單機模式。
-    // 範本試算表的「建立副本」連結（網址結尾是 /copy）。填了之後，設定教學會自動變成最短的版本；留空就顯示自行建立的步驟。
+    // 範本試算表的「建立副本」連結（網址結尾是 /copy），設定教學的「複製範本試算表」按鈕會開啟它。
     const CLOUD_TEMPLATE_URL = 'https://docs.google.com/spreadsheets/d/1vM87eR-4Clm0LULsNAWHBboQ6xrvCmvKgm92TkQX7mA/copy';
     const CLOUD_KEY = 'class_honor_board_cloud_v1';
     const CLOUD_POLL_MS = 20000;
@@ -5636,10 +5538,7 @@ function backupOncePerDay_(sh) {
       document.getElementById('cloudKeyInput').value = c.key || '';
       setCloudStatus(cloudOn() ? cloudRt.status : 'local');
       document.getElementById('cloudGuide').open = !cloudOn();
-      const hasTpl = /^https:\/\//.test(CLOUD_TEMPLATE_URL);
-      document.getElementById('cloudTemplateBlock').classList.toggle('hidden', !hasTpl);
-      document.getElementById('cloudManualTitle').classList.toggle('hidden', !hasTpl);
-      if (hasTpl) document.getElementById('cloudTemplateLink').href = CLOUD_TEMPLATE_URL;
+      if (/^https:\/\//.test(CLOUD_TEMPLATE_URL)) document.getElementById('cloudTemplateLink').href = CLOUD_TEMPLATE_URL;
     }
 
     function bindCloudEvents() {
@@ -5671,12 +5570,6 @@ function backupOncePerDay_(sh) {
         const done = () => showToast('已複製跨裝置連結（含密碼，只傳給自己）', 'success');
         if (navigator.clipboard) navigator.clipboard.writeText(link).then(done, () => window.prompt('請複製此連結', link));
         else window.prompt('請複製此連結', link);
-      });
-      document.getElementById('cloudCopyCodeBtn').addEventListener('click', () => {
-        const code = document.getElementById('cloudGsCode').textContent.trim();
-        const done = () => showToast('已複製後端程式碼，請貼到 Apps Script', 'success');
-        if (navigator.clipboard) navigator.clipboard.writeText(code).then(done, () => showToast('複製失敗，請改用 cloud-backend.gs 檔案', 'error'));
-        else showToast('此瀏覽器不支援一鍵複製，請改用 cloud-backend.gs 檔案', 'error');
       });
       document.getElementById('cloudOffBtn').addEventListener('click', () => {
         showConfirm('停用雲端同步？', '這台裝置會回到單機模式，已存在這台裝置的資料不會刪除，雲端上的資料也會保留。', () => {
