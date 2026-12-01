@@ -747,6 +747,8 @@
           <span>➕</span><span>新增/設定新班級</span>
         </button>
 
+        <button id="cloudStatusBtn" type="button" title="點一下立即同步或開啟雲端設定" class="px-3.5 py-1.5 text-xs sm:text-sm font-black border-2 border-stone-300 bg-white text-stone-700 shadow-xs">☁️ 雲端同步</button>
+
         <button id="settingsBtn" class="px-3.5 py-1.5 text-xs sm:text-sm font-black border-2 border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100 flex items-center gap-1.5 shadow-xs">
           <span>⚙️</span><span class="hidden sm:inline">設定</span>
         </button>
@@ -1094,13 +1096,13 @@
         <button data-close-modal="settingsModal" class="w-8 h-8 rounded-full bg-amber-200/70 hover:bg-amber-300 text-amber-900 font-black flex items-center justify-center transition">✕</button>
       </div>
 
-      <div class="flex border-b border-stone-200 bg-stone-50/60 px-4 pt-2 gap-1">
-        <button data-tab="roster" class="settings-tab px-4 py-2 text-sm font-black rounded-t-xl border-b-2 border-emerald-600 text-emerald-800 bg-white">✏️ 編修目前名單</button>
-        <button data-tab="newclass" class="settings-tab px-4 py-2 text-sm font-bold rounded-t-xl border-b-2 border-transparent text-stone-500 hover:text-stone-800">🏫 班級管理 / 新增班級</button>
-        <button data-tab="prefs" class="settings-tab px-4 py-2 text-sm font-bold rounded-t-xl border-b-2 border-transparent text-stone-500 hover:text-stone-800">📅 學期與週次</button>
-        <button data-tab="rules" class="settings-tab px-4 py-2 text-sm font-bold rounded-t-xl border-b-2 border-transparent text-stone-500 hover:text-stone-800">🎁 獎勵設定</button>
-        <button data-tab="buttons" class="settings-tab px-4 py-2 text-sm font-bold rounded-t-xl border-b-2 border-transparent text-stone-500 hover:text-stone-800">🎛️ 版面與按鈕</button>
-        <button data-tab="backup" class="settings-tab px-4 py-2 text-sm font-bold rounded-t-xl border-b-2 border-transparent text-stone-500 hover:text-stone-800">💾 備份還原</button>
+      <div class="flex overflow-x-auto border-b border-stone-200 bg-stone-50/60 px-4 pt-2 gap-1">
+        <button data-tab="roster" class="settings-tab shrink-0 whitespace-nowrap px-4 py-2 text-sm font-black rounded-t-xl border-b-2 border-emerald-600 text-emerald-800 bg-white">✏️ 編修目前名單</button>
+        <button data-tab="newclass" class="settings-tab shrink-0 whitespace-nowrap px-4 py-2 text-sm font-bold rounded-t-xl border-b-2 border-transparent text-stone-500 hover:text-stone-800">🏫 班級管理 / 新增班級</button>
+        <button data-tab="prefs" class="settings-tab shrink-0 whitespace-nowrap px-4 py-2 text-sm font-bold rounded-t-xl border-b-2 border-transparent text-stone-500 hover:text-stone-800">📅 學期與週次</button>
+        <button data-tab="rules" class="settings-tab shrink-0 whitespace-nowrap px-4 py-2 text-sm font-bold rounded-t-xl border-b-2 border-transparent text-stone-500 hover:text-stone-800">🎁 獎勵設定</button>
+        <button data-tab="buttons" class="settings-tab shrink-0 whitespace-nowrap px-4 py-2 text-sm font-bold rounded-t-xl border-b-2 border-transparent text-stone-500 hover:text-stone-800">🎛️ 版面與按鈕</button>
+        <button data-tab="backup" class="settings-tab shrink-0 whitespace-nowrap px-4 py-2 text-sm font-bold rounded-t-xl border-b-2 border-transparent text-stone-500 hover:text-stone-800">💾 備份還原</button>
       </div>
 
       <div class="p-5 overflow-y-auto flex-1 space-y-5">
@@ -1262,6 +1264,49 @@
 
         <!-- 分頁 4：備份還原 -->
         <div id="tab-backup" class="hidden space-y-4">
+          <div class="p-4 rounded-2xl border-2 border-sky-200 bg-sky-50/60 space-y-2.5">
+            <h3 class="text-sm font-black text-stone-800">☁️ 雲端同步（Google 試算表）</h3>
+            <p class="text-xs text-stone-600">貼上自己部署的 Apps Script 網址後，不同裝置就能看到同一份資料。</p>
+            <input id="cloudUrlInput" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" class="w-full px-3 py-2 rounded-xl border-2 border-stone-300 bg-white text-sm font-bold" />
+            <details class="text-xs text-stone-600"><summary class="cursor-pointer font-bold">進階：同步密碼（選填，一般不用填）</summary>
+              <input id="cloudKeyInput" type="password" placeholder="只有在 Apps Script 裡改了 SECRET 才需要填" autocomplete="off" class="w-full mt-1.5 px-3 py-2 rounded-xl border-2 border-stone-300 bg-white text-sm font-bold" />
+            </details>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="cloudSaveBtn" class="px-4 py-2 rounded-full bg-sky-600 hover:bg-sky-700 text-white font-black text-sm shadow-sm">儲存並測試連線</button>
+              <button type="button" id="cloudSyncNowBtn" class="px-4 py-2 rounded-full bg-white border-2 border-stone-300 hover:bg-stone-100 text-stone-800 font-black text-sm">立即同步</button>
+              <button type="button" id="cloudCopyLinkBtn" class="px-4 py-2 rounded-full bg-white border-2 border-stone-300 hover:bg-stone-100 text-stone-800 font-black text-sm">📋 複製跨裝置連結</button>
+              <button type="button" id="cloudOffBtn" class="px-4 py-2 rounded-full bg-white border-2 border-rose-200 hover:bg-rose-50 text-rose-800 font-black text-sm">停用雲端同步</button>
+            </div>
+            <p id="cloudStatusText" class="text-xs font-black text-sky-900"></p>
+            <details id="cloudGuide" class="rounded-xl border-2 border-sky-200 bg-white p-3 text-xs text-stone-700 leading-relaxed">
+              <summary class="cursor-pointer text-sm font-black text-sky-900">📖 第一次設定教學（4 步，約 3 分鐘）</summary>
+              <div id="cloudTemplateBlock" class="hidden mt-2 rounded-lg bg-sky-50 border border-sky-200 p-2.5 space-y-1.5">
+                <p class="font-black text-sky-900">⚡ 最快：用範本（約 1 分鐘）</p>
+                <ol class="space-y-1.5 list-decimal pl-5">
+                  <li><a id="cloudTemplateLink" href="#" target="_blank" rel="noopener" class="inline-block px-3 py-1.5 rounded-full bg-sky-600 hover:bg-sky-700 text-white font-black text-xs no-underline">📋 複製範本試算表</a>，在跳出的畫面按「建立副本」。</li>
+                  <li>在副本上方選單點「擴充功能」→「Apps Script」，右上「部署」→「新增部署作業」→ 齒輪選「網頁應用程式」→ 執行身分<b>我</b>、誰可以存取<b>所有人</b> →「部署」。第一次要授權：「授予存取權」→ 選帳號 →「進階」→「前往…（不安全）」→「允許」，然後複製網址（結尾 /exec）。</li>
+                  <li>把網址貼到上面的欄位，按「儲存並測試連線」。</li>
+                </ol>
+              </div>
+              <p id="cloudManualTitle" class="hidden mt-3 font-black text-stone-800">不用範本，自行建立：</p>
+              <ol class="mt-2 space-y-2 list-decimal pl-5">
+                <li><b>開 Apps Script：</b><a href="https://sheets.new" target="_blank" rel="noopener" class="text-sky-700 underline font-black">點這裡新增一份試算表</a>，上方選單點「擴充功能」→「Apps Script」。</li>
+                <li><b>貼程式碼：</b>按下方按鈕複製，回到 Apps Script 把原本內容全部刪掉後貼上，按磁碟片存檔。
+                  <div class="mt-1.5"><button type="button" id="cloudCopyCodeBtn" class="px-3 py-1.5 rounded-full bg-sky-600 hover:bg-sky-700 text-white font-black text-xs">📄 複製後端程式碼</button></div></li>
+                <li><b>部署：</b>右上「部署」→「新增部署作業」→ 齒輪選「網頁應用程式」→ 執行身分<b>我</b>、誰可以存取<b>所有人</b> →「部署」。第一次會要授權：「授予存取權」→ 選帳號 →「進階」→「前往…（不安全）」→「允許」，然後複製出現的網址（結尾 /exec）。</li>
+                <li><b>貼回這裡：</b>把網址貼到上面的欄位，按「儲存並測試連線」。顯示「☁️ 雲端已同步」就完成了。</li>
+              </ol>
+              <p class="mt-2">要在手機或另一台電腦用：按「複製跨裝置連結」傳給自己，打開就會自動綁定。</p>
+              <p class="mt-2 font-black text-stone-800">常見問題</p>
+              <ul class="list-disc pl-5 space-y-1">
+                <li>顯示「同步失敗」：確認網址結尾是 /exec，且部署時「誰可以存取」選「所有人」。</li>
+                <li>沒有「所有人」選項：多半是學校帳號被網域限制，請改用個人 Google 帳號，或詢問資訊組。</li>
+                <li>試算表的 CloudBackup 分頁會保留前一天的資料備份，必要時可找回。</li>
+              </ul>
+            </details>
+            <p class="text-xs text-stone-500">跨裝置連結含同步密碼，只傳給自己（例如 LINE 傳給自己的手機），不要貼到公開地方。</p>
+          </div>
+
           <div class="p-4 rounded-2xl border border-stone-200 bg-stone-50 space-y-2.5">
             <h3 class="text-sm font-black text-stone-800">📤 匯出完整資料備份（JSON）</h3>
             <p class="text-xs text-stone-600">包含所有班級名單與各週加減分紀錄，方便更換教室電腦或定期備份。</p>
@@ -1510,6 +1555,103 @@
 
   <!-- ==================== 浮動提示訊息（Toast） ==================== -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+
+  <script type="text/plain" id="cloudGsCode">
+/**
+ * 班級加分板雲端同步後端（Google Apps Script）
+ * 每位老師各自貼到自己試算表的 Apps Script 並部署，資料只存在自己的雲端硬碟。
+ *
+ * 直接貼上、部署即可，不需要改任何東西。
+ * （進階）想多一道密碼的話，把下面 SECRET 改成自己的密碼，網頁設定的「同步密碼」要填同一組。
+ */
+const SECRET = '';
+
+const CHUNK = 40000;            // 每格最多 4 萬字（試算表單格上限約 5 萬字）
+const DATA_SHEET = 'CloudData'; // A 欄＝資料分段；D1＝版本號；D2＝最後更新時間
+const BACKUP_SHEET = 'CloudBackup'; // 每天保留一份前一版資料，萬一誤覆蓋可手動還原
+
+function doGet(e) {
+  const p = (e && e.parameter) || {};
+  if ((p.key || '') !== SECRET) return out({ ok: false, error: 'auth' });
+  const sh = sheet_(DATA_SHEET);
+  const rev = Number(sh.getRange('D1').getValue()) || 0;
+  if (p.action === 'get') {
+    return out({ ok: true, rev: rev, data: readChunks_(sh) });
+  }
+  return out({ ok: true, rev: rev, updated: String(sh.getRange('D2').getValue() || '') });
+}
+
+function doPost(e) {
+  let body;
+  try { body = JSON.parse(e.postData.contents); } catch (err) { return out({ ok: false, error: 'bad json' }); }
+  if (!body || (body.key || '') !== SECRET) return out({ ok: false, error: 'auth' });
+  if (typeof body.data !== 'string') return out({ ok: false, error: 'no data' });
+  try {
+    const parsed = JSON.parse(body.data);
+    if (!parsed || !Array.isArray(parsed.classes)) throw new Error('format');
+  } catch (err) { return out({ ok: false, error: 'bad format' }); }
+
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return out({ ok: false, error: 'busy' });
+  try {
+    const sh = sheet_(DATA_SHEET);
+    const rev = Number(sh.getRange('D1').getValue()) || 0;
+    // 版本檢查：對方看到的版本不是最新，代表別台裝置已改過，拒絕覆蓋
+    if (Number(body.baseRev) !== rev) return out({ ok: false, conflict: true, rev: rev });
+    backupOncePerDay_(sh);
+    writeChunks_(sh, body.data);
+    sh.getRange('D1').setValue(rev + 1);
+    sh.getRange('D2').setValue(new Date().toLocaleString('zh-TW', { timeZone: 'Asia/Taipei' }));
+    return out({ ok: true, rev: rev + 1 });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function out(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function sheet_(name) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    if (name === DATA_SHEET) {
+      sh.getRange('C1').setValue('版本');
+      sh.getRange('C2').setValue('最後更新');
+      sh.getRange('D1').setValue(0);
+    }
+  }
+  return sh;
+}
+
+function readChunks_(sh) {
+  const last = sh.getLastRow();
+  if (last < 1) return '';
+  return sh.getRange(1, 1, last, 1).getValues().map(function (r) { return r[0]; }).join('');
+}
+
+function writeChunks_(sh, text) {
+  const rows = [];
+  for (let i = 0; i < text.length; i += CHUNK) rows.push([text.substring(i, i + CHUNK)]);
+  if (!rows.length) rows.push(['']);
+  const old = sh.getLastRow();
+  sh.getRange(1, 1, rows.length, 1).setNumberFormat('@').setValues(rows);
+  if (old > rows.length) sh.getRange(rows.length + 1, 1, old - rows.length, 1).clearContent();
+}
+
+function backupOncePerDay_(sh) {
+  const cur = readChunks_(sh);
+  if (!cur) return;
+  const bk = sheet_(BACKUP_SHEET);
+  const today = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd');
+  if (bk.getRange('D1').getValue() === today) return;
+  writeChunks_(bk, cur);
+  bk.getRange('C1').setValue('備份日期');
+  bk.getRange('D1').setNumberFormat('@').setValue(today);
+}
+</script>
 
   <script>
     const STORAGE_KEY = 'class_honor_board_tw_v1';
@@ -1979,6 +2121,7 @@
       } catch (e) {
         showToast('儲存失敗：瀏覽器儲存空間不足', 'error');
       }
+      cloudMarkDirty();
     }
 
     function getCurrentClass() {
@@ -3846,6 +3989,7 @@
 
     function renderSettingsModal() {
       fillRosterEditor();
+      fillCloudForm();
       const container = document.getElementById('classListContainer');
       container.innerHTML = appState.classes.map(cls => {
         const isCurrent = cls.id === appState.currentClassId;
@@ -4223,9 +4367,9 @@
         tab.addEventListener('click', () => {
           const target = tab.dataset.tab;
           document.querySelectorAll('.settings-tab').forEach(t => {
-            t.className = 'settings-tab px-4 py-2 text-sm font-bold rounded-t-xl border-b-2 border-transparent text-stone-500 hover:text-stone-800';
+            t.className = 'settings-tab shrink-0 whitespace-nowrap px-4 py-2 text-sm font-bold rounded-t-xl border-b-2 border-transparent text-stone-500 hover:text-stone-800';
           });
-          tab.className = 'settings-tab px-4 py-2 text-sm font-black rounded-t-xl border-b-2 border-emerald-600 text-emerald-800 bg-white';
+          tab.className = 'settings-tab shrink-0 whitespace-nowrap px-4 py-2 text-sm font-black rounded-t-xl border-b-2 border-emerald-600 text-emerald-800 bg-white';
           ['roster', 'newclass', 'prefs', 'rules', 'buttons', 'backup'].forEach(name => {
             document.getElementById(`tab-${name}`).classList.toggle('hidden', name !== target);
           });
@@ -5281,26 +5425,307 @@
       });
     }
 
+    // ==================== 雲端同步（Google 試算表，本機優先） ====================
+    // 資料一律先存在這台裝置；有設定雲端時，在背景上傳／下載。沒設定就是純單機模式。
+    // 範本試算表的「建立副本」連結（網址結尾是 /copy）。填了之後，設定教學會自動變成最短的版本；留空就顯示自行建立的步驟。
+    const CLOUD_TEMPLATE_URL = 'https://docs.google.com/spreadsheets/d/1vM87eR-4Clm0LULsNAWHBboQ6xrvCmvKgm92TkQX7mA/copy';
+    const CLOUD_KEY = 'class_honor_board_cloud_v1';
+    const CLOUD_POLL_MS = 20000;
+    const cloudRt = { busy: false, again: false, paused: false, ready: false, applying: false, ver: 0, pushTimer: null, status: 'local' };
+
+    function getCloud() {
+      try { return JSON.parse(localStorage.getItem(CLOUD_KEY)) || {}; } catch (e) { return {}; }
+    }
+    function setCloud(patch) {
+      try { localStorage.setItem(CLOUD_KEY, JSON.stringify({ ...getCloud(), ...patch })); } catch (e) { /* 無法寫入時維持單機 */ }
+    }
+    const cloudOn = () => !!getCloud().url;
+
+    const CLOUD_STATUS = {
+      local: ['☁️ 雲端同步', 'border-stone-300 bg-white text-stone-700'],
+      synced: ['☁️ 雲端已同步', 'border-emerald-300 bg-emerald-50 text-emerald-900'],
+      syncing: ['🔄 同步中', 'border-sky-300 bg-sky-50 text-sky-900'],
+      offline: ['⚠️ 離線暫存', 'border-amber-300 bg-amber-50 text-amber-900'],
+      error: ['⚠️ 同步失敗', 'border-rose-300 bg-rose-50 text-rose-900'],
+      conflict: ['⚠️ 待處理', 'border-rose-300 bg-rose-50 text-rose-900']
+    };
+
+    function setCloudStatus(status, detail = '') {
+      cloudRt.status = status;
+      const btn = document.getElementById('cloudStatusBtn');
+      if (btn) {
+        const [text, tone] = CLOUD_STATUS[status];
+        btn.textContent = text;
+        btn.className = `px-3.5 py-1.5 text-xs sm:text-sm font-black border-2 shadow-xs ${tone}`;
+        btn.title = detail || '點一下立即同步或開啟雲端設定';
+      }
+      const line = document.getElementById('cloudStatusText');
+      if (line) {
+        const last = getCloud().lastSync;
+        line.textContent = !cloudOn() ? '' : `${CLOUD_STATUS[status][0]}${detail ? '：' + detail : ''}${last && cloudOn() ? `（上次同步 ${formatTime(last)}）` : ''}`;
+      }
+    }
+
+    async function cloudFetch(url, opts) {
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 20000);
+      try {
+        const res = await fetch(url, { ...opts, signal: ctl.signal });
+        return await res.json();
+      } finally { clearTimeout(timer); }
+    }
+    function cloudGet(action) {
+      const c = getCloud();
+      return cloudFetch(`${c.url}${c.url.includes('?') ? '&' : '?'}action=${action}&key=${encodeURIComponent(c.key || '')}`);
+    }
+    function cloudPost(body) {
+      return cloudFetch(getCloud().url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+    }
+
+    /** 要同步的內容：班級資料與設定（目前看的班級、週次是各裝置自己的） */
+    const cloudPayload = () => JSON.stringify({ classes: appState.classes, settings: appState.settings });
+
+    /** saveState 之後呼叫：標記有未上傳的修改，2 秒後在背景上傳 */
+    function cloudMarkDirty() {
+      if (!cloudOn() || cloudRt.applying) return;
+      cloudRt.ver++;
+      setCloud({ dirty: true });
+      if (!cloudRt.paused) setCloudStatus('syncing', '等待上傳');
+      clearTimeout(cloudRt.pushTimer);
+      cloudRt.pushTimer = setTimeout(() => cloudSync(), 2000);
+    }
+
+    function isPristineLocal() {
+      const only = appState.classes[0];
+      return appState.classes.length === 1 && isPlaceholderRoster(only)
+        && Object.values(only.weeklyLogs || {}).every(w => Object.values(w).every(l => !l.length));
+    }
+
+    function cloudChoose(message) {
+      return new Promise(resolve => {
+        const m = document.createElement('div');
+        m.className = 'fixed inset-0 z-[80] flex items-center justify-center bg-stone-900/55 p-3';
+        m.innerHTML = `<div class="bg-white rounded-3xl shadow-2xl border-4 border-sky-300 w-full max-w-sm p-5 space-y-3">
+          <h3 class="text-lg font-black text-stone-800">☁️ 雲端資料處理</h3>
+          <p class="text-sm text-stone-600 leading-relaxed">${message}</p>
+          <div class="flex flex-col gap-2">
+            <button data-c="cloud" class="px-4 py-2.5 rounded-full bg-sky-600 hover:bg-sky-700 text-white text-sm font-black">載入雲端資料（本機資料會先自動留一份）</button>
+            <button data-c="local" class="px-4 py-2.5 rounded-full bg-amber-500 hover:bg-amber-600 text-white text-sm font-black">用本機資料覆蓋雲端</button>
+            <button data-c="later" class="px-4 py-2 rounded-full border-2 border-stone-300 text-stone-700 text-sm font-black">稍後再決定</button>
+          </div></div>`;
+        m.addEventListener('click', e => {
+          const b = e.target.closest('[data-c]');
+          if (!b) return;
+          m.remove();
+          resolve(b.dataset.c);
+        });
+        document.body.appendChild(m);
+      });
+    }
+
+    function cloudRerender() {
+      if (!cloudRt.ready) return;
+      renderTopControls();
+      renderBoard();
+      if (!document.getElementById('settingsModal').classList.contains('hidden')) renderSettingsModal();
+    }
+
+    async function cloudPull(rev) {
+      const r = await cloudGet('get');
+      if (!r.ok) throw r;
+      if (!r.data) return cloudPush({ ...getCloud(), rev: r.rev || 0 });
+      const remote = JSON.parse(r.data);
+      if (!remote || !Array.isArray(remote.classes) || !remote.classes.length) throw { error: 'bad remote' };
+      const { currentClassId, currentWeek } = appState;
+      cloudRt.applying = true;
+      try {
+        appState.classes = remote.classes;
+        if (remote.settings) appState.settings = remote.settings;
+        appState.currentClassId = remote.classes.some(c => c.id === currentClassId) ? currentClassId : remote.classes[0].id;
+        appState.currentWeek = currentWeek;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) { /* 空間不足時仍保留記憶體中的資料 */ }
+        setCloud({ rev: r.rev, dirty: false, lastSync: Date.now() });
+      } finally { cloudRt.applying = false; }
+      cloudRerender();
+    }
+
+    async function cloudPush(c) {
+      const v = cloudRt.ver;
+      const res = await cloudPost({ key: c.key, baseRev: c.rev || 0, data: cloudPayload() });
+      if (res.ok) {
+        setCloud({ rev: res.rev, dirty: cloudRt.ver !== v, lastSync: Date.now() });
+        if (cloudRt.ver !== v) cloudRt.again = true;
+      } else if (res.conflict) {
+        await cloudResolve(res.rev, getCloud());
+      } else throw res;
+    }
+
+    /** 雲端比本機新（或第一次連線）時怎麼處理 */
+    async function cloudResolve(rev, c) {
+      if (!c.dirty && isPristineLocal()) return cloudPull(rev);
+      const msg = c.dirty
+        ? '這台裝置有尚未上傳的修改，但雲端已經被其他裝置更新過。要用哪一份資料？'
+        : '雲端已經有資料。要載入雲端資料，還是用這台裝置的資料覆蓋雲端？';
+      const choice = await cloudChoose(msg);
+      if (choice === 'cloud') {
+        try { localStorage.setItem(STORAGE_KEY + '_before_cloud', JSON.stringify(appState)); } catch (e) { /* 備份失敗不影響載入 */ }
+        return cloudPull(rev);
+      }
+      if (choice === 'local') return cloudPush({ ...c, rev });
+      cloudRt.paused = true;
+      throw { paused: true };
+    }
+
+    /** 一次完整同步：先看雲端版本，再決定下載或上傳。opts.manual 為手動觸發，會顯示結果 */
+    async function cloudSync(opts = {}) {
+      if (!cloudOn()) return setCloudStatus('local');
+      if (cloudRt.busy) { cloudRt.again = true; return; }
+      if (cloudRt.paused && !opts.manual) return;
+      if (!navigator.onLine) return setCloudStatus('offline', '目前沒有網路，資料已存在這台裝置');
+      // 背景下載時，若正開著視窗就先不更新畫面，避免打斷操作
+      const modalOpen = !!document.querySelector('[id$="Modal"]:not(.hidden)');
+      cloudRt.busy = true;
+      cloudRt.paused = false;
+      setCloudStatus('syncing');
+      try {
+        const c = getCloud();
+        const meta = await cloudGet('meta');
+        if (!meta.ok) throw meta;
+        if ((meta.rev || 0) > (c.rev || 0)) {
+          if (!c.dirty && c.rev) {
+            if (modalOpen && !opts.manual) { setCloudStatus('synced', '雲端有新資料，關閉視窗後更新'); return; }
+            await cloudPull(meta.rev);
+          } else await cloudResolve(meta.rev, c);
+        } else if (c.dirty || !c.rev) {
+          await cloudPush(c);
+        }
+        setCloudStatus('synced');
+        if (opts.manual) showToast('雲端同步完成', 'success');
+      } catch (e) {
+        if (e && e.paused) setCloudStatus('conflict', '點一下狀態按鈕再選擇要用哪份資料');
+        else if (e && e.error === 'auth') setCloudStatus('error', '同步密碼不正確');
+        else if (e && e.error === 'busy') setCloudStatus('error', '雲端忙碌中，稍後自動重試');
+        else if (!navigator.onLine || (e && e.name === 'AbortError') || e instanceof TypeError) setCloudStatus('offline', '連不上雲端，資料已存在這台裝置，稍後自動重試');
+        else setCloudStatus('error', '雲端回應異常，請確認網址與部署設定');
+        if (opts.manual && !(e && e.paused)) showToast(cloudRt.status === 'offline' ? '連不上雲端' : '同步失敗，請檢查網址與密碼', 'error');
+      } finally {
+        cloudRt.busy = false;
+        if (cloudRt.again) { cloudRt.again = false; setTimeout(() => cloudSync(), 500); }
+      }
+    }
+
+    /** 網址帶 #cloud=... 時自動綁定（來自「複製跨裝置連結」） */
+    function consumeCloudHash() {
+      const m = location.hash.match(/^#cloud=(.+)$/);
+      if (!m) return;
+      try {
+        const { u, k } = JSON.parse(decodeURIComponent(escape(atob(m[1]))));
+        if (/^https:\/\/script\.google\.com\//.test(u)) {
+          const cur = getCloud();
+          if (cur.url !== u || (cur.key || '') !== (k || '')) setCloud({ url: u, key: k || '', rev: 0, dirty: false });
+        }
+      } catch (e) { /* 連結壞掉就忽略 */ }
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+
+    function fillCloudForm() {
+      const c = getCloud();
+      const u = document.getElementById('cloudUrlInput');
+      if (!u) return;
+      u.value = c.url || '';
+      document.getElementById('cloudKeyInput').value = c.key || '';
+      setCloudStatus(cloudOn() ? cloudRt.status : 'local');
+      document.getElementById('cloudGuide').open = !cloudOn();
+      const hasTpl = /^https:\/\//.test(CLOUD_TEMPLATE_URL);
+      document.getElementById('cloudTemplateBlock').classList.toggle('hidden', !hasTpl);
+      document.getElementById('cloudManualTitle').classList.toggle('hidden', !hasTpl);
+      if (hasTpl) document.getElementById('cloudTemplateLink').href = CLOUD_TEMPLATE_URL;
+    }
+
+    function bindCloudEvents() {
+      const btn = document.getElementById('cloudStatusBtn');
+      btn.addEventListener('click', () => {
+        if (cloudOn()) return cloudSync({ manual: true });
+        renderSettingsModal();
+        openModal('settingsModal');
+        document.querySelector('.settings-tab[data-tab="backup"]').click();
+      });
+      document.getElementById('cloudSaveBtn').addEventListener('click', () => {
+        const url = document.getElementById('cloudUrlInput').value.trim();
+        const key = document.getElementById('cloudKeyInput').value.trim();
+        if (!url) return showToast('請貼上 Apps Script 網址；要停用請按「停用雲端同步」', 'info');
+        if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)) return showToast('網址要是 https://script.google.com/…/exec', 'error');
+        const cur = getCloud();
+        if (cur.url !== url || (cur.key || '') !== key) setCloud({ url, key, rev: 0, dirty: false });
+        cloudSync({ manual: true });
+      });
+      document.getElementById('cloudSyncNowBtn').addEventListener('click', () => {
+        if (!cloudOn()) return showToast('請先貼上網址並儲存', 'info');
+        cloudSync({ manual: true });
+      });
+      document.getElementById('cloudCopyLinkBtn').addEventListener('click', () => {
+        const c = getCloud();
+        if (!cloudOn()) return showToast('請先儲存雲端設定', 'info');
+        const code = btoa(unescape(encodeURIComponent(JSON.stringify({ u: c.url, k: c.key }))));
+        const link = `${classUrl(getCurrentClass())}#cloud=${code}`;
+        const done = () => showToast('已複製跨裝置連結（含密碼，只傳給自己）', 'success');
+        if (navigator.clipboard) navigator.clipboard.writeText(link).then(done, () => window.prompt('請複製此連結', link));
+        else window.prompt('請複製此連結', link);
+      });
+      document.getElementById('cloudCopyCodeBtn').addEventListener('click', () => {
+        const code = document.getElementById('cloudGsCode').textContent.trim();
+        const done = () => showToast('已複製後端程式碼，請貼到 Apps Script', 'success');
+        if (navigator.clipboard) navigator.clipboard.writeText(code).then(done, () => showToast('複製失敗，請改用 cloud-backend.gs 檔案', 'error'));
+        else showToast('此瀏覽器不支援一鍵複製，請改用 cloud-backend.gs 檔案', 'error');
+      });
+      document.getElementById('cloudOffBtn').addEventListener('click', () => {
+        showConfirm('停用雲端同步？', '這台裝置會回到單機模式，已存在這台裝置的資料不會刪除，雲端上的資料也會保留。', () => {
+          try { localStorage.removeItem(CLOUD_KEY); } catch (e) { /* 忽略 */ }
+          clearTimeout(cloudRt.pushTimer);
+          fillCloudForm();
+          setCloudStatus('local');
+          showToast('已停用雲端同步', 'info');
+        });
+      });
+      setInterval(() => { if (cloudOn() && !document.hidden) cloudSync(); }, CLOUD_POLL_MS);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden && cloudOn()) cloudSync(); });
+      window.addEventListener('online', () => { if (cloudOn()) cloudSync(); });
+      window.addEventListener('offline', () => { if (cloudOn()) setCloudStatus('offline', '目前沒有網路，資料已存在這台裝置'); });
+      fillCloudForm();
+    }
+
     // ==================== 啟動應用程式 ====================
     window.addEventListener('DOMContentLoaded', () => {
       updateKidClock();
       setInterval(updateKidClock, 1000);
       loadState();
-      openClassFromUrl();
-      jumpToTodayWeek();
-      renderTopControls();
-      renderBoard();
-      bindEvents();
-      bindTermEvents();
-      applyLayoutPrefs();
-      bindLayoutEditorEvents();
-      bindKioskEvents();
-      if (isPlaceholderRoster(getCurrentClass())) {
-        openWizard();
+      consumeCloudHash();
+      const start = () => {
+        cloudRt.ready = true;
+        openClassFromUrl();
+        jumpToTodayWeek();
+        renderTopControls();
+        renderBoard();
+        bindEvents();
+        bindTermEvents();
+        applyLayoutPrefs();
+        bindLayoutEditorEvents();
+        bindKioskEvents();
+        bindCloudEvents();
+        if (isPlaceholderRoster(getCurrentClass())) {
+          openWizard();
+        } else {
+          checkAutoKioskSchedule();
+        }
+        setInterval(checkAutoKioskSchedule, 5000);
+        if (cloudOn()) cloudSync();
+      };
+      // 第一次連雲端、或用班級專屬網址開啟時，先等同步結果（最多 8 秒），避免在這台裝置誤建重複的班級或跳出建立精靈
+      if (cloudOn() && (!getCloud().rev || hasClassParam())) {
+        Promise.race([cloudSync({ manual: true }).catch(() => {}), new Promise(r => setTimeout(r, 8000))]).then(start);
       } else {
-        checkAutoKioskSchedule();
+        start();
       }
-      setInterval(checkAutoKioskSchedule, 5000);
     });
   </script>
 </body>
