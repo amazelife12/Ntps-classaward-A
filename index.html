@@ -331,8 +331,43 @@
     #studentKioskModal:has(#kioskConfigPanel:not(.hidden)) .kiosk-marquee { visibility: hidden; }
 
     /* 角色數字卡 */
-    .board-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; padding: 12px; }
-    .student-card { border-width: 3px; border-radius: 1.25rem; padding: 8px; text-align: center; cursor: pointer; user-select: none; }
+    /* 角色數字卡：整班一頁看完（座號排列一排 10 人；分組排列一組一直欄） */
+    .board-cards { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); grid-template-rows: repeat(var(--card-rows, 3), minmax(0, 1fr)); gap: 6px; padding: 8px; height: var(--cards-h, 600px); min-height: calc(var(--card-rows, 3) * 128px); }
+    .board-cards.by-group { grid-template-columns: repeat(var(--card-cols, 6), minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); min-height: calc(var(--card-rows, 5) * 84px + 60px); }
+    .card-col { display: grid; grid-template-rows: 52px repeat(var(--card-rows, 5), minmax(0, 1fr)); gap: 6px; min-width: 0; min-height: 0; }
+    .card-col > .group-header { padding: 2px 4px; gap: 0 6px; justify-content: center; text-align: center; border-width: 2px; border-radius: .75rem; font-size: .75rem; line-height: 1.25; overflow: hidden; }
+    .card-col > .group-header > span:last-child { display: none; }
+    @media (max-width: 700px) {
+      .board-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: 150px; height: auto; min-height: 0; }
+      .board-cards.by-group { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; }
+      .card-col { grid-template-rows: 52px; grid-auto-rows: 100px; align-content: start; }
+    }
+    .student-card { position: relative; container-type: size; min-width: 0; min-height: 0; overflow: hidden; border-width: 3px; border-radius: 1rem; text-align: center; cursor: pointer; user-select: none; }
+    .card-inner { height: 100%; padding: 3px 4px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto auto auto; grid-template-areas: "seat" "name" "hero" "score" "title" "bar" "hint"; align-items: center; }
+    .card-inner > * { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
+    .card-check { position: absolute; top: 4px; left: 4px; width: 1.1rem; height: 1.1rem; }
+    .card-log { position: absolute; top: 2px; right: 2px; width: 1.5rem; height: 1.5rem; font-size: .7rem; }
+    .card-seat { grid-area: seat; font-size: clamp(.75rem, min(9cqh, 13cqw), 1.25rem); }
+    .card-name { grid-area: name; font-size: clamp(.85rem, min(11cqh, 16cqw), 1.6rem); }
+    .card-inner > .card-hero-box { grid-area: hero; height: 100%; display: flex; align-items: center; justify-content: center; overflow: visible; }
+    .card-hero-box .card-hero { font-size: calc(min(24cqh, 48cqw) * var(--grow, 1)); }
+    .card-inner > .card-score { grid-area: score; font-size: clamp(1.25rem, min(17cqh, 28cqw), 3rem); line-height: 1; }
+    .card-title { grid-area: title; font-size: clamp(.5rem, min(6.5cqh, 8.5cqw), .9rem); letter-spacing: -.02em; }
+    .card-bar { grid-area: bar; height: .5rem; }
+    .card-hint { grid-area: hint; font-size: clamp(.6rem, min(6cqh, 8.5cqw), .8rem); }
+    /* 矮螢幕：依序收起次要資訊，保留座號、姓名、角色與分數 */
+    @container (max-height: 165px) { .card-hint, .card-bar { display: none; } }
+    /* 橫長形卡片（分組排列）：左邊角色，右邊姓名與分數 */
+    @container (min-aspect-ratio: 6/5) {
+      .card-inner { grid-template-columns: 38% minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto; grid-template-areas: "hero name name" "hero score score" "hero title title"; column-gap: 4px; align-content: center; padding: 3px 22px 3px 4px; }
+      .card-seat { position: absolute; bottom: 2px; left: 6px; font-size: .8rem; }
+      .card-name { align-self: end; font-size: clamp(.85rem, min(22cqh, 10cqw), 1.5rem); }
+      .card-inner > .card-score { font-size: clamp(1.25rem, min(34cqh, 18cqw), 3rem); }
+      .card-hero-box .card-hero { font-size: calc(min(55cqh, 26cqw) * var(--grow, 1)); }
+      .card-title { font-size: clamp(.65rem, min(13cqh, 6cqw), .85rem); }
+      .card-bar, .card-hint { display: none; }
+    }
+    @container (min-aspect-ratio: 6/5) and (max-height: 80px) { .card-title { display: none; } }
     .student-card.is-selected { outline: 4px solid #059669; outline-offset: -1px; }
     .student-card.card-over { background: linear-gradient(135deg, #fef08a, #fde047 45%, #fdba74); animation: crownPulse 1.8s infinite ease-in-out; }
     .card-hero { display: inline-block; line-height: 1; }
@@ -786,6 +821,10 @@
               <div role="group" aria-label="排列方式" class="flex w-[232px] shrink-0 rounded-full border-2 border-sky-600 overflow-hidden">
                 <button type="button" id="sortSeatBtn" class="sort-btn flex-1 py-1 text-sm font-black whitespace-nowrap">🔢 座號排列</button>
                 <button type="button" id="sortGroupBtn" class="sort-btn flex-1 py-1 text-sm font-black whitespace-nowrap">👥 分組排列</button>
+              </div>
+              <div role="group" aria-label="呈現方式" class="flex w-[232px] shrink-0 rounded-full border-2 border-sky-600 overflow-hidden">
+                <button type="button" id="viewGridBtn" class="sort-btn flex-1 py-1 text-sm font-black whitespace-nowrap">📊 加分格</button>
+                <button type="button" id="viewCardsBtn" class="sort-btn flex-1 py-1 text-sm font-black whitespace-nowrap">🃏 數字卡</button>
               </div>
               <div id="groupChips" class="flex flex-wrap items-center gap-1.5 pl-2"></div>
               <button type="button" id="editGroupBtn" class="shrink-0 px-3 py-1 text-xs font-black rounded-full border-2 border-sky-300 bg-white text-sky-900">✏️ 設定分組</button>
@@ -2684,6 +2723,17 @@
       document.getElementById('sortSeatBtn').addEventListener('click', () => sortBoard(false));
       document.getElementById('sortGroupBtn').addEventListener('click', () => sortBoard(true));
       document.getElementById('editGroupBtn').addEventListener('click', openGroupSettings);
+      const switchView = view => {
+        const cls = getCurrentClass();
+        cls.rules = { ...getRules(cls), view };
+        saveState();
+        document.getElementById('boardBody').dataset.view = '';
+        renderBoard();
+        // 把加分板捲到畫面最上方，數字卡才能一頁看完
+        document.querySelector('.wood-board-frame').scrollIntoView({ block: 'start', behavior: 'smooth' });
+      };
+      document.getElementById('viewGridBtn').addEventListener('click', () => switchView('grid'));
+      document.getElementById('viewCardsBtn').addEventListener('click', () => switchView('cards'));
       document.getElementById('dockClearBtn').addEventListener('click', () => document.getElementById('batchClearAllBtn').click());
       window.addEventListener('resize', updateDock);
 
@@ -2829,6 +2879,13 @@
       document.getElementById('scaleNumbersRow').classList.toggle('hidden', cards);
     }
 
+    /** 角色數字卡高度 = 視窗高度扣掉加分板上方的切換列，讓全班剛好一頁 */
+    function fitCardsHeight() {
+      const body = document.getElementById('boardBody');
+      const head = body.previousElementSibling;
+      body.style.setProperty('--cards-h', `${window.innerHeight - head.offsetHeight - 24}px`);
+    }
+
     function renderToolbar() {
       const r = getRules(), t = getTheme();
       const tone = {
@@ -2909,17 +2966,18 @@
       const pct = Math.max(0, Math.min(100, Math.round(score / limit * 100)));
       const tone = over ? 'card-over border-amber-500' : score < 0 ? 'bg-stone-100 border-stone-400' : `zh-${stage ? ((stage - 1) % 4) + 1 : 0} border-white`;
       return `
-        <div class="student-card student-row ${tone} ${isSelected ? 'is-selected' : ''}" data-action="open-student" data-student-id="${stu.id}" data-score="${score}">
-          <div class="flex items-center justify-between gap-1">
-            <input type="checkbox" class="batch-checkbox w-5 h-5 accent-emerald-600 cursor-pointer" data-student-id="${stu.id}" aria-label="選取 ${escapeHtml(stu.name)}" ${isSelected ? 'checked' : ''} />
-            <span class="min-w-0 truncate font-black text-base text-stone-900" title="${escapeHtml(stu.name)}${stu.group ? `（${groupName(stu.group)}）` : ''}">${stu.seat} ${isStar ? '⭐' : ''}${escapeHtml(stu.name)}</span>
-            <button type="button" data-action="open-log" data-student-id="${stu.id}" title="查看本週加減分明細" class="w-7 h-7 rounded-lg bg-white/70 text-xs">📋</button>
+        <div class="student-card student-row ${tone} ${isSelected ? 'is-selected' : ''}" data-action="open-student" data-student-id="${stu.id}" data-score="${score}" title="${escapeHtml(stu.name)}${stu.group ? `（${groupName(stu.group)}）` : ''}｜${hint}">
+          <input type="checkbox" class="batch-checkbox card-check accent-emerald-600 cursor-pointer" data-student-id="${stu.id}" aria-label="選取 ${escapeHtml(stu.name)}" ${isSelected ? 'checked' : ''} />
+          <button type="button" data-action="open-log" data-student-id="${stu.id}" title="查看本週加減分明細" class="card-log rounded-lg bg-white/70">📋</button>
+          <div class="card-inner">
+            <div class="card-seat font-black text-stone-600">${stu.seat}號</div>
+            <div class="card-name font-black text-stone-900">${isStar ? '⭐' : ''}${escapeHtml(stu.name)}</div>
+            <div class="card-hero-box"><span class="card-hero" style="--grow:${(size / 4.2).toFixed(3)}" title="${title}" aria-label="${title}">${icon}</span></div>
+            <div class="card-score font-black tabular-nums ${score < 0 ? 'text-rose-700' : 'text-stone-900'}">${score}<span class="text-sm ml-0.5">分</span></div>
+            <div class="card-title font-black text-stone-700">${title}${rules.step ? `｜🏅${stamps}` : ''}${rewards ? `｜🎁${rewards}` : ''}</div>
+            <div class="card-bar rounded-full bg-white border border-amber-400"><div class="h-full ${over ? 'bg-amber-500' : 'bg-emerald-500'}" style="width:${pct}%"></div></div>
+            <div class="card-hint font-bold text-stone-600">${hint}</div>
           </div>
-          <div class="h-[74px] flex items-center justify-center"><span class="card-hero" style="font-size:${size.toFixed(2)}rem" title="${title}" aria-label="${title}">${icon}</span></div>
-          <div class="text-4xl leading-none font-black tabular-nums ${score < 0 ? 'text-rose-700' : 'text-stone-900'}">${score}<span class="text-base ml-0.5">分</span></div>
-          <div class="mt-1 text-xs font-black text-stone-700">${title}${rules.step ? `｜🏅${stamps}` : ''}${rewards ? `｜🎁${rewards}` : ''}</div>
-          <div class="mt-1 h-2.5 rounded-full bg-white border border-amber-400 overflow-hidden"><div class="h-full ${over ? 'bg-amber-500' : 'bg-emerald-500'}" style="width:${pct}%"></div></div>
-          <div class="mt-0.5 text-[11px] font-bold text-stone-600">${hint}</div>
         </div>`;
     }
 
@@ -3090,7 +3148,13 @@
           </div>
         `;
       });
-      const rowsHtml = rowList.map((html, i) => {
+      const groupColumns = cards && byGroup ? [...new Set(ordered.map(s => s.group || 0))] : null;
+      const groupSizes = (groupColumns || []).map(g => ordered.filter(s => (s.group || 0) === g).length);
+      body.style.setProperty('--card-cols', groupSizes.length || 10);
+      body.style.setProperty('--card-rows', groupColumns ? Math.max(...groupSizes) : Math.max(3, Math.ceil(students.length / 10)));
+      const rowsHtml = groupColumns
+        ? groupColumns.map(g => `<div class="card-col">${groupHeaderHtml(g)}${rowList.filter((_, i) => (ordered[i].group || 0) === g).join('')}</div>`).join('')
+        : rowList.map((html, i) => {
         const g = ordered[i].group || 0;
         if (!byGroup || (i > 0 && (ordered[i - 1].group || 0) === g)) return html;
         return groupHeaderHtml(g) + html;
@@ -3098,6 +3162,8 @@
 
       document.getElementById('sortSeatBtn').setAttribute('aria-pressed', !byGroup);
       document.getElementById('sortGroupBtn').setAttribute('aria-pressed', byGroup);
+      document.getElementById('viewGridBtn').setAttribute('aria-pressed', !cards);
+      document.getElementById('viewCardsBtn').setAttribute('aria-pressed', cards);
       document.getElementById('groupChips').innerHTML = groups.length
         ? groups.map(g => {
           const { selected } = groupStats(g);
@@ -3115,9 +3181,10 @@
       if (body.dataset.view === viewKey) {
         body.querySelectorAll('[data-score]').forEach(el => { oldScores[el.dataset.studentId] = el.dataset.score; });
       }
-      body.className = cards ? 'board-cards' : 'divide-y divide-amber-200/70';
+      body.className = cards ? `board-cards${byGroup ? ' by-group' : ''}` : 'divide-y divide-amber-200/70';
       body.innerHTML = rowsHtml;
       body.dataset.view = viewKey;
+      fitCardsHeight();
       // 角色卡：分數改變時角色跳一下
       body.querySelectorAll('[data-score]').forEach(el => {
         const before = oldScores[el.dataset.studentId];
@@ -4095,6 +4162,7 @@
       });
 
       window.addEventListener('resize', fitBoard);
+      window.addEventListener('resize', fitCardsHeight);
       bindSummaryRangeEvents();
       document.getElementById('summaryBtn').addEventListener('click', () => { resetSummaryRange(); openSummaryModal(); });
       document.getElementById('exportCsvBtn').addEventListener('click', exportWeeklyCsv);
