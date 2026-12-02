@@ -1501,7 +1501,7 @@
           <span class="text-3xl sm:text-4xl">🐿️</span>
           <div>
             <h2 id="kioskModalTitle" class="text-xl sm:text-2xl font-black tracking-tight">自助打卡站</h2>
-            <p id="kioskModalSubtitle" class="text-xs sm:text-sm font-bold text-emerald-100 mt-0.5">找到自己的名字，按打卡按鈕；按錯了再按一次就取消！</p>
+            <p id="kioskModalSubtitle" class="text-xs sm:text-sm font-bold text-emerald-100 mt-0.5">找到自己的名字，按打卡按鈕；按錯了請在 1 分鐘內再按一次取消！</p>
           </div>
         </div>
 
@@ -1595,6 +1595,11 @@
         ⛔ 時間已過，無法打卡！（此任務已超過截止時間，如需補登請洽老師）
       </div>
 
+      <!-- 取消時限警語（矮螢幕也要看得到，所以不放在會被隱藏的副標與頁尾） -->
+      <div class="px-3 py-1 bg-amber-100 border-b border-amber-300 text-rose-700 text-center text-xs sm:text-sm font-black">
+        ⚠️ 打卡後超過 1 分鐘就無法取消！按錯請馬上再按一次，逾時請洽老師。
+      </div>
+
       <!-- 全班座號大按鈕網格（一鍵點選打卡，超過時間自動鎖定禁用） -->
       <div class="kiosk-grid-wrap overflow-y-auto flex-1 bg-gradient-to-b from-emerald-50/40 to-amber-50/40">
         <div id="kioskStudentGrid">
@@ -1603,7 +1608,7 @@
 
       <!-- 底部溫馨提示 -->
       <div class="kiosk-foot px-5 py-1.5 bg-stone-100 border-t border-stone-200 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-stone-600">
-        <span>💡 每人每天每項限打卡一次；按錯了在開放時間內再按一次即可取消。超過截止時間自動鎖定。</span>
+        <span class="text-rose-700">⚠️ 注意：打卡後超過 1 分鐘就<b>無法取消</b>！按錯請馬上再按一次（限開放時間內）；逾時請洽老師。每人每天每項限打卡一次。</span>
         <span id="kioskLiveClockText" class="font-black text-teal-800"></span>
       </div>
     </div>
@@ -5194,6 +5199,13 @@
     const KIOSK_NOTE = '學生自助打卡';
     let kioskManualPick = false;
     const kioskTapAt = {};
+    // 打卡後幾分鐘內可以自行取消（要調整時限，只改這個數字）
+    const KIOSK_UNDO_MINUTES = 1;
+
+    /** 這筆自助打卡是否還在可取消的時限內 */
+    function canUndoKioskLog(log) {
+      return !!log && Date.now() - log.ts < KIOSK_UNDO_MINUTES * 60000;
+    }
 
     /** 找出學生今天這個項目的自助打卡紀錄（只有自助打卡的紀錄可以由學生取消） */
     function findKioskLogIndex(studentId, taskName) {
@@ -5282,15 +5294,17 @@
         const alreadyDone = hasAddedToday(stu.id, t.name);
         if (alreadyDone) done[index]++;
         const open = state(t) === 'open';
-        const own = alreadyDone && findKioskLogIndex(stu.id, t.name) !== -1;
+        const logIndex = alreadyDone ? findKioskLogIndex(stu.id, t.name) : -1;
+        const own = logIndex !== -1;
+        const undoable = own && canUndoKioskLog(getStudentLogs(stu.id)[logIndex]);
         const label = multi ? `${t.icon || '🌟'} ${escapeHtml(t.name)}` : '';
         if (alreadyDone) {
           return {
-            disabled: !(open && own),
+            disabled: !(open && undoable),
             card: 'bg-emerald-100/90 border-emerald-400 text-emerald-900',
             chip: 'bg-emerald-600 border-emerald-700 text-white',
             text: multi ? `✅ ${label}` : (own || !open ? '✅ 已打卡' : '✅ 老師已記'),
-            hint: open && own ? '再按一次取消' : ''
+            hint: open && own ? (undoable ? `${KIOSK_UNDO_MINUTES} 分鐘內可取消` : '🔒 已無法取消') : ''
           };
         }
         if (!open) {
@@ -5336,7 +5350,7 @@
             <div class="kiosk-task-list">
               ${views.map(v => `
                 <button type="button" data-kiosk-stu="${stu.id}" data-kiosk-task="${v.t.id}" ${v.disabled ? 'disabled' : ''} title="${v.hint}"
-                  class="kiosk-task-btn border-2 font-black ${v.chip} ${v.disabled ? 'cursor-not-allowed opacity-80' : 'cursor-pointer'}">${v.text}${v.hint ? '<span class="block text-[10px] font-bold">再按取消</span>' : ''}</button>`).join('')}
+                  class="kiosk-task-btn border-2 font-black ${v.chip} ${v.disabled ? 'cursor-not-allowed opacity-80' : 'cursor-pointer'}">${v.text}${v.hint ? `<span class="block text-[10px] font-bold">${v.hint}</span>` : ''}</button>`).join('')}
             </div>
           </div>`;
       }).join('');
@@ -5612,6 +5626,10 @@
         if (hasAddedToday(stuId, task.name)) {
           const index = findKioskLogIndex(stuId, task.name);
           if (index === -1) return;
+          if (!canUndoKioskLog(getStudentLogs(stuId)[index])) {
+            renderKioskContent();
+            return showToast(`⚠️ 打卡已超過 ${KIOSK_UNDO_MINUTES} 分鐘，無法取消！如有錯誤請洽老師`, 'warning');
+          }
           getStudentLogs(stuId).splice(index, 1);
           saveState();
           renderBoard();
