@@ -393,10 +393,12 @@
     .evo-box { position: relative; text-align: center; color: #fff; max-width: 94vw; }
     .evo-hero { position: relative; width: clamp(9rem, 34vmin, 20rem); height: clamp(9rem, 34vmin, 20rem); margin: 0 auto; display: flex; align-items: center; justify-content: center; font-size: clamp(6.5rem, 26vmin, 15rem); line-height: 1; }
     .evo-hero > span { position: absolute; }
-    .evo-old { animation: evoOld .95s ease-in forwards; filter: drop-shadow(0 0 18px rgba(255,255,255,.7)); }
+    .evo-old { animation: evoOld .95s ease-in forwards; }
     .evo-new-wrap { animation: evoBob 1.6s ease-in-out 2.2s infinite; }
-    .evo-new { display: inline-block; opacity: 0; animation: evoNew 1.15s cubic-bezier(.2,1.4,.4,1) .85s forwards; filter: drop-shadow(0 0 28px rgba(var(--evo-glow, 253,224,71), .95)); }
-    .evo-rays { position: absolute; left: 50%; top: 0; width: clamp(18rem, 70vmin, 40rem); height: clamp(18rem, 70vmin, 40rem); transform: translate(-50%, -22%); border-radius: 50%; opacity: 0; background: repeating-conic-gradient(from 0deg, rgba(var(--evo-ray, 253,224,71), .55) 0 8deg, transparent 8deg 22deg); -webkit-mask-image: radial-gradient(circle, #000 18%, transparent 68%); mask-image: radial-gradient(circle, #000 18%, transparent 68%); animation: evoRays 6s linear .8s infinite, evoFade .6s ease .8s forwards; pointer-events: none; }
+    .evo-new { display: inline-block; opacity: 0; animation: evoNew 1.15s cubic-bezier(.2,1.4,.4,1) .85s forwards; }
+    .evo-hero::before { content: ""; position: absolute; inset: -12%; border-radius: 50%; background: radial-gradient(circle, rgba(var(--evo-glow, 253,224,71), .75) 0, rgba(var(--evo-glow, 253,224,71), .3) 40%, transparent 68%); opacity: 0; animation: evoFade .5s ease .85s forwards; }
+    .evo-old, .evo-new-wrap, .evo-new, .evo-rays, .evo-rays2, .evo-ring, .evo-mini { will-change: transform, opacity; }
+    .evo-rays { position: absolute; left: 50%; top: 0; width: clamp(18rem, 60vmin, 32rem); height: clamp(18rem, 60vmin, 32rem); transform: translate(-50%, -22%); border-radius: 50%; opacity: 0; background: repeating-conic-gradient(from 0deg, rgba(var(--evo-ray, 253,224,71), .55) 0 8deg, transparent 8deg 22deg); -webkit-mask-image: radial-gradient(circle, #000 18%, transparent 68%); mask-image: radial-gradient(circle, #000 18%, transparent 68%); animation: evoRays 6s linear .8s infinite, evoFade .6s ease .8s forwards; pointer-events: none; }
     .evo-flash { position: fixed; inset: 0; background: radial-gradient(circle at 50% 42%, #fff, rgba(255,255,255,0) 62%); opacity: 0; animation: evoFlash .6s ease-out .78s; pointer-events: none; }
     .evo-text { position: relative; margin-top: 12px; opacity: 0; animation: evoUp .6s ease 1.45s forwards; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
     .evo-congrats { font-size: clamp(1.4rem, 4.2vmin, 2.6rem); font-weight: 900; }
@@ -405,23 +407,23 @@
     .evo-hint { position: relative; margin-top: 14px; font-size: .8rem; font-weight: 700; opacity: 0; animation: evoUp .6s ease 2.4s forwards; color: #e7e5e4; }
     .evo-grid { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 18px; margin-top: 8px; }
     .evo-mini { min-width: 7rem; opacity: 0; animation: evoMini .8s cubic-bezier(.2,1.4,.4,1) forwards; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
-    .evo-mini .ico { font-size: clamp(3.4rem, 12vmin, 6.5rem); line-height: 1.1; filter: drop-shadow(0 0 16px rgba(var(--evo-glow, 253,224,71), .9)); }
+    .evo-mini .ico { font-size: clamp(3.4rem, 12vmin, 6.5rem); line-height: 1.1; }
     .evo-mini .nm { font-size: clamp(1rem, 2.6vmin, 1.5rem); font-weight: 900; }
     .evo-mini .tt { font-size: clamp(.8rem, 2vmin, 1.1rem); font-weight: 800; color: rgb(var(--evo-ray, 253,224,71)); }
     .evo-mini .crown { font-size: clamp(1.6rem, 5vmin, 3rem); line-height: 1; animation: evoBob 1.2s ease-in-out infinite; }
+    body.evo-active *:not(#evolveOverlay, #evolveOverlay *) { animation-play-state: paused !important; }
     /* 最高階段（超過滿分變成王者）：更大、雙層光芒、擴散光圈、皇冠降臨、閃亮標題與震動 */
     .evo-king .evo-hero { width: clamp(11rem, 42vmin, 25rem); height: clamp(11rem, 42vmin, 25rem); font-size: clamp(8rem, 33vmin, 19rem); }
     .evo-king .evo-box { animation: evoShake .7s ease .85s; }
-    .evo-rays2 { position: absolute; left: 50%; top: 0; width: clamp(26rem, 104vmin, 58rem); height: clamp(26rem, 104vmin, 58rem); transform: translate(-50%, -30%); border-radius: 50%; opacity: 0; background: repeating-conic-gradient(from 10deg, rgba(var(--evo-ray, 253,224,71), .42) 0 4deg, transparent 4deg 12deg); -webkit-mask-image: radial-gradient(circle, #000 12%, transparent 70%); mask-image: radial-gradient(circle, #000 12%, transparent 70%); animation: evoRays2 9s linear .9s infinite, evoFade .6s ease .9s forwards; pointer-events: none; }
+    .evo-rays2 { position: absolute; left: 50%; top: 0; width: clamp(22rem, 80vmin, 42rem); height: clamp(22rem, 80vmin, 42rem); transform: translate(-50%, -30%); border-radius: 50%; opacity: 0; background: repeating-conic-gradient(from 10deg, rgba(var(--evo-ray, 253,224,71), .42) 0 4deg, transparent 4deg 12deg); -webkit-mask-image: radial-gradient(circle, #000 12%, transparent 70%); mask-image: radial-gradient(circle, #000 12%, transparent 70%); animation: evoRays2 9s linear .9s infinite, evoFade .6s ease .9s forwards; pointer-events: none; }
     .evo-ring { position: absolute; left: 50%; top: 50%; width: 10rem; height: 10rem; margin: -5rem 0 0 -5rem; border-radius: 50%; border: 6px solid rgba(var(--evo-glow, 253,224,71), .9); opacity: 0; animation: evoRing 1.9s ease-out var(--d, .9s) infinite backwards; pointer-events: none; }
-    .evo-crown { left: 50%; top: -16%; font-size: clamp(3.8rem, 15vmin, 9rem); opacity: 0; z-index: 3; filter: drop-shadow(0 0 18px rgba(255,220,80,.95)); animation: evoCrown 1.1s cubic-bezier(.3,1.4,.5,1) 1.6s forwards; }
-    .evo-king-title { position: relative; margin-top: 8px; font-size: clamp(1.8rem, 6.2vmin, 3.8rem); font-weight: 900; opacity: 0; background: linear-gradient(90deg, #fde68a, #fff, #fbbf24, #fff, #fde68a); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 6px rgba(0,0,0,.65)); animation: evoUp .6s ease 1.75s forwards, evoShine 2.2s linear 1.75s infinite; }
+    .evo-crown { left: 50%; top: -16%; font-size: clamp(3.8rem, 15vmin, 9rem); opacity: 0; z-index: 3; animation: evoCrown 1.1s cubic-bezier(.3,1.4,.5,1) 1.6s forwards; }
+    .evo-king-title { position: relative; margin-top: 8px; font-size: clamp(1.8rem, 6.2vmin, 3.8rem); font-weight: 900; opacity: 0; color: #fde68a; text-shadow: 0 3px 6px rgba(0,0,0,.65); animation: evoUp .6s ease 1.75s forwards; }
     @keyframes evoRays2 { to { transform: translate(-50%, -30%) rotate(-360deg); } }
     @keyframes evoRing { 0% { transform: scale(.3); opacity: .95; } 100% { transform: scale(4.6); opacity: 0; } }
     @keyframes evoCrown { 0% { opacity: 0; transform: translate(-50%, -280%) scale(2.6) rotate(-28deg); } 55% { opacity: 1; transform: translate(-50%, 10%) scale(1.05) rotate(4deg); } 100% { opacity: 1; transform: translate(-50%, 0) scale(1) rotate(-6deg); } }
-    @keyframes evoShine { to { background-position: -300% 0; } }
     @keyframes evoShake { 0%, 100% { transform: translate(0, 0); } 15% { transform: translate(-10px, 6px); } 30% { transform: translate(9px, -7px); } 45% { transform: translate(-7px, -5px); } 60% { transform: translate(6px, 6px); } 80% { transform: translate(-3px, 2px); } }
-    @keyframes evoOld { 0% { transform: scale(1); } 12% { transform: scale(1.04) rotate(-9deg); } 28% { transform: scale(1.08) rotate(9deg); } 44% { transform: scale(1.12) rotate(-9deg); } 60% { transform: scale(1.2) rotate(0); filter: brightness(2.2) drop-shadow(0 0 30px #fff); } 100% { transform: scale(0.05) rotate(200deg); opacity: 0; } }
+    @keyframes evoOld { 0% { transform: scale(1); } 12% { transform: scale(1.04) rotate(-9deg); } 28% { transform: scale(1.08) rotate(9deg); } 44% { transform: scale(1.12) rotate(-9deg); } 60% { transform: scale(1.2) rotate(0); } 100% { transform: scale(0.05) rotate(200deg); opacity: 0; } }
     @keyframes evoNew { 0% { opacity: 0; transform: scale(.05) rotate(-220deg); } 55% { opacity: 1; transform: scale(1.5) rotate(12deg); } 78% { transform: scale(.94) rotate(-4deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
     @keyframes evoBob { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-3%) scale(1.04); } }
     @keyframes evoRays { to { transform: translate(-50%, -22%) rotate(360deg); } }
@@ -437,6 +439,23 @@
     }
     @keyframes heroPop { 30% { transform: scale(1.5) rotate(-12deg); } 60% { transform: scale(0.85) rotate(8deg); } }
     @media (prefers-reduced-motion: reduce) { .hero-pop, .student-card.card-over { animation: none; } }
+
+    /* 插圖圖庫 */
+    #iconPicker { position: fixed; inset: 0; z-index: 65; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(28,25,23,.6); }
+    #iconPicker.hidden { display: none; }
+    .ip-box { width: min(640px, 100%); max-height: 90vh; max-height: 90dvh; display: flex; flex-direction: column; gap: 10px; background: #fffbeb; border: 3px solid #fcd34d; border-radius: 1.25rem; padding: 14px; color: #1c1917; font-weight: 800; }
+    .ip-head { display: flex; justify-content: space-between; align-items: center; font-size: 1.1rem; }
+    .ip-head button { width: 2.25rem; height: 2.25rem; border-radius: 50%; background: #e11d48; color: #fff; cursor: pointer; }
+    .ip-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ip-tabs button { padding: 4px 12px; border-radius: 999px; border: 2px solid #fcd34d; background: #fff; cursor: pointer; font-size: .85rem; }
+    .ip-tabs button[aria-pressed="true"] { background: #0d9488; border-color: #115e59; color: #fff; }
+    .ip-grid { overflow-y: auto; min-height: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(3.25rem, 1fr)); gap: 6px; align-content: start; }
+    .ip-grid button { height: 3.25rem; font-size: 1.9rem; line-height: 1; border-radius: .8rem; border: 2px solid #e7e5e4; background: #fff; cursor: pointer; }
+    .ip-grid button:hover { background: #fef9c3; border-color: #f59e0b; }
+    .ip-grid button[aria-pressed="true"] { background: #ccfbf1; border-color: #0d9488; }
+    .ip-custom { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: .8rem; }
+    .ip-custom input { width: 5rem; padding: 4px; text-align: center; border: 2px solid #d6d3d1; border-radius: .6rem; background: #fff; font-size: 1.1rem; }
+    .ip-custom button { padding: 5px 14px; border-radius: 999px; background: #0d9488; color: #fff; cursor: pointer; }
 
     /* 冠軍小組 */
     #groupStampBoard > button.group-champion { border-color: #f59e0b; border-width: 5px; animation: crownPulse 1.8s infinite ease-in-out; }
@@ -723,6 +742,16 @@
   <!-- 森林彩葉紙花畫布 -->
   <div id="evolveOverlay" class="hidden fixed inset-0 z-[70] items-center justify-center" role="dialog" aria-label="角色升階變身" title="點一下關閉"></div>
   <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-[80]"></canvas>
+
+  <!-- 打卡項目插圖圖庫 -->
+  <div id="iconPicker" class="hidden" role="dialog" aria-modal="true" aria-label="插圖圖庫">
+    <div class="ip-box">
+      <div class="ip-head"><strong>🖼️ 插圖圖庫</strong><button type="button" id="ipClose" aria-label="關閉">✕</button></div>
+      <div id="ipTabs" class="ip-tabs"></div>
+      <div id="ipGrid" class="ip-grid"></div>
+      <div class="ip-custom"><label for="ipCustom">圖庫沒有？自己輸入表情符號：</label><input id="ipCustom" type="text" maxlength="8" /><button type="button" id="ipCustomOk">使用</button></div>
+    </div>
+  </div>
 
   <!-- ==================== 頂部工具列 ==================== -->
   <header class="relative z-30">
@@ -1493,7 +1522,7 @@
 
 
   <!-- ==================== 彈出視窗 8：學生自助打卡大畫面（含獨立項目與時間設定） ==================== -->
-  <div id="studentKioskModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/65 backdrop-blur-xs p-2 sm:p-4">
+  <div id="studentKioskModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/75 p-2 sm:p-4">
     <div class="bg-white rounded-3xl shadow-2xl border-4 border-teal-400 w-full max-w-6xl overflow-hidden animate-modal flex flex-col max-h-[96vh]">
       <!-- 頂部標題、醒目大時鐘看板與設定開關 -->
       <div class="kiosk-head px-4 sm:px-5 py-2.5 bg-gradient-to-r from-emerald-700 via-teal-700 to-emerald-800 text-white">
@@ -1692,66 +1721,92 @@
     // ==================== 森林彩葉紙花特效 ====================
     let confettiParticles = [];
     let confettiAnimating = false;
+    let confettiLast = 0;
+    // 畫面上最多同時幾片彩帶（電腦很慢可以再調低）
+    const CONFETTI_MAX = 160;
+    const confettiSprites = new Map();
+
+    /** 每種顏色／表情只畫一次存起來，之後直接貼圖（逐格畫文字是卡頓主因） */
+    function confettiSprite(emoji, color) {
+      const key = emoji || color;
+      let c = confettiSprites.get(key);
+      if (c) return c;
+      c = document.createElement('canvas');
+      c.width = c.height = 48;
+      const g = c.getContext('2d');
+      if (emoji) {
+        g.font = '38px sans-serif';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText(emoji, 24, 26);
+      } else {
+        g.fillStyle = color;
+        g.beginPath();
+        g.ellipse(24, 24, 23, 13, 0, 0, Math.PI * 2);
+        g.fill();
+      }
+      confettiSprites.set(key, c);
+      return c;
+    }
 
     function launchForestConfetti(intensity = 38, fx = null) {
       const canvas = document.getElementById('confettiCanvas');
       if (!canvas) return;
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+      // 尺寸沒變就不重設，避免每次打卡都重新配置整張畫布
+      if (canvas.width !== window.innerWidth || canvas.height !== window.innerHeight) {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
       const colors = fx?.colors || ['#22c55e', '#facc15', '#fb923c', '#38bdf8', '#f472b6', '#a3e635'];
       for (let i = 0; i < intensity; i++) {
-        const emoji = fx?.bits && Math.random() < 0.45 ? fx.bits[Math.floor(Math.random() * fx.bits.length)] : '';
+        const emoji = fx?.bits && Math.random() < 0.35 ? fx.bits[Math.floor(Math.random() * fx.bits.length)] : '';
+        const size = emoji ? Math.random() * 6 + 9 : Math.random() * 7 + 5;
         confettiParticles.push({
-          emoji,
+          img: confettiSprite(emoji, colors[Math.floor(Math.random() * colors.length)]),
+          draw: emoji ? size * 3 : size * 2.1,
           decay: fx?.slow ? 0.0075 : 0.014,
           x: canvas.width * (0.2 + Math.random() * 0.6),
           y: canvas.height * 0.25,
           vx: (Math.random() - 0.5) * 14,
           vy: -Math.random() * 11 - 4,
-          size: emoji ? Math.random() * 6 + 9 : Math.random() * 7 + 5,
-          color: colors[Math.floor(Math.random() * colors.length)],
           rot: Math.random() * Math.PI * 2,
           vRot: (Math.random() - 0.5) * 0.25,
           life: 1
         });
       }
+      if (confettiParticles.length > CONFETTI_MAX) confettiParticles.splice(0, confettiParticles.length - CONFETTI_MAX);
       if (!confettiAnimating) {
         confettiAnimating = true;
+        confettiLast = 0;
         requestAnimationFrame(stepConfetti);
       }
     }
 
-    function stepConfetti() {
+    function stepConfetti(now) {
       const canvas = document.getElementById('confettiCanvas');
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
+      // 依實際經過時間移動：電腦慢時彩帶不會變成慢動作
+      const k = confettiLast ? Math.min(4, (now - confettiLast) / 16.67) : 1;
+      confettiLast = now;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       confettiParticles.forEach(p => {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.36;
-        p.vx *= 0.98;
-        p.rot += p.vRot;
-        p.life -= p.decay || 0.014;
+        p.x += p.vx * k;
+        p.y += p.vy * k;
+        p.vy += 0.36 * k;
+        p.vx *= Math.pow(0.98, k);
+        p.rot += p.vRot * k;
+        p.life -= p.decay * k;
 
-        ctx.save();
+        const cos = Math.cos(p.rot), sin = Math.sin(p.rot);
         ctx.globalAlpha = Math.max(0, p.life);
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.rot);
-        if (p.emoji) {
-          ctx.font = `${Math.round(p.size * 2.4)}px sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(p.emoji, 0, 0);
-        } else {
-          ctx.fillStyle = p.color;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
+        ctx.setTransform(cos, sin, -sin, cos, p.x, p.y);
+        ctx.drawImage(p.img, -p.draw / 2, -p.draw / 2, p.draw, p.draw);
       });
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalAlpha = 1;
 
       confettiParticles = confettiParticles.filter(p => p.life > 0 && p.y < canvas.height + 20);
       if (confettiParticles.length > 0) {
@@ -3215,14 +3270,15 @@
       ov.innerHTML = `${single ? '<div class="evo-flash"></div>' : ''}${inner}`;
       ov.classList.remove('hidden');
       ov.classList.add('flex');
+      document.body.classList.add('evo-active');
       evoBusy = true;
       evoShownAt = Date.now();
       playSound(king ? 'evolveKing' : 'evolve');
       // 彩帶與風格表情符號：一般升階兩波，王者版連續多波並在終結和弦時再爆一次
       const cf = { colors: fx.colors, bits: fx.bits, slow: king };
-      const waves = king && single ? [[800, 140], [1200, 110], [1700, 110], [2300, 100], [2900, 170], [3500, 90]]
-        : king ? [[400, 130], [1000, 110], [1800, 100]]
-        : single ? [[850, 90], [1500, 60]] : [[400, 110], [1200, 60]];
+      const waves = king && single ? [[850, 60], [1500, 40], [2300, 40], [3200, 70]]
+        : king ? [[400, 60], [1200, 50], [2200, 40]]
+        : single ? [[850, 60], [1500, 40]] : [[400, 70], [1200, 40]];
       waves.forEach(([t, n]) => setTimeout(() => { if (evoBusy) launchForestConfetti(n, cf); }, t));
       evoHideTimer = setTimeout(hideEvolution, king ? 5000 : (single ? 4600 : 5600));
     }
@@ -3233,6 +3289,7 @@
       ov.classList.add('hidden');
       ov.classList.remove('flex');
       ov.innerHTML = '';
+      document.body.classList.remove('evo-active');
       evoBusy = false;
       setTimeout(flushEvolution, 300);
     }
@@ -5427,7 +5484,8 @@
       return `
         <div class="kiosk-cfg-row grid grid-cols-12 gap-1.5 items-center bg-white p-2.5 rounded-2xl border border-amber-300" data-task-id="${escapeHtml(t.id)}">
           <div class="col-span-2 sm:col-span-1">
-            <input type="text" maxlength="4" value="${escapeHtml(t.icon || '🌟')}" class="kcfg-icon w-full px-1 py-1.5 rounded-xl border border-stone-300 text-center text-base" title="圖示" />
+            <input type="hidden" value="${escapeHtml(t.icon || '🌟')}" class="kcfg-icon" />
+            <button type="button" class="kcfg-icon-btn w-full py-1 rounded-xl border-2 border-amber-300 bg-amber-50 hover:bg-amber-100 text-xl" title="點一下挑選插圖" aria-label="挑選插圖，目前是 ${escapeHtml(t.icon || '🌟')}">${escapeHtml(t.icon || '🌟')}</button>
           </div>
           <div class="col-span-10 sm:col-span-3">
             <input type="text" maxlength="16" value="${escapeHtml(t.name)}" placeholder="項目（例：英語課打卡）" class="kcfg-name w-full px-2.5 py-1.5 rounded-xl border border-stone-300 text-xs sm:text-sm font-black text-stone-800" />
@@ -5456,7 +5514,70 @@
       `;
     }
 
+    /** 多人接連打卡時，打卡畫面立即更新；後面的榮譽榜等空檔再重畫一次（最多延後 1.5 秒） */
+    let boardTimer = null, boardDueSince = 0;
+    function scheduleBoardRender() {
+      if (!boardDueSince) boardDueSince = Date.now();
+      clearTimeout(boardTimer);
+      boardTimer = setTimeout(() => { boardDueSince = 0; renderBoard(); }, Math.max(0, Math.min(500, boardDueSince + 1500 - Date.now())));
+    }
+
+    // ---------- 打卡項目插圖圖庫（要增加插圖，直接在字串裡用空格隔開加上去） ----------
+    const ICON_LIBRARY = {
+      '運動健康': '🏃 🚶 🤸 🧘 🏊 🚴 ⚽ 🏀 🏐 ⚾ 🎾 🏓 🏸 🥎 🤾 ⛹️ 🥋 🛹 ⛸️ 💪 🏅 🏆 🥛 💧 😴 🍎',
+      '學習課業': '📚 📖 ✏️ 📝 🖍️ 📒 📓 📐 📏 🧮 ➗ 🔤 🔡 🗣️ 🎤 🔬 🔭 🧪 🌏 💻 ⌨️ 🧠 💡 ✋ 🎒 📮',
+      '生活常規': '⏰ 🕘 🌅 🏫 🚌 🦷 🪥 🧼 🙌 😷 🤧 👕 👟 🎽 🧢 🛏️ 📋 ✅ 🤫 👂 👀 🙋 🙇 🤝 💌 ❤️',
+      '打掃飲食': '🧹 🧽 🧺 🗑️ ♻️ 🪣 🧴 🧻 🪴 🌱 🍱 🍚 🥢 🥄 🍽️ 🥗 🥦 🥕 🍌 🍉 🍞 🥚 🧃 🫖 🚰 🚿',
+      '藝文活動': '🎨 🖌️ ✂️ 🧵 🎵 🎶 🎹 🎸 🎻 🥁 🎺 🎭 💃 🎬 📷 🧩 ♟️ 🎲 🎉 🎈 🎁 🎂 🎄 🧧 🏮 🚩',
+      '動物自然': '🐶 🐱 🐰 🐻 🐼 🐨 🐯 🦁 🐵 🐸 🐧 🐥 🦉 🦋 🐝 🐢 🐬 🐳 🦖 🦄 🌟 ⭐ 🌈 ☀️ 🌸 🌻',
+    };
+    let iconPickerTarget = null, iconPickerCat = Object.keys(ICON_LIBRARY)[0];
+
+    function renderIconPicker() {
+      const current = iconPickerTarget?.querySelector('.kcfg-icon').value;
+      document.getElementById('ipTabs').innerHTML = Object.keys(ICON_LIBRARY).map(k => `<button type="button" data-cat="${k}" aria-pressed="${k === iconPickerCat}">${k}</button>`).join('');
+      document.getElementById('ipGrid').innerHTML = ICON_LIBRARY[iconPickerCat].split(' ').map(i => `<button type="button" data-icon="${i}" aria-pressed="${i === current}">${i}</button>`).join('');
+    }
+
+    function chooseIcon(icon) {
+      if (!iconPickerTarget || !icon) return;
+      iconPickerTarget.querySelector('.kcfg-icon').value = icon;
+      const btn = iconPickerTarget.querySelector('.kcfg-icon-btn');
+      btn.textContent = icon;
+      btn.setAttribute('aria-label', `挑選插圖，目前是 ${icon}`);
+      closeIconPicker();
+    }
+
+    function closeIconPicker() {
+      document.getElementById('iconPicker').classList.add('hidden');
+      iconPickerTarget = null;
+    }
+
+    function bindIconPickerEvents() {
+      const picker = document.getElementById('iconPicker');
+      document.getElementById('kioskConfigRows').addEventListener('click', (e) => {
+        const btn = e.target.closest('.kcfg-icon-btn');
+        if (!btn) return;
+        iconPickerTarget = btn.closest('.kiosk-cfg-row');
+        const current = iconPickerTarget.querySelector('.kcfg-icon').value;
+        iconPickerCat = Object.keys(ICON_LIBRARY).find(k => ICON_LIBRARY[k].split(' ').includes(current)) || iconPickerCat;
+        document.getElementById('ipCustom').value = '';
+        renderIconPicker();
+        picker.classList.remove('hidden');
+      });
+      picker.addEventListener('click', (e) => {
+        if (e.target === picker || e.target.closest('#ipClose')) return closeIconPicker();
+        const tab = e.target.closest('[data-cat]');
+        if (tab) { iconPickerCat = tab.dataset.cat; return renderIconPicker(); }
+        const item = e.target.closest('[data-icon]');
+        if (item) return chooseIcon(item.dataset.icon);
+        if (e.target.closest('#ipCustomOk')) chooseIcon(document.getElementById('ipCustom').value.trim());
+      });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && iconPickerTarget) closeIconPicker(); });
+    }
+
     function bindKioskEvents() {
+      bindIconPickerEvents();
       document.getElementById('openKioskBtn').addEventListener('click', () => openStudentKiosk(false));
 
       document.getElementById('kioskEndBtn').addEventListener('click', () => {
@@ -5632,16 +5753,16 @@
           }
           getStudentLogs(stuId).splice(index, 1);
           saveState();
-          renderBoard();
           renderKioskContent();
+          scheduleBoardRender();
           const stu = getCurrentClass().students.find(x => x.id === stuId);
           return showToast(`↩️ 已取消 ${stu.seat}號 ${stu.name}「${task.name}」打卡`, 'info');
         }
 
         const res = recordScore(stuId, 'add', task.name, KIOSK_NOTE);
         if (res) {
-          renderBoard();
           renderKioskContent();
+          scheduleBoardRender();
           showToast(`🎉 ${res.stu.seat}號 ${res.stu.name} 完成「${task.name}」+${res.newScore - res.oldScore > 0 ? res.newScore - res.oldScore : 1}！`, 'success');
         }
       });
