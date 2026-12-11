@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>楠梓國小．森林榮譽加分板</title>
+  <title>森林榮譽加分板</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -757,11 +757,11 @@
   <header class="relative z-30">
     <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
       
-      <!-- 左側：楠梓國小松鼠吉祥物、標題、班級切換、週次切換 -->
+      <!-- 左側：松鼠吉祥物、標題、班級切換、週次切換 -->
       <div class="flex flex-wrap items-center gap-2 sm:gap-3">
         <div class="flex items-center gap-2.5">
-          <!-- 楠梓國小可愛松鼠吉祥物徽章 -->
-          <div id="mascotBadge" class="squirrel-mascot w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-300 via-orange-400 to-amber-600 flex items-center justify-center shadow-md border-2 border-amber-100 shrink-0" title="楠梓國小吉祥物：可愛小松鼠">
+          <!-- 可愛松鼠吉祥物徽章 -->
+          <div id="mascotBadge" class="squirrel-mascot w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-300 via-orange-400 to-amber-600 flex items-center justify-center shadow-md border-2 border-amber-100 shrink-0" title="吉祥物：可愛小松鼠">
             <svg viewBox="0 0 64 64" class="w-10 h-10" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M44 46C55 44 60 33 56 22C53 14 44 12 40 19C37 24 41 30 45 30C42 34 39 40 44 46Z" fill="#B45309"/>
               <path d="M45 43C53 41 56 32 53 24C51 18 45 17 42 22" stroke="#FDE68A" stroke-width="2.5" stroke-linecap="round"/>
@@ -782,7 +782,7 @@
           </div>
           <div>
             <div class="flex items-center gap-1.5">
-              <span id="schoolBadge" class="px-2 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 text-[11px] font-black text-emerald-800">🐿️ 楠梓國小森林樂園</span>
+              <span id="schoolBadge" class="px-2 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 text-[11px] font-black text-emerald-800">🐿️ 森林樂園</span>
             </div>
             <h1 id="pageTitle" class="text-base sm:text-lg font-black leading-tight tracking-tight mt-0.5">班級榮譽加分板</h1>
             <p id="termSubtitle" class="text-[11px] font-bold text-amber-700"></p>
@@ -1189,7 +1189,7 @@
   <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/55 backdrop-blur-xs p-3">
     <div class="bg-white rounded-3xl shadow-2xl border-4 border-amber-300 w-full max-w-5xl overflow-hidden animate-modal flex flex-col max-h-[94vh]">
       <div class="shrink-0 px-5 py-4 bg-amber-50 border-b border-amber-200 flex items-center justify-between">
-        <h2 class="text-lg font-black text-amber-950">⚙️ 楠梓國小班級名單與系統設定</h2>
+        <h2 id="settingsTitle" class="text-lg font-black text-amber-950">⚙️ 班級名單與系統設定</h2>
         <button data-close-modal="settingsModal" class="w-8 h-8 rounded-full bg-amber-200/70 hover:bg-amber-300 text-amber-900 font-black flex items-center justify-center transition">✕</button>
       </div>
 
@@ -1285,7 +1285,7 @@
             <h3 class="text-sm font-black text-teal-900">➕ 建立新班級並自動匯入名單</h3>
             <div>
               <label class="block text-xs font-bold text-stone-600 mb-1">新班級名稱</label>
-              <input id="newClassNameInput" type="text" placeholder="例如：楠梓國小二年九班、115學年五甲" class="w-full px-3 py-2 rounded-xl border border-teal-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-400" />
+              <input id="newClassNameInput" type="text" placeholder="例如：二年九班、115學年五甲" class="w-full px-3 py-2 rounded-xl border border-teal-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-400" />
             </div>
 
             <div>
@@ -1310,6 +1310,10 @@
 
         <!-- 分頁 3：學期與週次（含特殊日設定） -->
         <div id="tab-prefs" class="hidden space-y-4">
+          <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex flex-wrap items-end gap-2">
+            <div class="flex-1 min-w-[12rem]"><label class="block text-xs font-bold text-stone-600 mb-1">🏫 學校名稱（顯示在標題、頁尾與匯出檔名）</label><input id="setSchool" type="text" maxlength="20" placeholder="例如：○○國小" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm" /></div>
+            <button type="button" id="saveSchoolBtn" class="px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black">儲存學校名稱</button>
+          </div>
           <div class="grid grid-cols-2 gap-3">
             <div><label class="block text-xs font-bold text-stone-600 mb-1">學年度</label><input id="setYear" type="number" min="100" max="200" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm" /></div>
             <div><label class="block text-xs font-bold text-stone-600 mb-1">學期</label><select id="setSem" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm"><option value="上">上學期</option><option value="下">下學期</option></select></div>
@@ -1451,7 +1455,7 @@
   <!-- ==================== 森林草地頁尾 ==================== -->
   <footer class="forest-footer" aria-hidden="true">
     <span id="footerIcons">🌲🐿️🌰🍄🌿🐣🐰🐻🦊🌻🍀🌈</span>
-    <div id="footerTitle" class="text-xs font-extrabold tracking-normal text-emerald-800/80 mt-1">楠梓國小．森林好習慣榮譽樂園</div>
+    <div id="footerTitle" class="text-xs font-extrabold tracking-normal text-emerald-800/80 mt-1">森林好習慣榮譽樂園</div>
   </footer>
 
   <!-- ==================== 週次查詢 ==================== -->
@@ -1470,13 +1474,14 @@
   <div id="wizardModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/70 p-3">
     <div class="bg-white rounded-3xl shadow-2xl border-4 border-amber-400 w-full max-w-xl overflow-hidden animate-modal flex flex-col max-h-[92vh]">
       <div class="px-5 py-4 bg-gradient-to-r from-emerald-200 via-amber-200 to-orange-200">
-        <h2 class="text-2xl font-black text-emerald-950">🐿️ 楠梓國小老師您好！請先新增名單</h2>
+        <h2 class="text-2xl font-black text-emerald-950">🐿️ 老師您好！請先設定學校與班級</h2>
         <p class="text-sm font-bold text-stone-800 mt-1">完成下面三步，就能產生您班級的森林加分板。</p>
         <p class="text-sm font-black text-emerald-900 mt-2 px-3 py-1.5 rounded-xl bg-white/70 border border-emerald-300">😊 請安心操作！這裡填的名單、日期都<b>可以隨時在「設定」裡修改</b>，不用怕填錯。</p>
       </div>
       <div class="p-5 overflow-y-auto space-y-5">
         <div class="space-y-2">
-          <h3 class="text-base font-black text-emerald-800">① 班級與學生名單</h3>
+          <h3 class="text-base font-black text-emerald-800">① 學校、班級與學生名單</h3>
+          <input id="wizSchool" type="text" maxlength="20" placeholder="學校名稱，建議填簡稱，例如：○○國小" class="w-full px-3 py-2 rounded-xl border-2 border-emerald-300 text-sm" />
           <input id="wizName" type="text" placeholder="班級名稱，例如：二年九班" class="w-full px-3 py-2 rounded-xl border-2 border-emerald-300 text-sm" />
           <textarea id="wizRoster" rows="6" placeholder="從 Excel 複製「座號、姓名」兩欄貼上，一行一人&#10;1 王小明&#10;2 陳美美" class="w-full px-3 py-2 rounded-xl border-2 border-emerald-300 text-sm"></textarea>
           <p id="wizCount" class="text-sm font-bold text-emerald-700">尚未輸入名單</p>
@@ -1850,7 +1855,7 @@
     ];
     const DEFAULT_RULES = { mode: 'week', step: 5, count: 'enter', star: false, progress: false, groupRace: false, noDeduct: false, evolve: true, goal: 0, slots: 20, view: 'grid', base: 0, items: legacyItems({}) };
     const THEMES = {
-      forest: { label: '森林樂園', place: '森林樂園', mascot: '🐿️', icon: '🌰', unit: '松果', station: '🌳 樹洞充電站', start: ['🌱', '橡果種子'], king: '松鼠王', champ: '楠梓松鼠王',
+      forest: { label: '森林樂園', place: '森林樂園', mascot: '🐿️', icon: '🌰', unit: '松果', station: '🌳 樹洞充電站', start: ['🌱', '橡果種子'], king: '松鼠王', champ: '森林松鼠王',
         animals: [['🐣', '森林小雞'], ['🐰', '跳跳白兔'], ['🐻', '暖暖棕熊'], ['🦊', '聰明小狐'], ['🦉', '智慧貓頭鷹'],
           ['🦌', '優雅小鹿'], ['🐸', '快樂青蛙'], ['🐼', '圓滾熊貓'], ['🐨', '抱樹無尾熊'], ['🐯', '勇氣小虎'], ['🦁', '威風獅子'], ['🐘', '智慧大象']], footer: '🌲🐿️🌰🍄🌿🐣🐰🐻🦊🌻🍀🌈' },
       ocean: { label: '海洋探險', place: '海洋世界', mascot: '🐳', icon: '🐚', unit: '貝殼', station: '🪸 珊瑚充電站', start: ['🫧', '小泡泡'], king: '鯨魚王', champ: '深海鯨魚王',
@@ -1911,16 +1916,29 @@
     let squirrelSvg = '';
     const THEME_SWATCH = {"forest": ["#e7e5e4", "#fef08a", "#a7f3d0", "#bae6fd", "#fed7aa"], "ocean": ["#e2e8f0", "#7dd3fc", "#5eead4", "#c4b5fd", "#fdba74"], "sakura": ["#e7e5e4", "#f9a8d4", "#fde047", "#6ee7b7", "#c4b5fd"], "space": ["#cbd5e1", "#7dd3fc", "#c4b5fd", "#f9a8d4", "#fcd34d"], "simple": ["#e2e8f0", "#fdba74", "#93c5fd", "#fde047", "#6ee7b7"], "dino": ["#e7e5e4", "#bef264", "#fdba74", "#5eead4", "#fda4af"], "sports": ["#e2e8f0", "#fecaca", "#bfdbfe", "#bbf7d0", "#fde68a"], "winter": ["#e2e8f0", "#7dd3fc", "#fca5a5", "#86efac", "#c4b5fd"], "farm": ["#e7e5e4", "#fde047", "#f9a8d4", "#86efac", "#7dd3fc"], "magic": ["#e2e8f0", "#c4b5fd", "#f9a8d4", "#7dd3fc", "#fde047"], "market": ["#e7e5e4", "#fca5a5", "#fde047", "#86efac", "#f0abfc"], "bug": ["#e7e5e4", "#86efac", "#fde047", "#fca5a5", "#67e8f9"], "autumn": ["#e7e5e4", "#fde047", "#fdba74", "#fca5a5", "#bef264"]};
 
+    const getSchoolName = () => String((appState && appState.settings && appState.settings.schoolName) || '').trim();
+    const schoolPrefix = (sep = '') => getSchoolName() ? getSchoolName() + sep : '';
+    // 最高榮譽稱號加上校名簡稱：「楠梓國小」→「楠梓」，例如「楠梓傳奇大法師」
+    const schoolShort = () => getSchoolName().replace(/^.{1,4}?(市立|縣立|國立|私立)/, '').replace(/(國民小學|國民中學|實驗小學|實驗中學|高級中學|國小|國中|高中|小學|中學|學校)$/, '') || getSchoolName();
+    const champTitle = (theme = getTheme()) => {
+      const short = schoolShort();
+      if (!short) return theme.champ;
+      return short + (theme === THEMES.forest ? theme.king : theme.champ);
+    };
+    const safeFilePart = str => String(str).replace(/[\\/:*?"<>|]/g, '_');
+
     function applyTheme() {
       const t = getTheme(), key = getThemeKey();
       document.body.dataset.theme = key;
-      document.getElementById('schoolBadge').textContent = `${t.mascot} 楠梓國小${t.place}`;
+      document.getElementById('schoolBadge').textContent = `${t.mascot} ${schoolPrefix()}${t.place}`;
+      document.getElementById('settingsTitle').textContent = `⚙️ ${schoolPrefix()}班級名單與系統設定`;
+      if (!hasClassParam()) document.title = `${schoolPrefix('．')}${t.label}榮譽加分板`;
       const badge = document.getElementById('mascotBadge');
       if (!squirrelSvg) squirrelSvg = badge.innerHTML;
       badge.innerHTML = key === 'forest' ? squirrelSvg : `<span style="font-size:1.8rem">${t.mascot}</span>`;
       document.getElementById('unitColumnLabel').textContent = `${t.unit} / 榮譽章`;
       document.getElementById('footerIcons').textContent = t.footer;
-      document.getElementById('footerTitle').textContent = `楠梓國小．${t.place}好習慣榮譽榜`;
+      document.getElementById('footerTitle').textContent = `${schoolPrefix('．')}${t.place}好習慣榮譽榜`;
       document.getElementById('thisWeekBtn').textContent = `${t.mascot} 回到本週`;
     }
 
@@ -1966,7 +1984,7 @@
       const limit = boardLimit(rules), unit = zoneUnit(rules);
       const over = score > limit;
       const stage = score > 0 ? Math.ceil(Math.min(score, limit) / unit) : 0;
-      const [icon, title] = score < 0 ? ['🪫', '需要充電'] : over ? [theme.mascot, theme.champ]
+      const [icon, title] = score < 0 ? ['🪫', '需要充電'] : over ? [theme.mascot, champTitle(theme)]
         : (stage ? zoneAnimal(stage, theme, rules) : theme.start);
       return { stage, over, icon, title, rank: over ? 1000 : score < 0 ? -1 : stage };
     }
@@ -2174,6 +2192,7 @@
       return {
         passwordHash: null,
         settings: {
+          schoolName: '',
           soundEnabled: true,
           allowStudentSelfAdd: false
         },
@@ -2207,6 +2226,8 @@
         appState = parsed;
         if (!appState.currentWeek) appState.currentWeek = 10;
         if (!appState.settings) appState.settings = { soundEnabled: true, allowStudentSelfAdd: false };
+        // 舊版（楠梓國小專用版）留下的資料沒有學校名稱欄位，自動補上，讓原本的同事不受影響
+        if (appState.settings.schoolName === undefined) { appState.settings.schoolName = '楠梓國小'; saveState(); }
       } catch (e) {
         appState = createDefaultState();
         saveState();
@@ -2477,10 +2498,10 @@
           stamps: calcStamps(to, rules), note: full && step ? `滿 ${n * step <= slots ? n * step : to} 分` : '' });
       }
       if (rules.mode !== 'cycle') {
-        cards.push({ icon: theme.mascot, name: theme.champ, range: `${slots + 1} 分以上`, stamps: calcStamps(slots + 1, rules), from: slots + 1, to: Infinity });
+        cards.push({ icon: theme.mascot, name: champTitle(theme), range: `${slots + 1} 分以上`, stamps: calcStamps(slots + 1, rules), from: slots + 1, to: Infinity });
       }
       const characters = new Set(cards.slice(1, zones + 1).map(c => c.name)).size;
-      const summary = `套用「${theme.label}」風格：加分格 ${slots} 格，${step ? `每 ${step} 分 1 章` : '不蓋榮譽章'}，分成 ${zones} 區、使用 ${characters} 個角色${rules.mode === 'cycle' ? '；集滿一輪重新開始' : `，超過 ${slots} 分由「${theme.champ}」代表`}。`;
+      const summary = `套用「${theme.label}」風格：加分格 ${slots} 格，${step ? `每 ${step} 分 1 章` : '不蓋榮譽章'}，分成 ${zones} 區、使用 ${characters} 個角色${rules.mode === 'cycle' ? '；集滿一輪重新開始' : `，超過 ${slots} 分由「${champTitle(theme)}」代表`}。`;
       box.innerHTML = `
         <p class="text-sm font-black text-teal-950">${summary}</p>
         ${characters < zones ? '<p class="text-xs font-bold text-amber-800">區數超過角色數，相鄰的區會共用角色。</p>' : ''}
@@ -2596,7 +2617,7 @@
       if (!hasClassParam()) return;
       const cls = getCurrentClass();
       history.replaceState(null, '', classUrl(cls));
-      document.title = `楠梓國小．榮譽加分板 (${cls.name})`;
+      document.title = `${schoolPrefix('．')}榮譽加分板 (${cls.name})`;
       document.getElementById('pageTitle').textContent = `${cls.name} 榮譽加分板`;
       document.getElementById('classSelect').parentElement.classList.toggle('hidden', appState.classes.length <= 1);
     }
@@ -2830,6 +2851,7 @@
       const cls = getCurrentClass();
       const placeholder = isPlaceholderRoster(cls);
       wizardCreateNewMode = forceNewClass;
+      document.getElementById('wizSchool').value = getSchoolName();
 
       if (wizardCreateNewMode && !placeholder) {
         document.getElementById('wizName').value = '';
@@ -2848,8 +2870,10 @@
     }
 
     function saveWizard() {
+      const school = document.getElementById('wizSchool').value.trim();
       const name = document.getElementById('wizName').value.trim();
       const parsed = parseRosterText(document.getElementById('wizRoster').value);
+      if (!school) return showToast('請輸入學校名稱', 'warning');
       if (!name) return showToast('請輸入班級名稱', 'warning');
       if (!parsed.length) return showToast('請貼上學生名單', 'warning');
       if (new Set(parsed.map(p => p.seat)).size !== parsed.length) return showToast('座號有重複，請檢查名單', 'warning');
@@ -2883,10 +2907,13 @@
 
       targetCls.rules = rules;
       targetCls.theme = document.getElementById('wizTheme').value;
+      if (!appState.settings) appState.settings = {};
+      appState.settings.schoolName = school;
       applyTerm(targetCls, term);
       selectedStudentIds.clear();
       saveState();
       closeModal('wizardModal');
+      applyTheme();
       renderTopControls();
       renderBoard();
       history.replaceState(null, '', classUrl(targetCls));
@@ -3054,6 +3081,16 @@
       document.getElementById('wizSaveBtn').addEventListener('click', saveWizard);
       document.getElementById('setupBanner').addEventListener('click', () => openWizard(false));
       document.getElementById('openNewClassWizardBtn').addEventListener('click', () => openWizard(true));
+      document.getElementById('saveSchoolBtn').addEventListener('click', () => {
+        const school = document.getElementById('setSchool').value.trim();
+        if (!school) return showToast('請輸入學校名稱', 'warning');
+        if (!appState.settings) appState.settings = {};
+        appState.settings.schoolName = school;
+        saveState();
+        applyTheme();
+        syncClassPage();
+        showToast(`已更新學校名稱為「${school}」`, 'success');
+      });
       document.getElementById('saveTermBtn').addEventListener('click', () => {
         const { term, error } = readTermForm('set');
         if (error) return showToast(error, 'warning');
@@ -3212,7 +3249,7 @@
       const range = e => e.lo === undefined ? e.range : (e.lo === e.hi ? `${e.lo} 分` : `${e.lo}–${e.hi} 分`);
       document.getElementById('stageLegend').innerHTML =
         entries.map(e => chip(`zh-${e.tone}`, e.icon, e.title, range(e), roles.filter(r => !r.over && r.rank >= 0 && r.stage >= e.from && r.stage <= e.to).length)).join('') +
-        chip('stage-over', theme.mascot, theme.champ, `超過 ${limit} 分`, roles.filter(r => r.over).length) +
+        chip('stage-over', theme.mascot, champTitle(theme), `超過 ${limit} 分`, roles.filter(r => r.over).length) +
         chip('stage-neg', '🪫', '需要充電', '負分', roles.filter(r => r.rank === -1).length);
     }
 
@@ -3577,7 +3614,7 @@
         if (!range) return '';
         const list = students.filter(s => { const v = getStudentScore(s.id); return v >= 0 && calcStamps(v, rules) === n; });
         const isTop = n === top;
-        const [icon, title] = n === 0 ? theme.start : (isTop ? [theme.mascot, theme.champ] : zoneAnimal(n, theme, rules));
+        const [icon, title] = n === 0 ? theme.start : (isTop ? [theme.mascot, champTitle(theme)] : zoneAnimal(n, theme, rules));
         const style = isTop ? 'bg-gradient-to-br from-amber-100 via-yellow-200 to-orange-200 border-amber-500' : `zh-${n === 0 ? 0 : ((n - 1) % 4) + 1} border-white`;
         return `
           <div class="p-2.5 text-center ${style}">
@@ -3672,7 +3709,7 @@
       document.getElementById('actionModalName').textContent = `${stu.seat}號 ${stu.name}`;
       document.getElementById('actionModalStats').textContent =
         `第 ${appState.currentWeek} 週 ｜ 目前 ${score} 分 ｜ 應蓋 ${stamps} 個榮譽章` +
-        (score > boardLimit() ? `（${getTheme().champ} +${score - boardLimit()}）` : '');
+        (score > boardLimit() ? `（${champTitle()} +${score - boardLimit()}）` : '');
 
       document.getElementById('goodBehaviorNote').value = '';
       document.getElementById('deductOtherNote').value = '';
@@ -3956,7 +3993,7 @@
       const url = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' }));
       const a = document.createElement('a');
       a.href = url;
-      a.download = `楠梓國小_${cls.name}_${rangeLabel()}_結算.csv`;
+      a.download = safeFilePart(`${schoolPrefix('_')}${cls.name}_${rangeLabel()}_結算.csv`);
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -4085,7 +4122,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `楠梓國小_${cls.name}_第${appState.currentWeek}週_榮譽加分結算.csv`;
+      a.download = safeFilePart(`${schoolPrefix('_')}${cls.name}_第${appState.currentWeek}週_榮譽加分結算.csv`);
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -4168,7 +4205,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `楠梓國小_${cls.name}_${term || '本學期'}_學期總表.csv`;
+      a.download = safeFilePart(`${schoolPrefix('_')}${cls.name}_${term || '本學期'}_學期總表.csv`);
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -4206,6 +4243,7 @@
     }
 
     function renderSettingsModal() {
+      document.getElementById('setSchool').value = getSchoolName();
       fillRosterEditor();
       fillCloudForm();
       const container = document.getElementById('classListContainer');
@@ -4699,7 +4737,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `楠梓國小_榮譽加分板備份_${getTodayStr()}.json`;
+        a.download = safeFilePart(`${schoolPrefix('_')}榮譽加分板備份_${getTodayStr()}.json`);
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -5868,6 +5906,7 @@
 
     function cloudRerender() {
       if (!cloudRt.ready) return;
+      applyTheme();
       renderTopControls();
       renderBoard();
       if (!document.getElementById('settingsModal').classList.contains('hidden')) renderSettingsModal();
@@ -5883,7 +5922,12 @@
       cloudRt.applying = true;
       try {
         appState.classes = remote.classes;
-        if (remote.settings) appState.settings = remote.settings;
+        if (remote.settings) {
+          // 舊版雲端資料沒有學校名稱：保留本機的校名，不被覆蓋掉
+          const localSchool = appState.settings && appState.settings.schoolName;
+          appState.settings = remote.settings;
+          if (appState.settings.schoolName === undefined) appState.settings.schoolName = localSchool !== undefined ? localSchool : '楠梓國小';
+        }
         appState.currentClassId = remote.classes.some(c => c.id === currentClassId) ? currentClassId : remote.classes[0].id;
         appState.currentWeek = currentWeek;
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) { /* 空間不足時仍保留記憶體中的資料 */ }
