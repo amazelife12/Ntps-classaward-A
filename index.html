@@ -464,6 +464,13 @@
 
     /* 浮動加扣分面板 */
     .dock-panel { max-height: 46vh; }
+    /* 收合狀態下「展開加扣分」按鈕閃動提示，提醒老師按這裡 */
+    @keyframes dockPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.9); transform: scale(1); }
+      50% { box-shadow: 0 0 0 9px rgba(251, 191, 36, 0); transform: scale(1.08); }
+    }
+    #dockCollapseBtn.dock-pulse { background: #fde047; color: #78350f; animation: dockPulse 1.1s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) { #dockCollapseBtn.dock-pulse { animation: none; outline: 3px solid #f59e0b; } }
     #actionDock #toolbarRows button { font-size: 1rem; padding-top: .4rem; padding-bottom: .4rem; }
     .layout-move-controls { display: none !important; }
     /* 寬螢幕時，捲動頁面仍固定顯示 0～20 刻度列 */
@@ -1657,7 +1664,7 @@
       <div class="sticky top-0 z-10 flex items-center justify-between gap-2 px-4 py-1.5 bg-emerald-600 text-white">
         <div id="dockNames" class="text-base font-black truncate" aria-live="polite"></div>
         <div class="shrink-0 flex items-center gap-2">
-          <button type="button" id="dockCollapseBtn" aria-expanded="true" title="收起加扣分面板，露出被擋住的同學" class="px-4 py-1 rounded-full bg-white text-emerald-800 text-sm font-black">▼ 收合</button>
+          <button type="button" id="dockCollapseBtn" aria-expanded="false" title="展開／收起加扣分選項" class="px-4 py-1 rounded-full bg-white text-emerald-800 text-sm font-black">▲ 展開加扣分</button>
           <button type="button" id="dockClearBtn" class="px-4 py-1 rounded-full bg-white text-emerald-800 text-sm font-black">✕ 取消選取</button>
         </div>
       </div>
@@ -3402,12 +3409,17 @@
     }
 
     // 底部加扣分面板可收合：面板蓋住下方同學時，收起來就能點到
-    let dockCollapsed = false;
-    function applyDockCollapse() {
+    // 預設收合：點選個別同學後只出現一條細條，需要加扣分時再按「展開」（選整組時會直接展開）
+    let dockCollapsed = true;
+    function syncDockCollapse() {
       document.getElementById('batchToolbar').classList.toggle('hidden', dockCollapsed);
       const btn = document.getElementById('dockCollapseBtn');
       btn.textContent = dockCollapsed ? '▲ 展開加扣分' : '▼ 收合';
       btn.setAttribute('aria-expanded', String(!dockCollapsed));
+      btn.classList.toggle('dock-pulse', dockCollapsed);
+    }
+    function applyDockCollapse() {
+      syncDockCollapse();
       updateDock();
     }
 
@@ -3435,14 +3447,9 @@
     function updateDock() {
       const dock = document.getElementById('actionDock');
       const chosen = getCurrentClass().students.filter(s => selectedStudentIds.has(s.id));
-      if (!chosen.length && dockCollapsed) {
-        // 全部取消後，下次選人時面板恢復展開
-        dockCollapsed = false;
-        document.getElementById('batchToolbar').classList.remove('hidden');
-        const cb = document.getElementById('dockCollapseBtn');
-        cb.textContent = '▼ 收合';
-        cb.setAttribute('aria-expanded', 'true');
-      }
+      // 全部取消（或加扣分完成）後，下次選人時面板回到預設的收合狀態
+      if (!chosen.length) dockCollapsed = true;
+      syncDockCollapse();
       dock.classList.toggle('hidden', !chosen.length);
       if (chosen.length) {
         document.getElementById('dockNames').textContent =
@@ -3458,6 +3465,8 @@
     function toggleGroup(g) {
       const { members, selected } = groupStats(g);
       dockAnchor = selected ? null : { group: g };
+      // 選整組通常是要整組加扣分：面板直接展開；點個別同學才維持收合
+      if (!selected) { dockCollapsed = false; }
       members.forEach(s => selected ? selectedStudentIds.delete(s.id) : selectedStudentIds.add(s.id));
       renderTopControls();
       renderBoard();
