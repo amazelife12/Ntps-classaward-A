@@ -3411,6 +3411,27 @@
       updateDock();
     }
 
+    // 剛點選的同學／整組：面板跳出後若被擋住，自動捲到剛好露出來
+    let dockAnchor = null;
+    function ensureAnchorAboveDock() {
+      const a = dockAnchor; dockAnchor = null;
+      const dock = document.getElementById('actionDock');
+      if (!a || dock.classList.contains('hidden')) return;
+      const cls = getCurrentClass();
+      const ids = a.group !== undefined
+        ? cls.students.filter(s => (s.group || 0) === a.group).map(s => s.id)
+        : [a.student];
+      const els = ids.map(id => document.querySelector(`#boardBody [data-student-id="${id}"]`)).filter(Boolean);
+      if (!els.length) return;
+      const limit = window.innerHeight - dock.offsetHeight - 8;
+      const bottom = Math.max(...els.map(el => el.getBoundingClientRect().bottom));
+      const top = Math.min(...els.map(el => el.getBoundingClientRect().top));
+      if (bottom <= limit) return;
+      // 往下捲到最後一位露出來，但不要把第一位捲出畫面上緣
+      const dy = Math.min(bottom - limit, Math.max(0, top - 8));
+      if (dy > 0) window.scrollBy({ top: dy, behavior: 'smooth' });
+    }
+
     function updateDock() {
       const dock = document.getElementById('actionDock');
       const chosen = getCurrentClass().students.filter(s => selectedStudentIds.has(s.id));
@@ -3431,10 +3452,12 @@
       const h = chosen.length ? dock.offsetHeight : 0;
       document.body.style.paddingBottom = h ? `${h}px` : '';
       document.getElementById('toastContainer').style.bottom = h ? `${h + 8}px` : '';
+      if (dockAnchor) requestAnimationFrame(ensureAnchorAboveDock);
     }
 
     function toggleGroup(g) {
       const { members, selected } = groupStats(g);
+      dockAnchor = selected ? null : { group: g };
       members.forEach(s => selected ? selectedStudentIds.delete(s.id) : selectedStudentIds.add(s.id));
       renderTopControls();
       renderBoard();
@@ -4460,6 +4483,7 @@
         const checkbox = e.target.closest('.batch-checkbox');
         if (checkbox) {
           const id = checkbox.dataset.studentId;
+          dockAnchor = checkbox.checked ? { student: id } : null;
           if (checkbox.checked) selectedStudentIds.add(id);
           else selectedStudentIds.delete(id);
           renderTopControls();
@@ -4478,6 +4502,7 @@
         if (rowTarget) {
           const id = rowTarget.dataset.studentId;
           if (isBatchMode && isTeacherUnlocked) {
+            dockAnchor = selectedStudentIds.has(id) ? null : { student: id };
             if (selectedStudentIds.has(id)) selectedStudentIds.delete(id);
             else selectedStudentIds.add(id);
             renderTopControls();
