@@ -735,6 +735,9 @@
   .zone-ico-s{font-size:1.6rem!important}
     #zoneHeaderRow .zone-txt{font-size:1rem;font-weight:900}
     .zone-ico{font-size:2.1rem;line-height:1.1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.18))}
+    /* 避免小朋友長按（觸控螢幕）時跳出「儲存圖片／複製」等系統選單 */
+    body { -webkit-touch-callout: none; }
+    input, textarea, select { -webkit-touch-callout: default; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col" data-theme="forest">
@@ -1665,6 +1668,11 @@
   <div id="toastContainer" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
 
   <script>
+    // 小朋友容易誤按右鍵或長按：封鎖瀏覽器右鍵選單。輸入框、文字區仍保留（老師貼上名單要用）
+    document.addEventListener('contextmenu', e => {
+      if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+      e.preventDefault();
+    });
     const STORAGE_KEY = 'class_honor_board_tw_v1';
     const DAILY_ADD_ITEMS = ['準時到校', '作業繳齊', '擦餐具', '刷牙'];
     const DEDUCT_ITEMS = ['遲到', '上課不專心', '桌面沒整理', '學用品沒帶', '聯絡簿未簽'];
