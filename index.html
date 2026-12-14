@@ -1656,7 +1656,10 @@
     <div class="dock-panel max-w-[1200px] mx-auto rounded-3xl border-4 border-emerald-400 bg-white shadow-2xl overflow-y-auto">
       <div class="sticky top-0 z-10 flex items-center justify-between gap-2 px-4 py-1.5 bg-emerald-600 text-white">
         <div id="dockNames" class="text-base font-black truncate" aria-live="polite"></div>
-        <button type="button" id="dockClearBtn" class="shrink-0 px-4 py-1 rounded-full bg-white text-emerald-800 text-sm font-black">✕ 取消選取</button>
+        <div class="shrink-0 flex items-center gap-2">
+          <button type="button" id="dockCollapseBtn" aria-expanded="true" title="收起加扣分面板，露出被擋住的同學" class="px-4 py-1 rounded-full bg-white text-emerald-800 text-sm font-black">▼ 收合</button>
+          <button type="button" id="dockClearBtn" class="px-4 py-1 rounded-full bg-white text-emerald-800 text-sm font-black">✕ 取消選取</button>
+        </div>
       </div>
       <div id="batchToolbar" class="!border-0 !bg-transparent">
         <div id="toolbarRows" class="px-3 sm:px-4 py-2 space-y-1.5"></div>
@@ -3010,6 +3013,7 @@
       };
       document.getElementById('viewGridBtn').addEventListener('click', () => switchView('grid'));
       document.getElementById('viewCardsBtn').addEventListener('click', () => switchView('cards'));
+      document.getElementById('dockCollapseBtn').addEventListener('click', () => { dockCollapsed = !dockCollapsed; applyDockCollapse(); });
       document.getElementById('dockClearBtn').addEventListener('click', () => document.getElementById('batchClearAllBtn').click());
       window.addEventListener('resize', updateDock);
 
@@ -3397,9 +3401,27 @@
       </button>`;
     }
 
+    // 底部加扣分面板可收合：面板蓋住下方同學時，收起來就能點到
+    let dockCollapsed = false;
+    function applyDockCollapse() {
+      document.getElementById('batchToolbar').classList.toggle('hidden', dockCollapsed);
+      const btn = document.getElementById('dockCollapseBtn');
+      btn.textContent = dockCollapsed ? '▲ 展開加扣分' : '▼ 收合';
+      btn.setAttribute('aria-expanded', String(!dockCollapsed));
+      updateDock();
+    }
+
     function updateDock() {
       const dock = document.getElementById('actionDock');
       const chosen = getCurrentClass().students.filter(s => selectedStudentIds.has(s.id));
+      if (!chosen.length && dockCollapsed) {
+        // 全部取消後，下次選人時面板恢復展開
+        dockCollapsed = false;
+        document.getElementById('batchToolbar').classList.remove('hidden');
+        const cb = document.getElementById('dockCollapseBtn');
+        cb.textContent = '▼ 收合';
+        cb.setAttribute('aria-expanded', 'true');
+      }
       dock.classList.toggle('hidden', !chosen.length);
       if (chosen.length) {
         document.getElementById('dockNames').textContent =
