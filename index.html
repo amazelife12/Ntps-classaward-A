@@ -839,7 +839,7 @@
         </button>
 
         <button id="summaryBtn" class="px-3.5 py-1.5 text-xs sm:text-sm font-black border-2 border-emerald-300 bg-emerald-100 text-emerald-800 hover:bg-emerald-200 flex items-center gap-1.5 shadow-xs">
-          <span>📊</span><span>本週結算</span>
+          <span>📊</span><span>教師結算</span>
         </button>
 
         <button id="openNewClassWizardBtn" title="在同一台電腦快速新增並設定另一個班級" class="px-3.5 py-1.5 text-xs sm:text-sm font-black border-2 border-sky-300 bg-sky-100 text-sky-950 hover:bg-sky-200 flex items-center gap-1.5 shadow-xs">
@@ -3403,7 +3403,7 @@
       dock.classList.toggle('hidden', !chosen.length);
       if (chosen.length) {
         document.getElementById('dockNames').textContent =
-          `已選 ${chosen.length} 人：${chosen.map(s => `${s.seat}號 ${s.name}`).join('、')}`;
+          `已選 ${chosen.length} 人（再點一下同學可取消選取）：${chosen.map(s => `${s.seat}號 ${s.name}`).join('、')}`;
       }
       // 頁面底部留白，最後幾位同學不會被面板擋住
       const h = chosen.length ? dock.offsetHeight : 0;
@@ -4812,7 +4812,7 @@
       ['clock', '📅 日期時間', '#clockSectionWrap'],
       ['weekPicker', '🗓️ 週次查詢', '#weekPickerBtn'],
       ['kiosk', '🖐️ 自助打卡', '#openKioskBtn'],
-      ['summary', '📊 本週結算', '#summaryBtn'],
+      ['summary', '📊 教師結算', '#summaryBtn'],
       ['newClass', '➕ 新增/設定新班級', '#openNewClassWizardBtn'],
       ['mode', '🎯 模式', '#modeBtn'],
       ['theme', '🎨 風格', '#themeBtn'],
@@ -4824,7 +4824,7 @@
     /** 版面調整：上方可排列與縮放的按鈕 */
     const HEADER_ITEMS = {
       kiosk: ['🖐️ 自助打卡', '#openKioskBtn', 1],
-      summary: ['📊 本週結算', '#summaryBtn', 1],
+      summary: ['📊 教師結算', '#summaryBtn', 1],
       newClass: ['➕ 新增/設定新班級', '#openNewClassWizardBtn', 1],
       settings: ['⚙️ 設定', '#settingsBtn', 1],
       mode: ['🎯 模式', '#modeBtn', 1],
@@ -5109,6 +5109,12 @@
         prefs.visible[key] = !(prefs.visible[key] !== false);
         saveState();
         applyLayoutPrefs();
+        // 看板本來就是空的時，切換看不出變化，給老師一個說明
+        if (key === 'stamps' && prefs.visible[key] && !getRules().step) {
+          showToast('目前的模式沒有蓋榮譽章，所以看板是空的。可到「🎯 模式」開啟榮譽章。', 'info');
+        } else if (key === 'groupStamps' && prefs.visible[key] && !getGroups().length) {
+          showToast('目前還沒有分組，所以小組榮譽章看板是空的。可到「設定」編輯分組。', 'info');
+        }
       });
 
       document.getElementById('buttonOptions').addEventListener('change', (e) => {
