@@ -1453,7 +1453,7 @@
     <div class="bg-white rounded-3xl shadow-2xl border-4 border-rose-300 w-full max-w-sm overflow-hidden animate-modal">
       <div class="p-5 space-y-3">
         <h3 id="confirmTitle" class="text-lg font-black text-stone-800">確認操作</h3>
-        <p id="confirmMessage" class="text-sm text-stone-600 leading-relaxed"></p>
+        <p id="confirmMessage" class="text-sm text-stone-600 leading-relaxed whitespace-pre-line"></p>
         <div class="flex justify-end gap-2 pt-2">
           <button id="confirmCancelBtn" class="px-4 py-2 rounded-full border border-stone-200 text-stone-600 font-bold text-sm hover:bg-stone-100 transition">取消</button>
           <button id="confirmOkBtn" class="px-4 py-2 rounded-full bg-rose-600 hover:bg-rose-700 text-white font-black text-sm shadow-sm transition">確定執行</button>
@@ -3881,9 +3881,25 @@
       openModal('studentLogModal');
     }
 
-    function applyBatchScore(type, item, note = '', points = 1) {
+    /** 手動加分的項目若同時是「自助打卡項目」，但現在不在打卡時間內，回傳提醒文字（否則回傳空字串） */
+    function kioskItemTimeWarning(type, item) {
+      if (type !== 'add') return '';
+      const now = new Date();
+      const tasks = getTodayApplicableKioskTasks(now).filter(t => t.name === item);
+      if (!tasks.length || tasks.some(t => getKioskTaskTimeState(t, now) === 'open')) return '';
+      const t = tasks[0];
+      const when = getKioskTaskTimeState(t, now) === 'before' ? '還沒到' : '已經過了';
+      return `「${item}」是自助打卡項目，打卡時間是 ${t.start}～${t.end}，現在${when}。\n\n如果是要補登，請按「確定」；如果是按錯項目，請按「取消」。`;
+    }
+
+    function applyBatchScore(type, item, note = '', points = 1, confirmed = false) {
       if (selectedStudentIds.size === 0) {
         showToast('請先點選至少一位學生！', 'warning');
+        return;
+      }
+      const warn = confirmed ? '' : kioskItemTimeWarning(type, item);
+      if (warn) {
+        showConfirm('⏰ 現在不是這個項目的打卡時間', warn, () => applyBatchScore(type, item, note, points, true));
         return;
       }
       const once = getRules().items.some(i => i.name === item && i.fixed && i.once);
@@ -4530,12 +4546,17 @@
             showToast(`今日已加過「${item}」囉！`, 'warning');
             return;
           }
-          const res = recordScore(activeStudentId, 'add', item);
-          if (res) {
-            renderBoard();
-            openStudentActionModal(activeStudentId);
-            showToast(`${res.stu.name}「${item}」+1！（目前 ${res.newScore} 分）`, 'success');
-          }
+          const doAdd = () => {
+            const res = recordScore(activeStudentId, 'add', item);
+            if (res) {
+              renderBoard();
+              openStudentActionModal(activeStudentId);
+              showToast(`${res.stu.name}「${item}」+1！（目前 ${res.newScore} 分）`, 'success');
+            }
+          };
+          const warn = kioskItemTimeWarning('add', item);
+          if (warn) showConfirm('⏰ 現在不是這個項目的打卡時間', warn, doAdd);
+          else doAdd();
         });
       });
 
