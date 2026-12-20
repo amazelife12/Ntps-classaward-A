@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>電子聯絡簿</title>
+<style>
+  :root { --bg:#f4f7f5; --card:#fff; --ink:#1f2d27; --sub:#5b6b63; --accent:#2f7d5b; --line:#dfe8e3; --hi:#eaf6ef; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#16201b; --card:#1f2d27; --ink:#eef4f0; --sub:#9db0a5; --accent:#7ed3a8; --line:#2f4339; --hi:#23382d; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family: system-ui,-apple-system,"Noto Sans TC","PingFang TC",sans-serif; line-height:1.7; }
+  .wrap { max-width:640px; margin:0 auto; padding:16px 16px 40px; }
+  header { padding:8px 4px 14px; }
+  .kicker { font-size:14px; color:var(--sub); font-weight:700; }
+  h1 { margin:2px 0 0; font-size:26px; color:var(--accent); }
+  .week { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:14px 16px 8px; margin-bottom:14px; }
+  .week.now { border:2px solid var(--accent); background:var(--hi); }
+  .wtitle { font-size:21px; font-weight:800; color:var(--accent); margin-bottom:6px; }
+  .badge { font-size:12px; background:var(--accent); color:var(--card); border-radius:999px; padding:1px 9px; margin-left:8px; vertical-align:middle; }
+  .day { padding:6px 0 8px; border-top:1px dashed var(--line); }
+  .day:first-of-type { border-top:none; }
+  .date { font-weight:800; font-size:18px; }
+  .item { font-size:18px; padding:1px 0; }
+  .msg { text-align:center; color:var(--sub); padding:40px 0; font-size:17px; }
+  footer { margin-top:10px; font-size:13px; color:var(--sub); text-align:center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><div class="kicker" id="cls">電子聯絡簿</div><h1>電子聯絡簿</h1></header>
+  <main id="main"><div class="msg">讀取中…</div></main>
+  <footer id="foot"></footer>
+</div>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const q = new URLSearchParams(location.search);
+  const token = q.get('c') || '', script = q.get('s') || '';
+  const CK = 'parentbook_cache_' + token;
+  const WD = ['日', '一', '二', '三', '四', '五', '六'];
+  const p2 = n => String(n).padStart(2, '0');
+  const parseKey = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+  const mondayOf = d => { const c = new Date(d.getFullYear(), d.getMonth(), d.getDate()); c.setDate(c.getDate() + (c.getDay() === 0 ? -6 : 1 - c.getDay())); return c; };
+  const keyOf = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+
+  function render(data, fromCache) {
+    document.title = (data.n ? data.n + ' ' : '') + '電子聯絡簿';
+    $('cls').textContent = data.n || '';
+    const weeks = {};
+    Object.keys(data.days || {}).forEach(k => {
+      const items = (data.days[k] || []).filter(t => String(t).trim());
+      if (!items.length) return;
+      const mk = keyOf(mondayOf(parseKey(k)));
+      (weeks[mk] = weeks[mk] || []).push([k, items]);
+    });
+    const mks = Object.keys(weeks).sort().reverse();
+    if (!mks.length) { $('main').innerHTML = '<div class="msg">老師還沒有發布聯絡簿內容。</div>'; return; }
+    const nowMon = keyOf(mondayOf(new Date()));
+    const t0 = data.term && data.term.start ? mondayOf(parseKey(data.term.start)) : null;
+    $('main').innerHTML = mks.map(mk => {
+      const mon = parseKey(mk), sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() - 1), sat = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 5);
+      let no = null;
+      if (t0) { const n = Math.round((mon - t0) / 604800000) + ((data.term.first) || 1); if (n >= (data.term.first || 1)) no = n; }
+      const title = (no != null ? '第' + no + '週 ' : '') + p2(sun.getMonth() + 1) + p2(sun.getDate()) + '-' + p2(sat.getMonth() + 1) + p2(sat.getDate());
+      const days = weeks[mk].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([k, items]) => {
+        const d = parseKey(k);
+        return '<div class="day"><div class="date">' + (d.getMonth() + 1) + '/' + d.getDate() + '(' + WD[d.getDay()] + ')</div>' +
+          items.map((t, i) => '<div class="item">' + (i + 1) + '.' + esc(t) + '</div>').join('') + '</div>';
+      }).join('');
+      return '<section class="week' + (mk === nowMon ? ' now' : '') + '"><div class="wtitle">' + esc(title) + (mk === nowMon ? '<span class="badge">本週</span>' : '') + '</div>' + days + '</section>';
+    }).join('');
+    const u = data.u ? new Date(data.u) : null;
+    $('foot').textContent = (u ? '更新於 ' + (u.getMonth() + 1) + '/' + u.getDate() + ' ' + p2(u.getHours()) + ':' + p2(u.getMinutes()) : '') + (fromCache ? '（目前顯示上次載入的內容）' : '');
+  }
+
+  (async () => {
+    if (!token || !script) { $('main').innerHTML = '<div class="msg">連結不完整，請向老師索取連結。</div>'; return; }
+    try {
+      const res = await fetch(script + (script.includes('?') ? '&' : '?') + 'c=' + encodeURIComponent(token));
+      const j = await res.json();
+      if (!j.ok) throw new Error(j.error || 'fail');
+      try { localStorage.setItem(CK, JSON.stringify(j.data)); } catch (e) {}
+      render(j.data, false);
+    } catch (e) {
+      let c = null; try { c = JSON.parse(localStorage.getItem(CK) || 'null'); } catch (_) {}
+      if (c) render(c, true); else $('main').innerHTML = '<div class="msg">暫時讀不到內容，請稍後再試，或向老師確認連結。</div>';
+    }
+  })();
+})();
+</script>
+</body>
+</html>

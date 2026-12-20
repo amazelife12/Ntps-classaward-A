@@ -1285,7 +1285,40 @@
           <button type="button" id="bookWeekNow" class="px-3 py-1 rounded-full bg-white border-2 border-sky-300 hover:bg-sky-50">本週</button>
           <button type="button" id="bookWeekNext" class="px-3 py-1 rounded-full bg-white border-2 border-sky-300 hover:bg-sky-50">下週 ▶</button>
         </div>
-        <textarea id="bookWeekText" readonly rows="16" class="w-full px-3 py-2 rounded-xl border-2 border-sky-200 bg-sky-50/40 text-base font-bold leading-relaxed"></textarea>
+        <textarea id="bookWeekText" readonly rows="12" class="w-full px-3 py-2 rounded-xl border-2 border-sky-200 bg-sky-50/40 text-base font-bold leading-relaxed"></textarea>
+        <div class="rounded-xl border-2 border-emerald-200 bg-emerald-50/60 p-3 space-y-2">
+          <div class="text-xs sm:text-sm font-black text-emerald-900">👨‍👩‍👧 家長電子聯絡簿（整學期、固定一條連結，內容會自動更新）</div>
+          <div id="parentOffBox" class="space-y-2">
+            <div class="text-xs font-bold text-stone-600">開啟後，聯絡簿（只有聯絡事項文字）會自動發布，家長用一條固定連結就能看整個學期。第一次需要設定發布網址（見下方說明）。</div>
+            <button type="button" id="parentEnableBtn" class="px-4 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-black">✅ 開啟家長電子聯絡簿</button>
+          </div>
+          <div id="parentLinkBox" class="space-y-2 hidden">
+            <input id="parentLinkInput" type="text" readonly class="w-full px-2 py-1 rounded-lg border border-emerald-200 bg-white text-xs" />
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="parentLinkCopyBtn" class="px-4 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-black">🔗 複製家長連結</button>
+              <a id="parentLinkOpen" target="_blank" rel="noopener" class="text-xs font-black text-emerald-800 underline">預覽</a>
+              <button type="button" id="parentPublishBtn" class="px-3 py-1 rounded-full bg-white border border-emerald-400 text-emerald-800 text-xs font-black">⬆ 立即更新</button>
+              <button type="button" id="parentDisableBtn" class="px-3 py-1 rounded-full bg-white border border-stone-300 text-stone-600 text-xs font-black">停止分享</button>
+            </div>
+            <div id="parentPublishStatus" class="text-[11px] font-bold text-stone-500"></div>
+          </div>
+          <details id="parentSetup" class="text-xs font-bold text-stone-700">
+            <summary class="cursor-pointer font-black text-emerald-900">⚙ 第一次使用：設定發布網址（用電腦做，約 5 分鐘，只需一次）</summary>
+            <div class="mt-2 space-y-1.5">
+              <ol class="list-decimal pl-5 space-y-1 text-[11px] sm:text-xs leading-relaxed">
+                <li>到 Google 雲端硬碟，新增一份<b>空白試算表</b>（名稱隨意，例如「家長聯絡簿」）。</li>
+                <li>在那份試算表上方點「擴充功能」→「Apps Script」，把裡面原有的程式全部刪掉。</li>
+                <li>按這顆 <button type="button" id="parentCodeCopyBtn" class="px-2 py-0.5 rounded-full bg-amber-500 text-white font-black">📋 複製發布程式</button>，回 Apps Script 貼上，按存檔。</li>
+                <li>右上「部署」→「新增部署作業」→ 類型選「網頁應用程式」→ 執行身分「我」、誰可以存取「<b>所有人</b>」→ 部署（第一次要按授權）。</li>
+                <li>複製出現的「網頁應用程式網址」（結尾是 /exec），貼到下面，按「儲存網址」。</li>
+              </ol>
+              <div class="text-[11px] text-stone-500">若學校的 Google 帳號限制「所有人」存取，請改用個人 Google 帳號建立。這份試算表自己用就好，不需要分享給任何人。</div>
+              <div>發布網址（/exec 網址）</div>
+              <input id="parentUrlInput" type="url" placeholder="https://script.google.com/macros/s/…/exec" class="w-full px-2 py-1 rounded-lg border border-stone-300 bg-white text-xs" />
+              <button type="button" id="parentSaveBtn" class="px-4 py-1 rounded-full bg-sky-600 text-white text-xs font-black">儲存網址</button>
+            </div>
+          </details>
+        </div>
       </div>
       <div class="px-5 py-3 border-t-2 border-sky-200 bg-sky-50 flex items-center justify-end gap-2">
         <button type="button" id="bookWeekDoneBtn" class="px-4 py-1.5 rounded-full bg-white border border-stone-300 text-stone-700 text-xs sm:text-sm font-black">關閉</button>
@@ -5637,6 +5670,7 @@
         if (f && f.contentWindow && (f.srcdoc || '').length) f.contentWindow.postMessage({ type: 'book-data', data: bookViewData() }, '*');
       });
       refreshBookViewHint();
+      if (typeof parentPublishSoon === 'function') parentPublishSoon();
     }
 
     // ---- 編輯視窗 ----
@@ -5685,6 +5719,7 @@
       bk.cells = data.cells || 7;
       if (metaChanged) bk.metaStamp = now;
       saveState();
+      parentPublishSoon();
     }
 
     window.addEventListener('message', e => {
@@ -5955,6 +5990,99 @@ tr:nth-child(even) td{background:#f8fafc}@media print{body{margin:8mm}h2{break-a
       requestAnimationFrame(() => requestAnimationFrame(fitKioskGrid));
     }
 
+    // ---- 家長電子聯絡簿：把整學期聯絡事項（純文字）發布到你的 Apps Script，家長用固定連結閱讀 ----
+    const parentHash = {};
+    let parentTimer = null;
+    const PARENT_DEFAULT_URL = '';   // 預設發布網址（留空：每位老師自己部署）
+    const PARENT_SCRIPT_CODE = "/**\n * 家長電子聯絡簿：發布用 Apps Script\n * 作用：接收加分板送來的聯絡簿內容，並讓家長的閱讀頁（parent.html）讀取。\n * 只存聯絡事項文字，不含學生姓名與加分資料。\n *\n * 使用方式（需在電腦上操作，一次就好）：\n * 1. 新增一份空白 Google 試算表 → 上方「擴充功能」→「Apps Script」。\n * 2. 把原本的程式全部刪掉，貼上這整份。\n * 3. 右上「部署」→「新增部署作業」→ 類型選「網頁應用程式」\n *    執行身分：我；誰可以存取：所有人 → 部署，授權後複製「網頁應用程式網址」（結尾是 /exec）。\n * 4. 回加分板：聯絡簿「📋 本週文字版」→ 家長電子聯絡簿 → 貼上網址 → 儲存網址 → 開啟。\n * 安全：每個班級有自己的讀取代碼與寫入密鑰（由加分板自動產生），第一次發布時登記，之後只有同一台加分板能更新該班內容。\n */\nconst MAX_CLASSES = 600;   // 最多可容納的班級數，避免被惡意大量建立\nconst SHEET_NAME = '家長聯絡簿';\n\nfunction sheet_() {\n  const ss = SpreadsheetApp.getActiveSpreadsheet();\n  return ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);\n}\nfunction out_(obj) {\n  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);\n}\nfunction findRow_(s, token) {\n  const last = s.getLastRow();\n  if (last < 1) return -1;\n  const col = s.getRange(1, 1, last, 1).getValues();\n  for (let i = 0; i < col.length; i++) if (String(col[i][0]) === token) return i + 1;\n  return -1;\n}\n\nfunction doPost(e) {\n  try {\n    const b = JSON.parse(e.postData.contents);\n    const secret = String(b.secret || '');\n    if (!/^[a-z0-9]{16,64}$/.test(secret)) return out_({ ok: false, error: '密鑰格式不正確' });\n    const token = String(b.token || '');\n    if (!/^[a-z0-9]{12,40}$/.test(token)) return out_({ ok: false, error: '代碼格式不正確' });\n    const json = JSON.stringify({ n: b.name || '', term: b.term || null, days: b.days || {}, u: Date.now() });\n    if (json.length > 45000) return out_({ ok: false, error: '內容太長（超過 45000 字）' });\n    const lock = LockService.getScriptLock();\n    lock.waitLock(10000);\n    try {\n      const s = sheet_();\n      let row = findRow_(s, token);\n      if (row < 0) {\n        if (s.getLastRow() >= MAX_CLASSES) return out_({ ok: false, error: '班級數已達上限' });\n        row = Math.max(1, s.getLastRow() + 1);\n      } else if (String(s.getRange(row, 4).getValue()) !== secret) {\n        return out_({ ok: false, error: '這個班級已由另一台電腦登記，無法覆寫' });\n      }\n      s.getRange(row, 1, 1, 4).setNumberFormat('@').setValues([[token, b.name || '', json, secret]]);\n    } finally { lock.releaseLock(); }\n    return out_({ ok: true });\n  } catch (err) {\n    return out_({ ok: false, error: String(err) });\n  }\n}\n\nfunction doGet(e) {\n  try {\n    const token = String((e.parameter && e.parameter.c) || '');\n    if (!token) return out_({ ok: false, error: '缺少代碼' });\n    const s = sheet_();\n    const row = findRow_(s, token);\n    if (row < 0) return out_({ ok: false, error: '找不到這個班級的聯絡簿' });\n    return out_({ ok: true, data: JSON.parse(s.getRange(row, 3).getValue()) });\n  } catch (err) {\n    return out_({ ok: false, error: String(err) });\n  }\n}\n";
+    function getParentCfg() { const c = (appState.settings && appState.settings.parentBook) || {}; return { url: c.url || PARENT_DEFAULT_URL }; }
+    function parentToken(cls) {
+      if (!cls.parentToken) {
+        const a = new Uint8Array(10); crypto.getRandomValues(a);
+        cls.parentToken = Array.from(a, x => x.toString(36).padStart(2, '0')).join('');
+        saveState();
+      }
+      return cls.parentToken;
+    }
+    function parentSecret(cls) {
+      if (!cls.parentSecret) {
+        const a = new Uint8Array(16); crypto.getRandomValues(a);
+        cls.parentSecret = Array.from(a, x => x.toString(36).padStart(2, '0')).join('');
+        saveState();
+      }
+      return cls.parentSecret;
+    }
+    function parentPayload(cls) {
+      const bk = getBook(cls), days = {};
+      Object.keys(bk.days).forEach(k => { const it = (bk.days[k] || []).map(bookPlainText).filter(Boolean); if (it.length) days[k] = it; });
+      return { action: 'publish', secret: parentSecret(cls), token: parentToken(cls), name: cls.name || '', term: cls.term ? { start: cls.term.start, first: cls.term.first } : null, days };
+    }
+    function parentLink(cls) {
+      const c = getParentCfg();
+      if (!c.url) return '';
+      const base = /^https?:$/.test(location.protocol) ? new URL('parent.html', location.href).href : 'https://amazelife12.github.io/Ntps-classaward-A/parent.html';
+      return `${base}?c=${parentToken(cls)}&s=${encodeURIComponent(c.url)}`;
+    }
+    async function parentPublish(manual) {
+      const c = getParentCfg(), cls = getCurrentClass();
+      if (!c.url || !cls.parentOn) return;
+      const body = parentPayload(cls), h = JSON.stringify([body.name, body.term, body.days]);
+      if (!manual && parentHash[cls.id] === h) return;
+      const st = document.getElementById('parentPublishStatus');
+      try {
+        const r = await cloudFetch(c.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+        if (!r || !r.ok) throw new Error((r && r.error) || '發布失敗');
+        parentHash[cls.id] = h;
+        const t = new Date();
+        if (st) st.textContent = `✅ 已更新家長連結（${t.getHours()}:${String(t.getMinutes()).padStart(2, '0')}）`;
+        if (manual) showToast('家長電子聯絡簿已更新', 'success');
+      } catch (e) {
+        if (st) st.textContent = '⚠ 更新失敗：' + (e.message || e);
+        if (manual) showToast('更新失敗：' + (e.message || e), 'warning');
+      }
+    }
+    function parentPublishSoon() {
+      if (!getParentCfg().url || !getCurrentClass().parentOn) return;
+      clearTimeout(parentTimer);
+      parentTimer = setTimeout(() => parentPublish(false), 4000);
+    }
+    function renderParentBox() {
+      const c = getParentCfg(), cls = getCurrentClass();
+      document.getElementById('parentUrlInput').value = (appState.settings.parentBook || {}).url || '';
+      const on = !!(c.url && cls.parentOn);
+      document.getElementById('parentLinkBox').classList.toggle('hidden', !on);
+      document.getElementById('parentOffBox').classList.toggle('hidden', on);
+      document.getElementById('parentSetup').open = !c.url;
+      document.getElementById('parentEnableBtn').textContent = c.url ? '✅ 開啟家長電子聯絡簿' : '請先完成下方「第一次使用」的設定';
+      if (on) {
+        const l = parentLink(cls);
+        document.getElementById('parentLinkInput').value = l;
+        document.getElementById('parentLinkOpen').href = l;
+      }
+    }
+    function saveParentCfg() {
+      const url = document.getElementById('parentUrlInput').value.trim();
+      if (url && !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(url)) return showToast('網址應該是 https://script.google.com/macros/s/…/exec', 'warning');
+      appState.settings.parentBook = { url };
+      saveState();
+      renderParentBox();
+      showToast('已儲存發布網址', 'success');
+    }
+    function setParentOn(on) {
+      const cls = getCurrentClass();
+      if (on && !getParentCfg().url) return showToast('尚未設定發布網址', 'warning');
+      cls.parentOn = !!on;
+      saveState();
+      renderParentBox();
+      if (on) parentPublish(true);
+    }
+    function copyParentLink() {
+      const inp = document.getElementById('parentLinkInput');
+      const ok = () => showToast('家長連結已複製，可貼到 Padlet 或 LINE', 'success');
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(inp.value).then(ok, () => { inp.select(); document.execCommand('copy'); ok(); });
+      else { inp.select(); document.execCommand('copy'); ok(); }
+    }
+
     // ---- 本週文字版（和 Padlet 貼文同格式）----
     let bookWeekMon = null;
     function bookWeekNo(mon, cls) {
@@ -5983,6 +6111,7 @@ tr:nth-child(even) td{background:#f8fafc}@media print{body{margin:8mm}h2{break-a
     }
     function renderBookWeek() {
       document.getElementById('bookWeekText').value = bookWeekText(bookWeekMon);
+      renderParentBox();
     }
     function openBookWeek() {
       bookWeekMon = mondayOf(toDate(bookTargetDate()));
@@ -6114,6 +6243,16 @@ tr:nth-child(even) td{background:#f8fafc}@media print{body{margin:8mm}h2{break-a
       document.getElementById('bookWeekNext').addEventListener('click', () => shiftBookWeek(1));
       document.getElementById('bookWeekNow').addEventListener('click', openBookWeek);
       document.getElementById('bookWeekCopyBtn').addEventListener('click', copyBookWeek);
+      document.getElementById('parentSaveBtn').addEventListener('click', saveParentCfg);
+      document.getElementById('parentCodeCopyBtn').addEventListener('click', () => {
+        const ok = () => showToast('已複製發布程式，請到 Apps Script 貼上', 'success');
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(PARENT_SCRIPT_CODE).then(ok, () => showToast('複製失敗，請改用電腦瀏覽器', 'warning'));
+        else showToast('此瀏覽器不支援一鍵複製，請改用電腦瀏覽器', 'warning');
+      });
+      document.getElementById('parentLinkCopyBtn').addEventListener('click', copyParentLink);
+      document.getElementById('parentPublishBtn').addEventListener('click', () => parentPublish(true));
+      document.getElementById('parentEnableBtn').addEventListener('click', () => setParentOn(true));
+      document.getElementById('parentDisableBtn').addEventListener('click', () => { if (confirm('停止分享後，家長連結將不再更新（已發布的內容仍保留）。確定嗎？')) setParentOn(false); });
       document.getElementById('bookScaleDown').addEventListener('click', () => bookViewScaleBy(-0.05));
       document.getElementById('bookScaleUp').addEventListener('click', () => bookViewScaleBy(0.05));
       document.getElementById('bookCellsDown').addEventListener('click', () => bookViewCellsBy(-1));
