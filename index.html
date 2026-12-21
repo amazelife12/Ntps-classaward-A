@@ -763,9 +763,9 @@
     body.dual-view #studentKioskModal .kiosk-head { grid-template-columns: 1fr auto; grid-template-areas: "title close" "clock clock" "actions actions"; padding-top: 4px; padding-bottom: 4px; row-gap: 2px; }
     body.dual-view #studentKioskModal .kiosk-marquee, body.dual-view #studentKioskModal #kioskModalSubtitle, body.dual-view #studentKioskModal .kiosk-foot { display: none; }
     body.dual-view #studentKioskModal .kiosk-clock { justify-self: center; }
-    body.dual-view #studentKioskModal .kiosk-time { font-size: clamp(1.8rem, 3.6vw, 3.2rem); }
-    body.dual-view #studentKioskModal .kiosk-date, body.dual-view #studentKioskModal .kiosk-date-icon { font-size: clamp(1rem, 1.8vw, 1.5rem); }
-    body.dual-view #studentKioskModal .kiosk-week, body.dual-view #studentKioskModal .kiosk-period { font-size: clamp(.85rem, 1.4vw, 1.2rem); }
+    body.dual-view #studentKioskModal .kiosk-time { font-size: clamp(2rem, min(calc(var(--kw, 50vw) * 0.17), 12vh), 7rem); }
+    body.dual-view #studentKioskModal .kiosk-date, body.dual-view #studentKioskModal .kiosk-date-icon { font-size: clamp(1.1rem, min(calc(var(--kw, 50vw) * 0.05), 4.5vh), 2.4rem); }
+    body.dual-view #studentKioskModal .kiosk-week, body.dual-view #studentKioskModal .kiosk-period { font-size: clamp(.95rem, min(calc(var(--kw, 50vw) * 0.035), 3.4vh), 1.7rem); }
     body.dual-view #kioskStudentGrid.kiosk-fit { flex: none; min-height: 0; }
     body.dual-view #kioskStudentGrid.kiosk-fit > * { max-height: none; }
     body.dual-view #studentKioskModal .kiosk-grid-wrap { overflow-y: auto; }
@@ -776,10 +776,21 @@
     #kioskStudentGrid.kiosk-compact .kiosk-task-list { margin-top: 1px; }
     #kioskStudentGrid.kiosk-compact .kiosk-task-btn { padding-top: 3px !important; padding-bottom: 3px !important; }
     #bookViewBar button { min-width: 2rem; }
+    /* 聯絡簿與加分板主畫面並列：聯絡簿貼邊，主畫面縮到剩餘空間，仍可操作 */
+    body.book-dock #bookViewModal { background: transparent; pointer-events: none; z-index: 45; }
+    body.book-dock #bookViewModal > div { pointer-events: auto; height: 100%; }
+    body.book-dock[data-dual-dir="lr"][data-dual-first="1"] #bookViewModal { inset: 0 auto 0 0; width: var(--book-ratio); }
+    body.book-dock[data-dual-dir="lr"][data-dual-first="0"] #bookViewModal { inset: 0 0 0 auto; width: var(--book-ratio); }
+    body.book-dock[data-dual-dir="tb"][data-dual-first="1"] #bookViewModal { inset: 0 0 auto 0; height: var(--book-ratio); }
+    body.book-dock[data-dual-dir="tb"][data-dual-first="0"] #bookViewModal { inset: auto 0 0 0; height: var(--book-ratio); }
+    body.book-dock[data-dual-dir="lr"][data-dual-first="1"] { margin-left: var(--book-ratio); }
+    body.book-dock[data-dual-dir="lr"][data-dual-first="0"] { margin-right: var(--book-ratio); }
+    body.book-dock[data-dual-dir="tb"][data-dual-first="1"] { margin-top: var(--book-ratio); min-height: calc(100vh - var(--book-ratio)); }
+    body.book-dock[data-dual-dir="tb"][data-dual-first="0"] { margin-bottom: var(--book-ratio); min-height: calc(100vh - var(--book-ratio)); }
     body.dual-view #kioskStudentGrid { grid-template-columns: repeat(var(--kiosk-cols, 6), minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: min-content; }
     body.dual-view[data-dual-dir="tb"] #studentKioskModal .kiosk-taskbar { padding-top: 3px; padding-bottom: 3px; }
     body.dual-view[data-dual-dir="tb"] #studentKioskModal .kiosk-head { grid-template-columns: auto auto 1fr auto; grid-template-areas: "title clock actions close"; column-gap: 12px; }
-    body.dual-view[data-dual-dir="tb"] #studentKioskModal .kiosk-time { font-size: clamp(1.6rem, 3vw, 2.6rem); }
+    body.dual-view[data-dual-dir="tb"] #studentKioskModal .kiosk-time { font-size: clamp(1.8rem, min(4vw, 7vh), 3.6rem); }
     body.dual-view[data-dual-dir="tb"] #studentKioskModal .kiosk-actions { justify-content: flex-end; }
     #bookEditorModal > div { max-width: none; height: calc(100vh - 16px); height: calc(100dvh - 16px); }
   </style>
@@ -884,6 +895,9 @@
 
         <button id="openBookBtn" title="開啟今日聯絡簿視窗（可預約時間自動跳出；要增刪內容按視窗上的「編輯」）" class="px-3.5 py-1.5 text-xs sm:text-sm font-black border-2 border-sky-400 bg-sky-100 text-sky-950 hover:bg-sky-200 flex items-center gap-1.5 shadow-xs">
           <span>📘</span><span>聯絡簿</span>
+        </button>
+        <button id="openDualBtn" title="同時開啟打卡與聯絡簿並列（排列與比例依聯絡簿「設定」）" class="px-3.5 py-1.5 text-xs sm:text-sm font-black border-2 border-sky-400 bg-white text-sky-950 hover:bg-sky-100 flex items-center gap-1.5 shadow-xs">
+          <span>🪟</span><span>並列</span>
         </button>
 
         <button id="summaryBtn" class="px-3.5 py-1.5 text-xs sm:text-sm font-black border-2 border-emerald-300 bg-emerald-100 text-emerald-800 hover:bg-emerald-200 flex items-center gap-1.5 shadow-xs">
@@ -1169,6 +1183,8 @@
         <h2 id="bookViewTitle" class="text-base sm:text-xl font-black">📘 今日聯絡簿</h2>
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" id="bookViewEditBtn" class="px-3.5 py-1.5 rounded-full bg-amber-300 hover:bg-amber-400 text-stone-950 text-xs sm:text-sm font-black shadow-sm border-2 border-amber-100">✏️ 編輯</button>
+          <button type="button" id="bookViewDockBtn" title="聯絡簿縮到一側，加分板主畫面仍可操作（加扣分、看統計）" class="px-3.5 py-1.5 rounded-full bg-white/90 hover:bg-white text-sky-950 text-xs sm:text-sm font-black shadow-sm">📌 並列加分板</button>
+          <button type="button" id="bookViewDualBtn" title="把打卡視窗也叫出來，並列顯示" class="px-3.5 py-1.5 rounded-full bg-white/90 hover:bg-white text-sky-950 text-xs sm:text-sm font-black shadow-sm">🪟 並列打卡</button>
           <button type="button" id="bookViewFlipBtn" title="切換左右／上下並排" class="hidden px-3.5 py-1.5 rounded-full bg-white/90 hover:bg-white text-sky-950 text-xs sm:text-sm font-black shadow-sm">⇄ 換排列</button>
           <button type="button" id="bookViewSettingsBtn" title="自動跳出時間、並排方式與比例" class="px-3.5 py-1.5 rounded-full bg-white/90 hover:bg-white text-sky-950 text-xs sm:text-sm font-black shadow-sm">⚙️ 設定</button>
           <button type="button" id="bookViewCloseBtn" aria-label="關閉聯絡簿" title="關閉聯絡簿" class="w-9 h-9 rounded-full bg-rose-600 hover:bg-rose-700 border-2 border-white text-white text-xl font-black shadow-lg flex items-center justify-center">✕</button>
@@ -1799,6 +1815,7 @@
         </div>
 
         <div class="kiosk-actions flex flex-wrap items-center gap-2">
+          <button type="button" id="kioskDualBookBtn" title="把聯絡簿視窗也叫出來，並列顯示" class="px-3.5 py-2 rounded-full bg-white/90 hover:bg-white text-sky-950 text-xs sm:text-sm font-black shadow-sm border-2 border-sky-200 transition">🪟 並列聯絡簿</button>
           <button type="button" id="toggleKioskConfigBtn" class="px-3.5 py-2 rounded-full bg-amber-300 hover:bg-amber-400 text-stone-950 text-xs sm:text-sm font-black shadow-sm border-2 border-amber-100 transition flex items-center gap-1">
             <span>⚙️</span><span>打卡項目與時間設定</span>
           </button>
@@ -5138,7 +5155,7 @@
       ['clock', '📅 日期時間', '#clockSectionWrap'],
       ['weekPicker', '🗓️ 週次查詢', '#weekPickerBtn'],
       ['kiosk', '🖐️ 自助打卡', '#openKioskBtn'],
-      ['book', '📘 聯絡簿', '#openBookBtn'],
+      ['book', '📘 聯絡簿', '#openBookBtn, #openDualBtn'],
       ['summary', '📊 教師結算', '#summaryBtn'],
       ['newClass', '➕ 新增/設定新班級', '#openNewClassWizardBtn'],
       ['mode', '🎯 模式', '#modeBtn'],
@@ -5616,8 +5633,9 @@
     // ==================== 聯絡簿（內嵌於加分板；資料存在各班級的 contactBook） ====================
 
     function getBookConfig() {
-      const cfg = { enabled: false, start: '07:20', end: '07:40', layout: 'lr', first: false, ratio: 50, skipEmpty: true, ...(getKioskConfig().contactBook || {}) };
+      const cfg = { enabled: false, start: '07:20', end: '07:40', layout: 'lr', first: false, ratio: 50, skipEmpty: true, dock: false, ...(getKioskConfig().contactBook || {}) };
       cfg.skipEmpty = cfg.skipEmpty !== false;
+      cfg.dock = cfg.dock === true;
       cfg.layout = cfg.layout === 'tb' ? 'tb' : 'lr';
       cfg.first = cfg.first !== false;
       cfg.ratio = Math.min(80, Math.max(25, Number(cfg.ratio) || 52));
@@ -5979,14 +5997,22 @@ tr:nth-child(even) td{background:#f8fafc}@media print{body{margin:8mm}h2{break-a
       const bk = getBookConfig();
       const b = document.body;
       b.classList.toggle('dual-view', both);
+      const docked = bookOn && !kioskOn && bk.dock;
+      b.classList.toggle('book-dock', docked);
       const dir = window.innerWidth < 760 ? 'tb' : bk.layout;   // 手機直式螢幕一律上下
       b.dataset.dualDir = dir;
       b.dataset.dualFirst = bk.first ? '1' : '0';
       b.style.setProperty('--book-ratio', bk.ratio + '%');
       const share = 100 - bk.ratio;
+      b.style.setProperty('--kw', (dir === 'tb' ? 100 : share) + 'vw');
       b.style.setProperty('--kiosk-cols', dir === 'tb' ? 10 : (share >= 60 ? 8 : share >= 45 ? 6 : share >= 33 ? 4 : 3));
       const flip = document.getElementById('bookViewFlipBtn');
-      if (flip) flip.classList.toggle('hidden', !both);
+      if (flip) flip.classList.toggle('hidden', !(both || docked));
+      const dk = document.getElementById('bookViewDockBtn');
+      if (dk) { dk.classList.toggle('hidden', kioskOn); dk.textContent = bk.dock ? '🔲 改全螢幕' : '📌 並列加分板'; }
+      const dB = document.getElementById('bookViewDualBtn'), dK = document.getElementById('kioskDualBookBtn');
+      if (dB) dB.classList.toggle('hidden', kioskOn);
+      if (dK) dK.classList.toggle('hidden', bookOn);
       requestAnimationFrame(() => requestAnimationFrame(fitKioskGrid));
     }
 
@@ -6187,6 +6213,12 @@ tr:nth-child(even) td{background:#f8fafc}@media print{body{margin:8mm}h2{break-a
       if (g) new MutationObserver(() => requestAnimationFrame(fitKioskGrid)).observe(g, { childList: true });
     });
 
+    function toggleBookDock() {
+      const cfg = getKioskConfig();
+      cfg.contactBook = { ...getBookConfig(), ...(cfg.contactBook || {}), dock: !getBookConfig().dock };
+      saveState();
+      updateDualLayout();
+    }
     function flipBookLayout() {
       getKioskConfig().contactBook = { ...getBookConfig(), layout: getBookConfig().layout === 'tb' ? 'lr' : 'tb' };
       saveState();
@@ -6220,6 +6252,7 @@ tr:nth-child(even) td{background:#f8fafc}@media print{body{margin:8mm}h2{break-a
         first: document.getElementById('kioskBookFirst').value !== '0',
         ratio: Math.min(80, Math.max(25, Number(document.getElementById('kioskBookRatio').value) || 52)),
         skipEmpty: document.getElementById('kioskBookSkipEmpty').checked,
+        dock: old.dock === true,
         ...(old.url && !Object.keys(getBook().days).length ? { url: old.url } : {})
       };
       bookDismissed = {};
@@ -6231,6 +6264,10 @@ tr:nth-child(even) td{background:#f8fafc}@media print{body{margin:8mm}h2{break-a
 
     function bindBookWindowEvents() {
       document.getElementById('openBookBtn').addEventListener('click', () => openBookView(false));
+      document.getElementById('openDualBtn').addEventListener('click', () => { openStudentKiosk(false); openBookView(false); });
+      document.getElementById('bookViewDualBtn').addEventListener('click', () => openStudentKiosk(false));
+      document.getElementById('bookViewDockBtn').addEventListener('click', toggleBookDock);
+      document.getElementById('kioskDualBookBtn').addEventListener('click', () => openBookView(false));
       document.getElementById('bookViewCloseBtn').addEventListener('click', () => closeBookView(true));
       document.getElementById('bookViewEditBtn').addEventListener('click', openBookQuick);
       document.getElementById('bookViewFlipBtn').addEventListener('click', flipBookLayout);
