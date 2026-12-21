@@ -894,7 +894,7 @@
         </button>
 
         <button id="openBookBtn" title="開啟今日聯絡簿視窗（可預約時間自動跳出；要增刪內容按視窗上的「編輯」）" class="px-3.5 py-1.5 text-xs sm:text-sm font-black border-2 border-sky-400 bg-sky-100 text-sky-950 hover:bg-sky-200 flex items-center gap-1.5 shadow-xs">
-          <span>📘</span><span>聯絡簿</span>
+          <span class="text-xl leading-none">📘</span><span>聯絡簿</span>
         </button>
         <button id="openDualBtn" title="同時開啟打卡與聯絡簿並列（排列與比例依聯絡簿「設定」）" class="px-3.5 py-1.5 text-xs sm:text-sm font-black border-2 border-sky-400 bg-white text-sky-950 hover:bg-sky-100 flex items-center gap-1.5 shadow-xs">
           <span>🪟</span><span>並列</span>
@@ -5180,7 +5180,7 @@
     };
     const BUTTON_SIZES = [[0.85, '小'], [1, '中'], [1.25, '大'], [1.5, '特大']];
     /** 預設不顯示的按鈕：老師到「設定 → 版面與按鈕」勾選後才出現（聯絡簿是選用功能） */
-    const OFF_BY_DEFAULT = { book: true };
+    const OFF_BY_DEFAULT = {};
     const buttonIsOff = (chosen, key) => OFF_BY_DEFAULT[key] ? chosen[key] !== true : chosen[key] === false;
 
     function getHeaderPrefs() {
@@ -5188,7 +5188,7 @@
       const order = (saved.order || []).filter(k => HEADER_ITEMS[k]);
       Object.keys(HEADER_ITEMS).forEach(k => { if (!order.includes(k)) order.push(k); });
       const items = {};
-      order.forEach(k => { items[k] = { row: HEADER_ITEMS[k][2], size: 1, ...(saved.items || {})[k] }; });
+      order.forEach(k => { items[k] = { row: HEADER_ITEMS[k][2], size: k === 'book' ? 1.25 : 1, ...(saved.items || {})[k] }; });
       return { clockSize: saved.clockSize || 100, clockPos: saved.clockPos || 'left', order, items };
     }
 
@@ -5208,6 +5208,8 @@
         document.querySelector(`[data-header-row="${row}"]`).appendChild(el);
         el.style.zoom = size;
       });
+      const bookEl = document.getElementById('openBookBtn'), dualEl = document.getElementById('openDualBtn');
+      if (bookEl && dualEl) { bookEl.after(dualEl); dualEl.style.zoom = bookEl.style.zoom; }
       document.querySelectorAll('[data-header-row]').forEach(row =>
         row.classList.toggle('btn-off', !row.querySelector(':scope > :not(.btn-off):not(.hidden)')));
 
@@ -5473,7 +5475,7 @@
       bindLayoutPanelEvents();
       document.getElementById('showAllButtonsBtn').addEventListener('click', () => {
         const prefs = getLayoutPrefs();
-        prefs.buttons = { book: true };
+        prefs.buttons = {};
         saveState();
         applyLayoutPrefs();
       });
@@ -6040,7 +6042,11 @@ tr:nth-child(even) td{background:#f8fafc}@media print{body{margin:8mm}h2{break-a
     }
     function parentPayload(cls) {
       const bk = getBook(cls), days = {};
-      Object.keys(bk.days).forEach(k => { const it = (bk.days[k] || []).map(bookPlainText).filter(Boolean); if (it.length) days[k] = it; });
+      const t = cls.term;
+      Object.keys(bk.days).forEach(k => {
+        if (t && t.start && t.end && (k < t.start || k > t.end)) return;   // 只發布本學期
+        const it = (bk.days[k] || []).map(bookPlainText).filter(Boolean); if (it.length) days[k] = it;
+      });
       return { action: 'publish', secret: parentSecret(cls), token: parentToken(cls), name: cls.name || '', term: cls.term ? { start: cls.term.start, first: cls.term.first } : null, days };
     }
     function parentLink(cls) {
