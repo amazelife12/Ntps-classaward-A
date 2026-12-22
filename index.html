@@ -786,6 +786,14 @@
     body:is(.dual-view,.kiosk-dock):not([data-dual-dir="tb"]) #studentKioskModal .kiosk-time { font-size: clamp(2rem, min(calc(var(--kw, 50vw) * 0.115), 12vh), 6rem); }
     body:is(.dual-view,.kiosk-dock):not([data-dual-dir="tb"]) #studentKioskModal .kiosk-date, body:is(.dual-view,.kiosk-dock):not([data-dual-dir="tb"]) #studentKioskModal .kiosk-date-icon { font-size: clamp(1rem, min(calc(var(--kw, 50vw) * 0.034), 3.2vh), 2rem); }
     body:is(.dual-view,.kiosk-dock):not([data-dual-dir="tb"]) #studentKioskModal .kiosk-week, body:is(.dual-view,.kiosk-dock):not([data-dual-dir="tb"]) #studentKioskModal .kiosk-period { font-size: clamp(.85rem, min(calc(var(--kw, 50vw) * 0.026), 2.6vh), 1.6rem); }
+    /* 並列（釘住一側）時，底部加扣分工具列只佔主畫面那一側，不被另一個視窗擋住 */
+    body.book-dock[data-dual-dir="lr"][data-dual-first="1"] #actionDock { left: var(--book-ratio); right: 0; }
+    body.book-dock[data-dual-dir="lr"][data-dual-first="0"] #actionDock { left: 0; right: var(--book-ratio); }
+    body.book-dock[data-dual-dir="tb"][data-dual-first="1"] #actionDock { left: 0; right: 0; }
+    body.book-dock[data-dual-dir="tb"][data-dual-first="0"] #actionDock { bottom: var(--book-ratio); }
+    body.kiosk-dock[data-dual-dir="lr"][data-dual-first="1"] #actionDock { left: var(--kd-ratio); right: 0; }
+    body.kiosk-dock[data-dual-dir="lr"][data-dual-first="0"] #actionDock { left: 0; right: var(--kd-ratio); }
+    body.kiosk-dock[data-dual-dir="tb"][data-dual-first="0"] #actionDock { bottom: var(--kd-ratio); }
     /* 打卡板與加分板主畫面並列 */
     body.kiosk-dock #studentKioskModal { background: transparent; pointer-events: none; z-index: 45; }
     body.kiosk-dock #studentKioskModal > div { pointer-events: auto; height: 100%; max-width: none; }
