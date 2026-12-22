@@ -85,7 +85,7 @@
       render(j.data, false);
     } catch (e) {
       let c = null; try { c = JSON.parse(localStorage.getItem(CK) || 'null'); } catch (_) {}
-      if (c) render(c, true); else $('main').innerHTML = '<div class="msg">暫時讀不到內容，請稍後再試，或向老師確認連結。</div>';
+      if (c) render(c, true); else $('main').innerHTML = '<div class="msg">暫時讀不到內容，請稍後再試，或向老師確認連結。<div style="margin-top:10px;font-size:12px;color:#999;word-break:break-all">原因：' + esc(String((e && e.message) || e)) + '</div></div>';
     }
   })();
 })();
