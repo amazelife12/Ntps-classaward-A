@@ -504,6 +504,15 @@
     .zone-4 { background-color: var(--z4, #ffedd5); }
     .zh-4 { background-color: var(--h4); color: #1c1917; }
 
+    /* 第 5 色以後（分區顏色數 > 4 時使用，不隨風格變） */
+    .zone-5 { background-color: #fcd8ec; } .zh-5 { background-color: #f9a8d4; color: #1c1917; }
+    .zone-6 { background-color: #e4defe; } .zh-6 { background-color: #c4b5fd; color: #1c1917; }
+    .zone-7 { background-color: #ecfccb; } .zh-7 { background-color: #bef264; color: #1c1917; }
+    .zone-8 { background-color: #ccfbf1; } .zh-8 { background-color: #5eead4; color: #1c1917; }
+    .zone-9 { background-color: #fee2e2; } .zh-9 { background-color: #fca5a5; color: #1c1917; }
+    .zone-10 { background-color: #e0e7ff; } .zh-10 { background-color: #a5b4fc; color: #1c1917; }
+    .zone-11 { background-color: #f5e6d0; } .zh-11 { background-color: #d6a86b; color: #1c1917; }
+    .zone-12 { background-color: #e2e8f0; } .zh-12 { background-color: #94a3b8; color: #1c1917; }
     .zone-divider-right {
       border-right: 2.5px solid #a8a29e !important;
     }
@@ -2188,7 +2197,7 @@
       ...(r.deduct || DEDUCT_ITEMS).map(n => item('deduct', n, false)),
       ...(r.charge || ['整理書櫃', '幫忙擦黑板', '補交作業']).map(n => item('charge', n, false))
     ];
-    const DEFAULT_RULES = { mode: 'week', step: 5, count: 'enter', star: false, progress: false, groupRace: false, noDeduct: false, evolve: true, goal: 0, slots: 20, view: 'grid', base: 0, items: legacyItems({}) };
+    const DEFAULT_RULES = { mode: 'week', step: 5, count: 'enter', star: false, progress: false, groupRace: false, noDeduct: false, evolve: true, goal: 0, slots: 20, view: 'grid', base: 0, tones: 4, items: legacyItems({}) };
     const THEMES = {
       forest: { label: '森林樂園', place: '森林樂園', mascot: '🐿️', icon: '🌰', unit: '松果', station: '🌳 樹洞充電站', start: ['🌱', '橡果種子'], king: '松鼠王', champ: '森林松鼠王',
         animals: [['🐣', '森林小雞'], ['🐰', '跳跳白兔'], ['🐻', '暖暖棕熊'], ['🦊', '聰明小狐'], ['🦉', '智慧貓頭鷹'],
@@ -2305,6 +2314,8 @@
     const PERIOD = { week: '本週', biweek: '本期雙週', month: '本月', total: '累計', cycle: '本輪', custom: '本期' };
     /** 加分格數（滿分目標），超過就閃亮 */
     const boardLimit = (rules = getRules()) => rules.slots || 20;
+    /** 第 n 區（1 起）的顏色編號：依「分區顏色數」循環，預設 4 色 */
+    const toneOf = (n, rules = getRules()) => ((n - 1) % (rules.tones || 4)) + 1;
     /** 加分板分區與角色升級的間隔 */
     const zoneUnit = (rules = getRules()) => rules.step || Math.max(1, Math.ceil(boardLimit(rules) / 4));
     /** 第 n 區（1 起）的角色：每區一個不重複的角色；超過角色數時依序分配給相鄰區 */
@@ -2345,7 +2356,7 @@
 
     const getRules = (cls = getCurrentClass()) => {
       const r = cls.rules || {};
-      return { ...DEFAULT_RULES, ...r, count: r.count || 'enter', slots: r.slots || 20, view: r.view || 'grid', base: r.base || 0, items: r.items || legacyItems(r) };
+      return { ...DEFAULT_RULES, ...r, count: r.count || 'enter', slots: r.slots || 20, view: r.view || 'grid', base: r.base || 0, tones: Math.min(12, Math.max(2, Number(r.tones) || 4)), items: r.items || legacyItems(r) };
     };
 
     /** 章數上限：加分格內的區數，超過滿分再多 1 個 */
@@ -2740,7 +2751,8 @@
           <div class="text-sm font-black text-stone-700">📋 加分板模式</div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <label class="text-xs font-bold text-stone-600">呈現方式<select id="${p}View" class="${f}">${opt('grid', '加分格（磁鐵移動）', rules.view)}${opt('cards', '角色數字卡（不顯示加分格）', rules.view)}</select></label>
-            <label class="text-xs font-bold text-stone-600">加分格數／滿分（5～50，超過就閃亮）<input id="${p}Slots" type="number" min="5" max="50" value="${rules.slots || 20}" class="${f}" /></label>
+            <label class="text-xs font-bold text-stone-600">分區顏色數（每區換一種顏色，用完再循環）<select id="${p}Tones" class="${f}">${[4,5,6,7,8,9,10,11,12].map(k => `<option value="${k}" ${k === (rules.tones || 4) ? 'selected' : ''}>${k} 色${k === 4 ? '（預設）' : ''}</option>`).join('')}</select></label>
+            <label class="text-xs font-bold text-stone-600">加分格數／滿分（5～100，超過就閃亮）<input id="${p}Slots" type="number" min="5" max="100" value="${rules.slots || 20}" class="${f}" /></label>
           </div>
         </div>
         <div class="rounded-2xl border-2 border-emerald-200 bg-emerald-50/60 p-2.5 space-y-2">
@@ -2815,9 +2827,9 @@
       const step = badge ? Number(field('Step').value) : 0;
       const base = Number(field('Base').value || 0);
       const box = field('RolePreview');
-      if (!Number.isInteger(slots) || slots < 5 || slots > 50 || !Number.isInteger(base) || base < 0 || base > slots
+      if (!Number.isInteger(slots) || slots < 5 || slots > 100 || !Number.isInteger(base) || base < 0 || base > slots
         || (badge && (!Number.isInteger(step) || step < 1 || step > slots))) {
-        box.innerHTML = '<p class="text-sm font-black text-rose-700">請填入正確的數字（加分格 5～50、蓋章間隔與基本分不超過格數），即可看到角色說明。</p>';
+        box.innerHTML = '<p class="text-sm font-black text-rose-700">請填入正確的數字（加分格 5～100、蓋章間隔與基本分不超過格數），即可看到角色說明。</p>';
         return;
       }
       const rules = { ...DEFAULT_RULES, step, slots, base, count: field('StampWhen').value, mode: field('Mode').value };
@@ -2858,7 +2870,7 @@
     function readRulesForm(p) {
       const v = k => document.getElementById(p + k).value;
       const badge = document.getElementById(p + 'Badge').checked;
-      const rules = { base: Number(v('Base') || 0), mode: v('Mode'), step: badge ? Number(v('Step')) : 0, slots: Number(v('Slots')), view: v('View'), count: v('StampWhen'), star: document.getElementById(p + 'Star').checked,
+      const rules = { base: Number(v('Base') || 0), mode: v('Mode'), step: badge ? Number(v('Step')) : 0, slots: Number(v('Slots')), tones: Number(v('Tones') || 4), view: v('View'), count: v('StampWhen'), star: document.getElementById(p + 'Star').checked,
         progress: document.getElementById(p + 'Progress').checked, groupRace: document.getElementById(p + 'Group').checked,
         noDeduct: document.getElementById(p + 'NoDeduct').checked, evolve: document.getElementById(p + 'Evolve').checked, goal: Number(document.getElementById(p + 'Goal').value) };
       rules.periodWeeks = Number(v('PeriodWeeks')) || 3;
@@ -2868,7 +2880,7 @@
         if (!Number.isInteger(rules.periodWeeks) || rules.periodWeeks < 2 || rules.periodWeeks > 30) return { error: '自訂結算週數請填 2～30 的整數' };
         if (rules.periodStartDate && !getCurrentClass().term && p !== 'wiz') return { error: '請先設定學期日期，才能用日期起算' };
       }
-      if (!Number.isInteger(rules.slots) || rules.slots < 5 || rules.slots > 50) return { error: '加分格數請填 5～50 的整數' };
+      if (!Number.isInteger(rules.slots) || rules.slots < 5 || rules.slots > 100) return { error: '加分格數請填 5～100 的整數' };
       if (badge && (!Number.isInteger(rules.step) || rules.step < 1 || rules.step > rules.slots)) return { error: `榮譽章間隔請填 1～${rules.slots} 的整數` };
       if (!Number.isInteger(rules.base) || rules.base < 0 || rules.base > rules.slots) return { error: `起始基本分請填 0～${rules.slots} 的整數` };
       if (!Number.isInteger(rules.goal) || rules.goal < 0 || rules.goal > 9999) return { error: '全班目標分數請填 0～9999 的整數' };
@@ -3445,7 +3457,7 @@
     /** 第 i 格屬於第幾區、用哪個底色 */
     function cellStyle(i) {
       const unit = zoneUnit();
-      const zone = i === 0 ? 0 : ((Math.ceil(i / unit) - 1) % 4) + 1;
+      const zone = i === 0 ? 0 : toneOf(Math.ceil(i / unit));
       const divider = i === boardLimit() ? '' : (i % unit === 0 ? 'zone-divider-right' : 'border-r border-white');
       return { zone, divider };
     }
@@ -3469,7 +3481,7 @@
         const icoHtml = showIco ? `<span class="zone-ico${narrow ? ' zone-ico-s' : ''}">${ico}</span>` : '';
         const txt = !rules.step ? ''
           : (narrow ? `${stamps}章` : (rules.count === 'full' ? `${to}分得 ${stamps}章` : `${stamps}章`));
-        zones += `<div class="zh-${((n - 1) % 4) + 1} min-w-0 overflow-hidden whitespace-nowrap flex items-center justify-center gap-1 py-1 zone-divider-right" style="grid-column: span ${span};" title="${from}–${to} 分">${icoHtml}<span class="zone-txt">${txt}</span>${narrow ? '' : `<span class="text-xs opacity-80">(${from}–${to})</span>`}</div>`;
+        zones += `<div class="zh-${toneOf(n, rules)} min-w-0 overflow-hidden whitespace-nowrap flex items-center justify-center gap-1 py-1 zone-divider-right" style="grid-column: span ${span};" title="${from}–${to} 分">${icoHtml}<span class="zone-txt">${txt}</span>${narrow ? '' : `<span class="text-xs opacity-80">(${from}–${to})</span>`}</div>`;
       }
       const zoneRow = document.getElementById('zoneHeaderRow');
       zoneRow.style.gridTemplateColumns = gridColumns();
@@ -3577,7 +3589,7 @@
       const entries = [{ tone: 0, icon: theme.start[0], title: theme.start[1], range: '0 分', from: 0, to: 0 }];
       for (let n = 1; n <= zones; n++) {
         const [icon, title] = zoneAnimal(n, theme, rules);
-        const tone = ((n - 1) % 4) + 1, lo = (n - 1) * unit + 1, hi = Math.min(n * unit, limit);
+        const tone = toneOf(n, rules), lo = (n - 1) * unit + 1, hi = Math.min(n * unit, limit);
         const last = entries.at(-1);
         // 區數比角色多時，相鄰且同角色同顏色的合併成一格
         if (last.from > 0 && last.title === title && last.tone === tone) { last.hi = hi; last.to = n; } else entries.push({ tone, icon, title, lo, hi, from: n, to: n });
@@ -3682,7 +3694,7 @@
         : over ? `超過滿分 ${score - limit} 分！`
         : nextAt <= limit ? `再 ${nextAt - score} 分變身` : (score === limit ? '再 1 分就閃亮' : `再 ${limit + 1 - score} 分閃亮`);
       const pct = Math.max(0, Math.min(100, Math.round(score / limit * 100)));
-      const tone = over ? 'card-over border-amber-500' : score < 0 ? 'bg-stone-100 border-stone-400' : `zh-${stage ? ((stage - 1) % 4) + 1 : 0} border-white`;
+      const tone = over ? 'card-over border-amber-500' : score < 0 ? 'bg-stone-100 border-stone-400' : `zh-${stage ? toneOf(stage) : 0} border-white`;
       return `
         <div class="student-card student-row ${tone} ${isSelected ? 'is-selected' : ''}" data-action="open-student" data-student-id="${stu.id}" data-score="${score}" title="${escapeHtml(stu.name)}${stu.group ? `（${groupName(stu.group)}）` : ''}｜${hint}">
           <input type="checkbox" class="batch-checkbox card-check accent-emerald-600 cursor-pointer" data-student-id="${stu.id}" aria-label="選取 ${escapeHtml(stu.name)}" ${isSelected ? 'checked' : ''} />
@@ -3995,7 +4007,7 @@
         const list = students.filter(s => { const v = getStudentScore(s.id); return v >= 0 && calcStamps(v, rules) === n; });
         const isTop = n === top;
         const [icon, title] = n === 0 ? theme.start : (isTop ? [theme.mascot, champTitle(theme)] : zoneAnimal(n, theme, rules));
-        const style = isTop ? 'bg-gradient-to-br from-amber-100 via-yellow-200 to-orange-200 border-amber-500' : `zh-${n === 0 ? 0 : ((n - 1) % 4) + 1} border-white`;
+        const style = isTop ? 'bg-gradient-to-br from-amber-100 via-yellow-200 to-orange-200 border-amber-500' : `zh-${n === 0 ? 0 : toneOf(n)} border-white`;
         return `
           <div class="p-2.5 text-center ${style}">
             <span class="animal" aria-hidden="true">${icon}</span>
