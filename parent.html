@@ -95,7 +95,10 @@
   (async () => {
     if (!token || !script) { $('main').innerHTML = '<div class="msg">連結不完整，請向老師索取連結。</div>'; return; }
     try {
-      const j = await fetchJsonp(script + (script.includes('?') ? '&' : '?') + 'c=' + encodeURIComponent(token));
+      const u = script + (script.includes('?') ? '&' : '?') + 'c=' + encodeURIComponent(token);
+      let j;
+      try { j = await (await fetch(u)).json(); }
+      catch (e1) { j = await fetchJsonp(u); }
       if (!j.ok) throw new Error(j.error || 'fail');
       try { localStorage.setItem(CK, JSON.stringify(j.data)); } catch (e) {}
       render(j.data, false);
