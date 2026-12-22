@@ -785,6 +785,30 @@
     #kioskStudentGrid.kiosk-compact .kiosk-task-list { margin-top: 1px; }
     #kioskStudentGrid.kiosk-compact .kiosk-task-btn { padding-top: 3px !important; padding-bottom: 3px !important; }
     #bookViewBar button { min-width: 2rem; }
+    /* 多項打卡（2 項以上）且並列空間小：姓名與座號同一行，按鈕壓扁，避免互相重疊 */
+    #kioskStudentGrid.kiosk-tight > div { display: grid !important; grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: stretch; column-gap: 4px; padding: 2px 3px !important; overflow: hidden; }
+    #kioskStudentGrid.kiosk-tight .kiosk-seat-no { width: 1.35rem; height: 1.35rem; font-size: .75rem; }
+    #kioskStudentGrid.kiosk-tight .kiosk-name { margin: 0; text-align: left; font-size: clamp(.8rem, 13cqw, 1.15rem); }
+    #kioskStudentGrid.kiosk-tight .kiosk-task-list { grid-column: 1 / -1; margin-top: 2px; gap: 2px; }
+    /* 文字模式：每顆按鈕一行「圖示＋項目名稱」，小朋友一看就懂 */
+    #kioskStudentGrid.kiosk-tight .kiosk-task-btn { padding: 1px 3px !important; font-size: clamp(.7rem, 9.5cqw, .9rem); line-height: 1.15; border-radius: .45rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #kioskStudentGrid.kiosk-tight .kiosk-task-btn > span, #kioskStudentGrid.kiosk-tight .kt-pts { display: none; }
+    /* 圖示模式（連文字模式都放不下時）：只顯示項目圖示，已打卡顯示 ✅ */
+    #kioskStudentGrid.kiosk-tight.kiosk-icons .kiosk-task-list { flex-direction: row; gap: 3px; }
+    #kioskStudentGrid.kiosk-tight.kiosk-icons .kiosk-task-btn { flex: 1 1 0; min-width: 0; min-height: 30px; padding: 2px 0 !important; font-size: 0 !important; line-height: 1; border-radius: .5rem; display: flex; align-items: center; justify-content: center; }
+    #kioskStudentGrid.kiosk-tight.kiosk-icons .kiosk-task-btn::before { content: attr(data-ico); font-size: 1.15rem; line-height: 1; }
+    i.kt-pts { font-style: normal; }
+    body:is(.dual-view,.kiosk-dock) #studentKioskModal .kb-full { display: none; }
+    body:is(.dual-view,.kiosk-dock) #studentKioskModal .kb-short { display: inline; }
+    /* 並列時：項目列、狀態、人數、警語壓成緊湊的幾行，把高度留給學生格 */
+    body:is(.dual-view,.kiosk-dock) #studentKioskModal .kiosk-taskbar { padding: 3px 8px; gap: 4px; }
+    body:is(.dual-view,.kiosk-dock) #studentKioskModal #kioskTaskTabs { gap: 4px; }
+    body:is(.dual-view,.kiosk-dock) #studentKioskModal #kioskTaskTabs > button { padding: 2px 10px; font-size: .85rem; }
+    body:is(.dual-view,.kiosk-dock) #studentKioskModal #kioskTaskTimeStatusPill, body:is(.dual-view,.kiosk-dock) #studentKioskModal #kioskProgressBadge { padding: 1px 8px; font-size: .72rem; border-width: 1px; }
+    body:is(.dual-view,.kiosk-dock) #studentKioskModal #kioskExpiredBanner { padding: 2px 6px; font-size: .8rem; }
+    body:is(.dual-view,.kiosk-dock) #studentKioskModal .kiosk-grid-wrap { padding: 4px; }
+    body:is(.dual-view,.kiosk-dock) #studentKioskModal #kioskExpiredBanner + div { padding-top: 1px; padding-bottom: 1px; font-size: .8rem; line-height: 1.35; }
+
     /* 左右並列：標題＋按鈕疊在左欄，時鐘放中間，省下直向空間給學生格 */
     body:is(.dual-view,.kiosk-dock):not([data-dual-dir="tb"]) #studentKioskModal .kiosk-head { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "title clock close" "actions clock close"; column-gap: 10px; align-items: center; }
     body:is(.dual-view,.kiosk-dock):not([data-dual-dir="tb"]) #studentKioskModal .kiosk-actions { flex-direction: column; align-items: stretch; gap: 4px; align-self: start; }
@@ -1965,7 +1989,7 @@
 
       <!-- 取消時限警語（矮螢幕也要看得到，所以不放在會被隱藏的副標與頁尾） -->
       <div class="px-3 py-1 bg-amber-100 border-b border-amber-300 text-rose-700 text-center text-xs sm:text-sm font-black">
-        ⚠️ 打卡後超過 1 分鐘就無法取消！按錯請馬上再按一次，逾時請洽老師。
+        <span class="kb-full">⚠️ 打卡後超過 1 分鐘就無法取消！按錯請馬上再按一次，逾時請洽老師。</span><span class="kb-short hidden">⚠️ 按錯請 1 分鐘內再按一次取消，逾時請洽老師</span>
       </div>
 
       <!-- 全班座號大按鈕網格（一鍵點選打卡，超過時間自動鎖定禁用） -->
@@ -2197,7 +2221,7 @@
       ...(r.deduct || DEDUCT_ITEMS).map(n => item('deduct', n, false)),
       ...(r.charge || ['整理書櫃', '幫忙擦黑板', '補交作業']).map(n => item('charge', n, false))
     ];
-    const DEFAULT_RULES = { mode: 'week', step: 5, count: 'enter', star: false, progress: false, groupRace: false, noDeduct: false, evolve: true, goal: 0, slots: 20, view: 'grid', base: 0, tones: 4, items: legacyItems({}) };
+    const DEFAULT_RULES = { mode: 'week', step: 5, count: 'enter', star: false, progress: false, groupRace: false, noDeduct: false, evolve: true, goal: 0, slots: 20, view: 'grid', base: 0, tones: 4, zone: 0, roles: 0, items: legacyItems({}) };
     const THEMES = {
       forest: { label: '森林樂園', place: '森林樂園', mascot: '🐿️', icon: '🌰', unit: '松果', station: '🌳 樹洞充電站', start: ['🌱', '橡果種子'], king: '松鼠王', champ: '森林松鼠王',
         animals: [['🐣', '森林小雞'], ['🐰', '跳跳白兔'], ['🐻', '暖暖棕熊'], ['🦊', '聰明小狐'], ['🦉', '智慧貓頭鷹'],
@@ -2317,12 +2341,17 @@
     /** 第 n 區（1 起）的顏色編號：依「分區顏色數」循環，預設 4 色 */
     const toneOf = (n, rules = getRules()) => ((n - 1) % (rules.tones || 4)) + 1;
     /** 加分板分區與角色升級的間隔 */
-    const zoneUnit = (rules = getRules()) => rules.step || Math.max(1, Math.ceil(boardLimit(rules) / 4));
+    const zoneUnit = (rules = getRules()) => rules.zone || rules.step || Math.max(1, Math.ceil(boardLimit(rules) / 4));
     /** 第 n 區（1 起）的角色：每區一個不重複的角色；超過角色數時依序分配給相鄰區 */
     function zoneAnimal(n, theme = getTheme(), rules = getRules()) {
       const list = theme.animals;
       const zones = Math.ceil(boardLimit(rules) / zoneUnit(rules));
-      const index = zones <= list.length ? n - 1 : Math.floor((n - 1) * list.length / zones);
+      const R = rules.roles > 0 ? Math.min(rules.roles, list.length) : 0;
+      let index;
+      if (R) {   // 老師指定角色數：從整條成長路線平均挑出 R 個，再分給各區
+        const j = Math.floor((n - 1) * R / zones);
+        index = R === 1 ? 0 : Math.round(j * (list.length - 1) / (R - 1));
+      } else index = zones <= list.length ? n - 1 : Math.floor((n - 1) * list.length / zones);
       return list[Math.max(0, Math.min(list.length - 1, index))];
     }
     /** 分數對應的角色：階段（0＝起點）、圖示、名稱、顏色代號、排序（超過滿分最高、負分最低） */
@@ -2356,7 +2385,7 @@
 
     const getRules = (cls = getCurrentClass()) => {
       const r = cls.rules || {};
-      return { ...DEFAULT_RULES, ...r, count: r.count || 'enter', slots: r.slots || 20, view: r.view || 'grid', base: r.base || 0, tones: Math.min(12, Math.max(2, Number(r.tones) || 4)), items: r.items || legacyItems(r) };
+      return { ...DEFAULT_RULES, ...r, count: r.count || 'enter', slots: r.slots || 20, view: r.view || 'grid', base: r.base || 0, tones: Math.min(12, Math.max(2, Number(r.tones) || 4)), zone: Math.max(0, Number(r.zone) || 0), roles: Math.max(0, Number(r.roles) || 0), items: r.items || legacyItems(r) };
     };
 
     /** 章數上限：加分格內的區數，超過滿分再多 1 個 */
@@ -2753,6 +2782,8 @@
             <label class="text-xs font-bold text-stone-600">呈現方式<select id="${p}View" class="${f}">${opt('grid', '加分格（磁鐵移動）', rules.view)}${opt('cards', '角色數字卡（不顯示加分格）', rules.view)}</select></label>
             <label class="text-xs font-bold text-stone-600">分區顏色數（每區換一種顏色，用完再循環）<select id="${p}Tones" class="${f}">${[4,5,6,7,8,9,10,11,12].map(k => `<option value="${k}" ${k === (rules.tones || 4) ? 'selected' : ''}>${k} 色${k === 4 ? '（預設）' : ''}</option>`).join('')}</select></label>
             <label class="text-xs font-bold text-stone-600">加分格數／滿分（5～100，超過就閃亮）<input id="${p}Slots" type="number" min="5" max="100" value="${rules.slots || 20}" class="${f}" /></label>
+            <label class="text-xs font-bold text-stone-600">每區幾格（每區一種顏色、一個角色）<input id="${p}Zone" type="number" min="1" max="100" value="${zoneUnit(rules)}" class="${f}" /></label>
+            <label class="text-xs font-bold text-stone-600">角色數（1～12，比區數少時相鄰的區共用）<input id="${p}Roles" type="number" min="1" max="12" value="${rules.roles || Math.min(12, Math.ceil((rules.slots || 20) / zoneUnit(rules)))}" class="${f}" /></label>
           </div>
         </div>
         <div class="rounded-2xl border-2 border-emerald-200 bg-emerald-50/60 p-2.5 space-y-2">
@@ -2770,7 +2801,7 @@
         <div class="rounded-2xl border-2 border-violet-200 bg-violet-50/60 p-2.5 space-y-2">
           <label class="flex items-center gap-2 text-sm font-black text-stone-800"><input type="checkbox" id="${p}Badge" class="w-5 h-5 accent-violet-600" ${rules.step ? 'checked' : ''} /> 🏅 配合學校榮譽章</label>
           <div id="${p}BadgeOptions" class="${rules.step ? 'grid' : 'hidden'} grid-cols-1 sm:grid-cols-2 gap-2">
-            <label class="text-xs font-bold text-stone-600">蓋章間隔（每幾分 1 章）<input id="${p}Step" type="number" min="1" max="50" value="${rules.step || 5}" class="${f}" /></label>
+            <label class="text-xs font-bold text-stone-600">每區蓋幾章（章數要能整除每區格數）<input id="${p}Stamps" type="number" min="1" max="50" value="${rules.step ? Math.max(1, Math.round(zoneUnit(rules) / rules.step)) : 1}" class="${f}" /></label>
             <label class="text-xs font-bold text-stone-600">何時蓋章<select id="${p}StampWhen" class="${f}">${opt('enter', '進入該區就蓋（1分起）', rules.count)}${opt('full', '集滿才蓋', rules.count)}</select></label>
           </div>
           <p class="text-xs font-bold text-stone-500">不勾選則不蓋章，只顯示分數與角色。</p>
@@ -2818,21 +2849,37 @@
       };
     }
 
+    /** 讀取「每區幾格／角色數／每區蓋幾章」，回傳 { zone, roles, step, error } */
+    function readZoneFields(read, slots, badge) {
+      const zone = Number(read('Zone')), K = Number(read('Stamps') || 1);
+      const zones = Number.isInteger(zone) && zone >= 1 ? Math.ceil(slots / zone) : 0;
+      const dflt = Math.min(12, zones);
+      const roles = Number(read('Roles'));
+      if (!Number.isInteger(zone) || zone < 1 || zone > slots) return { error: `每區格數請填 1～${slots} 的整數` };
+      if (!Number.isInteger(roles) || roles < 1 || roles > 12) return { error: '角色數請填 1～12 的整數' };
+      let step = 0;
+      if (badge) {
+        if (!Number.isInteger(K) || K < 1 || K > zone || zone % K) return { error: `每區蓋章數要能整除每區格數（每區 ${zone} 格，可填 ${Array.from({ length: zone }, (_, i) => i + 1).filter(d => zone % d === 0).join('、')}）` };
+        step = zone / K;
+      }
+      return { zone, roles: roles === dflt ? 0 : roles, step, zones };
+    }
+
     /** 依表單目前的格數、蓋章間隔與基本分，列出所選風格的角色代表 */
     function renderRulePreview(p) {
       const field = id => document.getElementById(p + id);
       const theme = THEMES[field('Theme').value] || THEMES.forest;
       const badge = field('Badge').checked;
       const slots = Number(field('Slots').value);
-      const step = badge ? Number(field('Step').value) : 0;
       const base = Number(field('Base').value || 0);
       const box = field('RolePreview');
-      if (!Number.isInteger(slots) || slots < 5 || slots > 100 || !Number.isInteger(base) || base < 0 || base > slots
-        || (badge && (!Number.isInteger(step) || step < 1 || step > slots))) {
-        box.innerHTML = '<p class="text-sm font-black text-rose-700">請填入正確的數字（加分格 5～100、蓋章間隔與基本分不超過格數），即可看到角色說明。</p>';
+      const zf = Number.isInteger(slots) && slots >= 5 && slots <= 100 ? readZoneFields(k => field(k).value, slots, badge) : { error: 'x' };
+      if (!Number.isInteger(slots) || slots < 5 || slots > 100 || !Number.isInteger(base) || base < 0 || base > slots || zf.error) {
+        box.innerHTML = `<p class="text-sm font-black text-rose-700">${zf.error && zf.error !== 'x' ? zf.error : '請填入正確的數字（加分格 5～100、每區格數與基本分不超過格數），即可看到角色說明。'}</p>`;
         return;
       }
-      const rules = { ...DEFAULT_RULES, step, slots, base, count: field('StampWhen').value, mode: field('Mode').value };
+      const step = zf.step;
+      const rules = { ...DEFAULT_RULES, step, zone: zf.zone, roles: zf.roles, slots, base, count: field('StampWhen').value, mode: field('Mode').value };
       const unit = zoneUnit(rules);
       const zones = Math.ceil(slots / unit);
       const full = rules.count === 'full';
@@ -2842,17 +2889,17 @@
         const to = Math.min(slots, n * unit);
         const [icon, name] = zoneAnimal(n, theme, rules);
         cards.push({ icon, name, range: from === to ? `${from} 分` : `${from}–${to} 分`, from, to,
-          stamps: calcStamps(to, rules), note: full && step ? `滿 ${n * step <= slots ? n * step : to} 分` : '' });
+          stamps: calcStamps(to, rules), note: full && step ? `滿 ${to} 分` : '' });
       }
       if (rules.mode !== 'cycle') {
         cards.push({ icon: theme.mascot, name: champTitle(theme), range: `${slots + 1} 分以上`, stamps: calcStamps(slots + 1, rules), from: slots + 1, to: Infinity });
       }
       const characters = new Set(cards.slice(1, zones + 1).map(c => c.name)).size;
-      const summary = `套用「${theme.label}」風格：加分格 ${slots} 格，${step ? `每 ${step} 分 1 章` : '不蓋榮譽章'}，分成 ${zones} 區、使用 ${characters} 個角色${rules.mode === 'cycle' ? '；集滿一輪重新開始' : `，超過 ${slots} 分由「${champTitle(theme)}」代表`}。`;
+      const summary = `套用「${theme.label}」風格：加分格 ${slots} 格，${step ? `每區 ${unit} 格蓋 ${unit / step} 章（每 ${step} 分 1 章）` : '不蓋榮譽章'}，分成 ${zones} 區、使用 ${characters} 個角色${rules.mode === 'cycle' ? '；集滿一輪重新開始' : `，超過 ${slots} 分由「${champTitle(theme)}」代表`}。`;
       box.innerHTML = `
         <p class="text-sm font-black text-teal-950">${summary}</p>
         ${characters < zones ? '<p class="text-xs font-bold text-amber-800">區數超過角色數，相鄰的區會共用角色。</p>' : ''}
-        ${step && slots % step ? `<p class="text-xs font-bold text-amber-800">格數不是 ${step} 的倍數，最後一區只有 ${slots % step} 格。</p>` : ''}
+        ${slots % unit ? `<p class="text-xs font-bold text-amber-800">格數不是 ${unit} 的倍數，最後一區只有 ${slots % unit} 格。</p>` : ''}
         <div class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2">
           ${cards.map(c => {
             const isStart = base >= c.from && base <= c.to;
@@ -2870,7 +2917,7 @@
     function readRulesForm(p) {
       const v = k => document.getElementById(p + k).value;
       const badge = document.getElementById(p + 'Badge').checked;
-      const rules = { base: Number(v('Base') || 0), mode: v('Mode'), step: badge ? Number(v('Step')) : 0, slots: Number(v('Slots')), tones: Number(v('Tones') || 4), view: v('View'), count: v('StampWhen'), star: document.getElementById(p + 'Star').checked,
+      const rules = { base: Number(v('Base') || 0), mode: v('Mode'), step: 0, slots: Number(v('Slots')), tones: Number(v('Tones') || 4), view: v('View'), count: v('StampWhen'), star: document.getElementById(p + 'Star').checked,
         progress: document.getElementById(p + 'Progress').checked, groupRace: document.getElementById(p + 'Group').checked,
         noDeduct: document.getElementById(p + 'NoDeduct').checked, evolve: document.getElementById(p + 'Evolve').checked, goal: Number(document.getElementById(p + 'Goal').value) };
       rules.periodWeeks = Number(v('PeriodWeeks')) || 3;
@@ -2881,7 +2928,9 @@
         if (rules.periodStartDate && !getCurrentClass().term && p !== 'wiz') return { error: '請先設定學期日期，才能用日期起算' };
       }
       if (!Number.isInteger(rules.slots) || rules.slots < 5 || rules.slots > 100) return { error: '加分格數請填 5～100 的整數' };
-      if (badge && (!Number.isInteger(rules.step) || rules.step < 1 || rules.step > rules.slots)) return { error: `榮譽章間隔請填 1～${rules.slots} 的整數` };
+      const zf = readZoneFields(v, rules.slots, badge);
+      if (zf.error) return { error: zf.error };
+      rules.step = zf.step; rules.zone = zf.zone; rules.roles = zf.roles;
       if (!Number.isInteger(rules.base) || rules.base < 0 || rules.base > rules.slots) return { error: `起始基本分請填 0～${rules.slots} 的整數` };
       if (!Number.isInteger(rules.goal) || rules.goal < 0 || rules.goal > 9999) return { error: '全班目標分數請填 0～9999 的整數' };
       const seen = new Set(['其他']);
@@ -3473,7 +3522,7 @@
       for (let n = 1, from = 1; from <= limit; n++, from += unit) {
         const to = Math.min(limit, from + unit - 1);
         const span = to - from + 1;
-        const stamps = rules.count === 'full' ? Math.floor(to / rules.step) : n;
+        const stamps = rules.step ? calcStamps(to, rules) : n;
         const width = span * (limit > 24 ? 26 : 34);
         const narrow = width < 100;
         const ico = zoneAnimal(n, t, rules)[0];
@@ -4006,8 +4055,8 @@
         if (!range) return '';
         const list = students.filter(s => { const v = getStudentScore(s.id); return v >= 0 && calcStamps(v, rules) === n; });
         const isTop = n === top;
-        const [icon, title] = n === 0 ? theme.start : (isTop ? [theme.mascot, champTitle(theme)] : zoneAnimal(n, theme, rules));
-        const style = isTop ? 'bg-gradient-to-br from-amber-100 via-yellow-200 to-orange-200 border-amber-500' : `zh-${n === 0 ? 0 : toneOf(n)} border-white`;
+        const [icon, title] = n === 0 ? theme.start : (isTop ? [theme.mascot, champTitle(theme)] : zoneAnimal(Math.ceil(((n - 1) * rules.step + 1) / zoneUnit(rules)), theme, rules));
+        const style = isTop ? 'bg-gradient-to-br from-amber-100 via-yellow-200 to-orange-200 border-amber-500' : `zh-${n === 0 ? 0 : toneOf(Math.ceil(((n - 1) * rules.step + 1) / zoneUnit(rules)))} border-white`;
         return `
           <div class="p-2.5 text-center ${style}">
             <span class="animal" aria-hidden="true">${icon}</span>
@@ -6281,21 +6330,46 @@ tr:nth-child(even) td{background:#f8fafc}@media print{body{margin:8mm}h2{break-a
     function fitKioskGrid() {
       const grid = document.getElementById('kioskStudentGrid');
       if (!grid) return;
-      const reset = () => { grid.classList.remove('kiosk-fit', 'kiosk-compact'); grid.style.gridTemplateColumns = ''; grid.style.gridTemplateRows = ''; grid.style.height = ''; };
+      const reset = () => { grid.classList.remove('kiosk-fit', 'kiosk-compact', 'kiosk-tight', 'kiosk-icons'); grid.style.gridTemplateColumns = ''; grid.style.gridTemplateRows = ''; grid.style.height = ''; };
       if (!(document.body.classList.contains('dual-view') || document.body.classList.contains('kiosk-dock')) || !isShown('studentKioskModal') || window.innerWidth < 760) return reset();
       const n = grid.children.length; if (!n) return;
       const wrap = grid.parentElement, cs = getComputedStyle(wrap), gap = 6;
       const W = wrap.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
       const H = wrap.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
       if (W < 100 || H < 100) return;
-      let best = null;
-      for (let cols = 3; cols <= 12; cols++) {
-        const rows = Math.ceil(n / cols);
-        const cw = (W - gap * (cols - 1)) / cols, ch = (H - gap * (rows - 1)) / rows;
-        const score = Math.min(cw, ch / 1.15);
-        if (!best || score > best.score) best = { cols, rows, cw, ch, score };
+      const T = grid.children[0] ? grid.children[0].querySelectorAll('.kiosk-task-btn').length : 0;
+      const tight = T >= 2;
+      // 每格最少需要的高度與寬度（多項打卡時要放得下全部按鈕）
+      const nameLen = tight ? Math.max(...[...grid.children[0].querySelectorAll('.kiosk-task-btn')].map(b => (b.title || '').trim().split(/\s+/)[0].length)) : 0;
+      const modes = tight ? [
+        { icons: false, needH: 6 + 22 + T * 21 + (T - 1) * 2 + 2, needW: (nameLen + 2) * 11.5 + 10 },
+        { icons: true, needH: 8 + 22 + 30 + 8, needW: T * 26 + 12 }
+      ] : [{ icons: false, needH: 0, needW: 0 }];
+      let best = null, fallback = null, needH = 0, useIcons = false;
+      for (const m of modes) {
+        for (let cols = 3; cols <= 12; cols++) {
+          const rows = Math.ceil(n / cols);
+          const cw = (W - gap * (cols - 1)) / cols, ch = (H - gap * (rows - 1)) / rows;
+          const score = Math.min(cw, ch / 1.15);
+          const cand = { cols, rows, cw, ch, score, m };
+          if (cw >= m.needW && ch >= m.needH && (!best || m === best.m && score > best.score)) best = cand;
+          if (m.icons && cw >= m.needW && (!fallback || cols > fallback.cols)) fallback = cand;
+        }
+        if (best) break;
       }
+      if (best) { needH = best.m.needH; useIcons = best.m.icons; } else { needH = modes[modes.length - 1].needH; useIcons = true; }
+      grid.classList.toggle('kiosk-tight', tight);
+      grid.classList.toggle('kiosk-icons', tight && useIcons);
       grid.classList.add('kiosk-fit');
+      if (!best) {
+        // 放不下：用最多欄數，每格維持最小高度，整區可上下捲動（不再重疊）
+        const f = fallback || { cols: 3, rows: Math.ceil(n / 3), ch: needH };
+        grid.style.gridTemplateColumns = `repeat(${f.cols}, minmax(0, 1fr))`;
+        grid.style.gridTemplateRows = `repeat(${f.rows}, minmax(${needH}px, auto))`;
+        grid.style.height = 'auto';
+        grid.classList.toggle('kiosk-compact', true);
+        return;
+      }
       grid.style.gridTemplateColumns = `repeat(${best.cols}, minmax(0, 1fr))`;
       grid.style.gridTemplateRows = `repeat(${best.rows}, minmax(0, 1fr))`;
       grid.style.height = H + 'px';
@@ -6595,7 +6669,7 @@ tr:nth-child(even) td{background:#f8fafc}@media print{body{margin:8mm}h2{break-a
             disabled: !(open && undoable),
             card: 'bg-emerald-100/90 border-emerald-400 text-emerald-900',
             chip: 'bg-emerald-600 border-emerald-700 text-white',
-            text: multi ? `✅ ${label}` : (own || !open ? '✅ 已打卡' : '✅ 老師已記'),
+            text: multi ? `✅ ${escapeHtml(t.name)}` : (own || !open ? '✅ 已打卡' : '✅ 老師已記'),
             hint: open && own ? (undoable ? `${KIOSK_UNDO_MINUTES} 分鐘內可取消` : '🔒 已無法取消') : ''
           };
         }
@@ -6613,7 +6687,7 @@ tr:nth-child(even) td{background:#f8fafc}@media print{body{margin:8mm}h2{break-a
           disabled: false,
           card: 'bg-white hover:bg-amber-50 border-amber-300 text-stone-800',
           chip: 'bg-amber-100 border-amber-400 text-amber-950',
-          text: multi ? `${label} +${ptsOf(t.name)}` : `點我 +${ptsOf(t.name)}`,
+          text: multi ? `${label}<i class="kt-pts"> +${ptsOf(t.name)}</i>` : `點我 +${ptsOf(t.name)}`,
           hint: multi ? '' : `目前 ${getStudentScore(stu.id)}${getTheme().icon}`
         };
       };
@@ -6641,7 +6715,7 @@ tr:nth-child(even) td{background:#f8fafc}@media print{body{margin:8mm}h2{break-a
             ${head}
             <div class="kiosk-task-list">
               ${views.map(v => `
-                <button type="button" data-kiosk-stu="${stu.id}" data-kiosk-task="${v.t.id}" ${v.disabled ? 'disabled' : ''} title="${v.hint}"
+                <button type="button" data-kiosk-stu="${stu.id}" data-kiosk-task="${v.t.id}" data-ico="${hasAddedToday(stu.id, v.t.name) ? '✅' : escapeHtml(v.t.icon || '🌟')}" ${v.disabled ? 'disabled' : ''} title="${escapeHtml(v.t.name)} ${v.hint}"
                   class="kiosk-task-btn border-2 font-black ${v.chip} ${v.disabled ? 'cursor-not-allowed opacity-80' : 'cursor-pointer'}">${v.text}${v.hint ? `<span class="block text-[10px] font-bold">${v.hint}</span>` : ''}</button>`).join('')}
             </div>
           </div>`;
