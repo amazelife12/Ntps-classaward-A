@@ -75,11 +75,27 @@
     $('foot').textContent = (u ? '更新於 ' + (u.getMonth() + 1) + '/' + u.getDate() + ' ' + p2(u.getHours()) + ':' + p2(u.getMinutes()) : '') + (fromCache ? '（目前顯示上次載入的內容）' : '');
   }
 
+  function fetchJsonp(url) {
+    return new Promise((resolve, reject) => {
+      const cbName = 'gas_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+      const s = document.createElement('script');
+      const timer = setTimeout(() => { cleanup(); reject(new Error('連線逾時')); }, 15000);
+      function cleanup() {
+        clearTimeout(timer);
+        delete window[cbName];
+        if (s.parentNode) s.parentNode.removeChild(s);
+      }
+      window[cbName] = data => { cleanup(); resolve(data); };
+      s.onerror = () => { cleanup(); reject(new Error('無法載入聯絡簿資料')); };
+      s.src = url + (url.includes('?') ? '&' : '?') + 'callback=' + cbName;
+      document.body.appendChild(s);
+    });
+  }
+
   (async () => {
     if (!token || !script) { $('main').innerHTML = '<div class="msg">連結不完整，請向老師索取連結。</div>'; return; }
     try {
-      const res = await fetch(script + (script.includes('?') ? '&' : '?') + 'c=' + encodeURIComponent(token));
-      const j = await res.json();
+      const j = await fetchJsonp(script + (script.includes('?') ? '&' : '?') + 'c=' + encodeURIComponent(token));
       if (!j.ok) throw new Error(j.error || 'fail');
       try { localStorage.setItem(CK, JSON.stringify(j.data)); } catch (e) {}
       render(j.data, false);
