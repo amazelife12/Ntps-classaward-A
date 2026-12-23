@@ -798,6 +798,7 @@
     #kioskStudentGrid.kiosk-tight.kiosk-icons .kiosk-task-btn { flex: 1 1 0; min-width: 0; min-height: 30px; padding: 2px 0 !important; font-size: 0 !important; line-height: 1; border-radius: .5rem; display: flex; align-items: center; justify-content: center; }
     #kioskStudentGrid.kiosk-tight.kiosk-icons .kiosk-task-btn::before { content: attr(data-ico); font-size: 1.15rem; line-height: 1; }
     i.kt-pts { font-style: normal; }
+    #kioskRatioCtl.hidden, #kioskBtnScaleCtl.hidden, #bookRatioCtl.hidden { display: none !important; }
     body:is(.dual-view,.kiosk-dock) #studentKioskModal #kioskBtnScaleCtl, body:is(.dual-view,.kiosk-dock) #studentKioskModal #kioskRatioCtl { font-size: .65rem; padding: 1px 5px; gap: 2px; }
     body:is(.dual-view,.kiosk-dock) #studentKioskModal #kioskBtnScaleCtl button, body:is(.dual-view,.kiosk-dock) #studentKioskModal #kioskRatioCtl button { width: 1.25rem; height: 1.25rem; font-size: .65rem; }
     body:is(.dual-view,.kiosk-dock) #studentKioskModal #kioskBtnScaleVal, body:is(.dual-view,.kiosk-dock) #studentKioskModal #kioskRatioVal { width: 2rem; }
@@ -6151,7 +6152,7 @@ tr:nth-child(even) td{background:#f8fafc}@media print{body{margin:8mm}h2{break-a
       const kdb = document.getElementById('kioskDockBtn');
       if (kdb) { kdb.classList.toggle('hidden', bookOn); kdb.textContent = kdocked ? '🔲 改全螢幕' : '📌 並列加分板'; }
       const kr = document.getElementById('kioskRatioCtl');
-      if (kr) { kr.classList.toggle('hidden', !kdocked); document.getElementById('kioskRatioVal').textContent = bk.kdRatio + '%'; }
+      if (kr) { kr.classList.toggle('hidden', !(kdocked || both)); document.getElementById('kioskRatioVal').textContent = (both ? 100 - bk.ratio : bk.kdRatio) + '%'; kr.dataset.mode = both ? 'both' : 'dock'; }
       const br = document.getElementById('bookRatioCtl');
       if (br) { br.classList.toggle('hidden', !(both || docked)); document.getElementById('bookRatioVal').textContent = bk.ratio + '%'; }
       const dk = document.getElementById('bookViewDockBtn');
@@ -6513,8 +6514,8 @@ tr:nth-child(even) td{background:#f8fafc}@media print{body{margin:8mm}h2{break-a
       document.getElementById('kioskDockBtn').addEventListener('click', toggleKioskDock);
       document.getElementById('kioskBtnScaleDown').addEventListener('click', () => setKioskBtnScale(getKioskBtnScale() - 0.1));
       document.getElementById('kioskBtnScaleUp').addEventListener('click', () => setKioskBtnScale(getKioskBtnScale() + 0.1));
-      document.getElementById('kioskRatioDown').addEventListener('click', () => adjustDockRatio('kdRatio', -5));
-      document.getElementById('kioskRatioUp').addEventListener('click', () => adjustDockRatio('kdRatio', 5));
+      document.getElementById('kioskRatioDown').addEventListener('click', () => document.getElementById('kioskRatioCtl').dataset.mode === 'both' ? adjustDockRatio('ratio', 5) : adjustDockRatio('kdRatio', -5));
+      document.getElementById('kioskRatioUp').addEventListener('click', () => document.getElementById('kioskRatioCtl').dataset.mode === 'both' ? adjustDockRatio('ratio', -5) : adjustDockRatio('kdRatio', 5));
       document.getElementById('bookRatioDown').addEventListener('click', () => adjustDockRatio('ratio', -5));
       document.getElementById('bookRatioUp').addEventListener('click', () => adjustDockRatio('ratio', 5));
       document.getElementById('bookViewDualBtn').addEventListener('click', () => openStudentKiosk(false));
