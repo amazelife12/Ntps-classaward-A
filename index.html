@@ -2839,9 +2839,9 @@
         lines.push(`<span class="text-2xl">👥 小組競賽</span> <span class="text-xs">（${label}平均）</span> ` + (ranks.length ? ranks.map(r => chip(`${medal(r)} ${groupName(r.g)} ${r.avg.toFixed(1)}分`)).join('') : '<span>請先按加分板上方的「✏️ 設定分組」</span>'));
       }
       if (rules.goal > 0) {
-        const sum = cls.students.reduce((a, s) => a + periodScore(s.id) - rules.base, 0);
+        const sum = goalSum(cls, rules);
         const pct = Math.max(0, Math.min(100, Math.round(sum / rules.goal * 100)));
-        lines.push(`<span class="text-2xl">🤝 全班合作目標</span> <span>${label} ${sum} / ${rules.goal} 分 ${sum >= rules.goal ? '🎉 達成！' : `還差 ${rules.goal - sum} 分`}</span>
+        lines.push(`<span class="text-2xl">🤝 全班合作目標</span> <span>${goalFromLabel(rules) || label} ${sum} / ${rules.goal} 分 ${sum >= rules.goal ? '🎉 達成！' : `還差 ${rules.goal - sum} 分`}</span>
           <div class="mt-1 h-4 rounded-full bg-white border-2 border-amber-400 overflow-hidden"><div class="h-full bg-emerald-500" style="width:${pct}%"></div></div>`);
       }
       const el = document.getElementById('starBanner');
@@ -2936,6 +2936,11 @@
             ${[['star', 'Star', '🌟 公布每週榮譽之星'], ['progress', 'Progress', '🚀 公布進步之星'], ['groupRace', 'Group', '👥 小組競賽排名'], ['noDeduct', 'NoDeduct', '💖 只加分（隱藏扣分）'], ['evolve', 'Evolve', '✨ 升階時角色變身動畫與音效']].map(([k, id, text]) => `<label class="rule-toggle"><input type="checkbox" id="${p}${id}" ${rules[k] ? 'checked' : ''} /><span>${text}</span></label>`).join('')}
           </div>
           <label class="flex flex-wrap items-center gap-2 text-sm font-black text-stone-800">🤝 全班目標分數<input type="number" id="${p}Goal" min="0" max="9999" value="${rules.goal || 0}" class="${small} w-24" /><span class="text-xs font-bold text-stone-500">0＝不使用</span></label>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-black text-stone-800">📅 目標從哪時候開始算
+            <label class="flex items-center gap-1"><input type="radio" name="${p}GoalFrom" value="period" class="w-4 h-4" ${goalFromOf(rules) === 'period' ? 'checked' : ''} />依計分期間<span class="text-xs font-bold text-stone-500">（例如每週重算）</span></label>
+            <label class="flex items-center gap-1"><input type="radio" name="${p}GoalFrom" value="today" class="w-4 h-4" ${goalFromOf(rules) === 'today' ? 'checked' : ''} />從今天開始<span class="text-xs font-bold text-stone-500">（今天 0 點起的分數）</span></label>
+            <label class="flex items-center gap-1"><input type="radio" name="${p}GoalFrom" value="term" class="w-4 h-4" ${goalFromOf(rules) === 'term' ? 'checked' : ''} />從學期初開始<span class="text-xs font-bold text-stone-500">（整學期累計）</span></label>
+          </div>
           ${gachaBlockHtml(p, rules)}
         </div>
         ${CATS.map(([cat, label, tone]) => `<div class="rounded-2xl border-2 ${tone} p-2.5 space-y-1.5">
@@ -3113,6 +3118,9 @@
       const rwT = document.getElementById(p + 'RwTeacher').checked, rwG = document.getElementById(p + 'RwGacha').checked;
       if (rwG && !gr.items.length) return { error: '勾選了扭蛋機，請至少新增一項扭蛋獎勵' };
       if (!rwT && !rwG) return { error: '達成目標後的獎勵請至少勾選一種（老師獎勵或扭蛋機）' };
+      const gfEl = document.querySelector(`input[name="${p}GoalFrom"]:checked`), gf = gfEl ? gfEl.value : 'period', old = getRules();
+      rules.goalFrom = gf;
+      if (gf === 'today') { const d0 = new Date(); d0.setHours(0, 0, 0, 0); rules.goalStartTs = (goalFromOf(old) === 'today' && old.goalStartTs) ? old.goalStartTs : d0.getTime(); }
       rules.goalReward = { items: gr.items, teacherOn: rwT, gachaOn: rwG, teacherText: document.getElementById(p + 'RwText').value.trim() };
       const seen = new Set(['其他']);
       rules.items = [];
@@ -7341,9 +7349,20 @@ tr:nth-child(even) td{background:#f8fafc}@media print{body{margin:8mm}h2{break-a
     let jarBusy = false, jarHold = false, jarTimer = null; const jarQueue = [];
     function jarCls() { return getCurrentClass(); }
     function jarData() { const c = jarCls(); if (!c.jar) c.jar = {}; if (!c.jar.claimed) c.jar.claimed = {}; return c.jar; }
-    function jarClaimKey() { return String(periodKey(appState.currentWeek)); }
-    function goalSum() { const c = jarCls(), r = getRules(); return c.students.reduce((a, s) => a + periodScore(s.id) - r.base, 0); }
-    function jarSince() { const d = new Date(); d.setHours(0, 0, 0, 0); return jarCls().jar?.lastTs ?? d.getTime(); }
+    const goalFromOf = (r = getRules()) => (r.goalFrom === 'today' && r.goalStartTs ? 'today' : (r.goalFrom === 'term' ? 'term' : 'period'));
+    function jarClaimKey() { const r = getRules(), f = goalFromOf(r); return f === 'today' ? 't' + r.goalStartTs : f === 'term' ? 'term' : String(periodKey(appState.currentWeek)); }
+    /** 全班目標累計分：依「計分期間 / 從今天開始 / 從學期初開始」三種起算方式 */
+    function goalSum(cls = jarCls(), r = getRules()) {
+      const f = goalFromOf(r);
+      if (f === 'period') return cls.students.reduce((a, s) => a + periodScore(s.id) - r.base, 0);
+      const weeks = Object.keys(cls.weeklyLogs || {}).map(Number).filter(no => no <= appState.currentWeek);
+      return cls.students.reduce((a, s) => a + weeks.reduce((x, no) => {
+        const logs = getStudentLogs(s.id, no);
+        return x + (f === 'term' ? logs.reduce((y, l) => y + (l.delta || 0), 0) : logs.filter(l => l.ts >= r.goalStartTs).reduce((y, l) => y + (l.delta || 0), 0));
+      }, 0), 0);
+    }
+    function goalFromLabel(r = getRules()) { const f = goalFromOf(r); return f === 'today' ? '今日起' : f === 'term' ? '學期累計' : null; }
+    function jarSince() { const d = new Date(); d.setHours(0, 0, 0, 0); const r = getRules(); return jarCls().jar?.lastTs ?? (goalFromOf(r) === 'today' ? r.goalStartTs : d.getTime()); }
     function jarBatch() {
       const t0 = jarSince();
       return jarCls().students.reduce((a, s) => a + getStudentLogs(s.id).filter(l => l.ts > t0 && l.delta > 0).reduce((x, l) => x + l.delta, 0), 0);
