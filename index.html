@@ -928,6 +928,11 @@
     .cap-big.open .bot { transform: translate(34px,60px) rotate(24deg); opacity: 0; }
     .cap-big.open b { opacity: 1; transform: scale(2.2); }
     @keyframes capShake { 0% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } 100% { transform: rotate(-8deg); } }
+    #jarCorner { touch-action: none; user-select: none; -webkit-user-select: none; }
+    #jarCorner.drag { cursor: grabbing; }
+    #jarCorner svg { animation: jarFloat 3.2s ease-in-out infinite; }
+    #jarCorner.drag svg { animation: none; transform: scale(1.08); }
+    @keyframes jarFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
   </style>
 </head>
 <body class="min-h-screen flex flex-col" data-theme="forest">
@@ -7350,13 +7355,13 @@ tr:nth-child(even) td{background:#f8fafc}@media print{body{margin:8mm}h2{break-a
       if (!btn) return;
       const r = getRules();
       const b = r.goal > 0 ? jarBatch() : 0, gift = r.goal > 0 && jarReached();
-      const show = !jarHold && (b > 0 || gift);
+      const show = !jarHold && r.goal > 0;
       btn.classList.toggle('on', show);
       btn.classList.toggle('gift', gift);
       if (show) {
-        document.getElementById('jarBadge').textContent = gift ? '🎁' : '+' + b;
+        const bd = document.getElementById('jarBadge'); bd.textContent = gift ? '🎁' : '+' + b; bd.style.display = (gift || b > 0) ? '' : 'none';
         document.getElementById('jarSvgCorner').innerHTML = jarSvg(Math.min(1, goalSum() / r.goal));
-        btn.title = gift ? '目標達成！按一下領取獎勵' : `${jarTheme().name}：已累積 ${b} 分，按一下結算`;
+        btn.title = gift ? '目標達成！按一下領取獎勵' : (b > 0 ? `${jarTheme().name}：已累積 ${b} 分，按一下結算` : `${jarTheme().name}：全班 ${goalSum()} / ${r.goal} 分（可拖曳移動）`);
       }
     }
 
@@ -7477,6 +7482,15 @@ tr:nth-child(even) td{background:#f8fafc}@media print{body{margin:8mm}h2{break-a
       jarHold = false;
       if (jarReached()) { jarRefresh(); openGoalReward(); }
       else jarRefresh();
+    }
+    /** 沒有待結算分數時，按罐子只顯示目前進度 */
+    function jarInfo() {
+      const r = getRules(); let el = document.getElementById('jarInfo');
+      if (!el) { el = document.createElement('div'); el.id = 'jarInfo'; el.style.cssText = 'position:fixed;left:92px;bottom:112px;z-index:47;padding:8px 12px;border-radius:14px;background:#fff;border:3px solid #f59e0b;font-weight:900;font-size:15px;color:#78350f;box-shadow:0 4px 12px rgba(0,0,0,.25)'; document.body.appendChild(el); }
+      el.textContent = `${jarTheme().item} 全班 ${goalSum()} / ${r.goal} 分（還差 ${Math.max(0, r.goal - goalSum())} 分）`;
+      const jr = document.getElementById('jarCorner').getBoundingClientRect();
+      el.style.left = Math.min(innerWidth - 260, jr.right + 8) + 'px'; el.style.top = Math.max(4, jr.top + 10) + 'px'; el.style.bottom = 'auto';
+      el.style.display = 'block'; clearTimeout(jarInfo.t); jarInfo.t = setTimeout(() => { el.style.display = 'none'; }, 3000);
     }
     function jarManualAdd() {
       if (!(getRules().goal > 0)) return;
@@ -7604,10 +7618,52 @@ tr:nth-child(even) td{background:#f8fafc}@media print{body{margin:8mm}h2{break-a
       btn.outerHTML = '<button type="button" class="grm-btn bg-amber-400 border-amber-600 text-stone-900" data-grm="close">完成</button>';
     }
 
+    /** 罐子可拖曳到任何位置，位置記在這台電腦 */
+    function jarApplyPos() {
+      const btn = document.getElementById('jarCorner'); let p = null;
+      try { p = JSON.parse(localStorage.getItem('jar_pos_v1') || 'null'); } catch (e) {}
+      if (!p) return;
+      const w = btn.offsetWidth || 74, h = btn.offsetHeight || 92;
+      btn.style.left = Math.max(0, Math.min(innerWidth - w, p.x * innerWidth)) + 'px';
+      btn.style.top = Math.max(0, Math.min(innerHeight - h, p.y * innerHeight)) + 'px';
+      btn.style.bottom = 'auto';
+    }
+    function jarBindDrag() {
+      const btn = document.getElementById('jarCorner'); let st = null;
+      btn.addEventListener('pointerdown', e => {
+        const r = btn.getBoundingClientRect();
+        st = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top, x0: e.clientX, y0: e.clientY, moved: false };
+        btn.setPointerCapture(e.pointerId);
+      });
+      btn.addEventListener('pointermove', e => {
+        if (!st || e.pointerId !== st.id) return;
+        if (!st.moved && Math.hypot(e.clientX - st.x0, e.clientY - st.y0) < 7) return;
+        st.moved = true; btn.classList.add('drag');
+        const w = btn.offsetWidth, h = btn.offsetHeight;
+        btn.style.left = Math.max(0, Math.min(innerWidth - w, e.clientX - st.dx)) + 'px';
+        btn.style.top = Math.max(0, Math.min(innerHeight - h, e.clientY - st.dy)) + 'px';
+        btn.style.bottom = 'auto';
+      });
+      const end = e => {
+        if (!st || e.pointerId !== st.id) return;
+        btn.classList.remove('drag');
+        if (st.moved) {
+          const r = btn.getBoundingClientRect();
+          try { localStorage.setItem('jar_pos_v1', JSON.stringify({ x: r.left / innerWidth, y: r.top / innerHeight })); } catch (err) {}
+          btn.dataset.dragged = '1'; setTimeout(() => { delete btn.dataset.dragged; }, 50);
+        }
+        st = null;
+      };
+      btn.addEventListener('pointerup', end); btn.addEventListener('pointercancel', end);
+      window.addEventListener('resize', jarApplyPos);
+      jarApplyPos();
+    }
     function bindJarEvents() {
+      jarBindDrag();
       document.getElementById('jarCorner').addEventListener('click', () => {
-        if (jarBusy) return;
+        if (jarBusy || document.getElementById('jarCorner').dataset.dragged) return;
         if (jarReached() && jarBatch() <= 0) return openGoalReward();
+        if (jarBatch() <= 0) return jarInfo();
         jarRun(playSettle);
       });
       document.getElementById('goalRewardModal').addEventListener('click', e => {
