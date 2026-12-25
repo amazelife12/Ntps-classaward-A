@@ -96,9 +96,18 @@
     if (!token || !script) { $('main').innerHTML = '<div class="msg">連結不完整，請向老師索取連結。</div>'; return; }
     try {
       const u = script + (script.includes('?') ? '&' : '?') + 'c=' + encodeURIComponent(token);
-      let j;
-      try { j = await (await fetch(u)).json(); }
-      catch (e1) { j = await fetchJsonp(u); }
+      let j, why = [];
+      // 1) POST 讀取（新版程式）  2) 一般 GET  3) JSONP
+      try {
+        j = await (await fetch(script, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'get', token }) })).json();
+        if (!j || (j.ok === false && /密鑰格式|代碼格式/.test(j.error || ''))) throw new Error(j ? '舊版發布程式' : 'empty');   // 舊版程式不認得讀取，改走 GET
+      } catch (e0) {
+        why.push('POST：' + (e0 && e0.message || e0));
+        j = null;
+        try { j = await (await fetch(u)).json(); }
+        catch (e1) { why.push('GET：' + (e1 && e1.message || e1)); try { j = await fetchJsonp(u); } catch (e2) { why.push('JSONP：' + (e2 && e2.message || e2)); } }
+      }
+      if (!j) throw new Error(why.join('；'));
       if (!j.ok) throw new Error(j.error || 'fail');
       try { localStorage.setItem(CK, JSON.stringify(j.data)); } catch (e) {}
       render(j.data, false);

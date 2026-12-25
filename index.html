@@ -1483,6 +1483,7 @@
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" id="parentLinkCopyBtn" class="px-4 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-black">🔗 複製家長連結</button>
               <a id="parentLinkOpen" target="_blank" rel="noopener" class="text-xs font-black text-emerald-800 underline">預覽</a>
+              <span id="parentUsing" class="text-xs font-bold text-stone-500"></span>
               <button type="button" id="parentPublishBtn" class="px-3 py-1 rounded-full bg-white border border-emerald-400 text-emerald-800 text-xs font-black">⬆ 立即更新</button>
               <button type="button" id="parentDisableBtn" class="px-3 py-1 rounded-full bg-white border border-stone-300 text-stone-600 text-xs font-black">停止分享</button>
             </div>
@@ -6349,7 +6350,7 @@ tr:nth-child(even) td{background:#f8fafc}@media print{body{margin:8mm}h2{break-a
     const parentHash = {};
     let parentTimer = null;
     const PARENT_DEFAULT_URL = '';   // 預設發布網址（留空：每位老師自己部署）
-    const PARENT_SCRIPT_CODE = "/**\n * 家長電子聯絡簿：發布用 Apps Script\n * 作用：接收加分板送來的聯絡簿內容，並讓家長的閱讀頁（parent.html）讀取。\n * 只存聯絡事項文字，不含學生姓名與加分資料。\n *\n * 使用方式（需在電腦上操作，一次就好）：\n * 1. 新增一份空白 Google 試算表 → 上方「擴充功能」→「Apps Script」。\n * 2. 把原本的程式全部刪掉，貼上這整份。\n * 3. 右上「部署」→「新增部署作業」→ 類型選「網頁應用程式」\n *    執行身分：我；誰可以存取：所有人 → 部署，授權後複製「網頁應用程式網址」（結尾是 /exec）。\n * 4. 回加分板：聯絡簿「📋 本週文字版」→ 家長電子聯絡簿 → 貼上網址 → 儲存網址 → 開啟。\n * 安全：每個班級有自己的讀取代碼與寫入密鑰（由加分板自動產生），第一次發布時登記，之後只有同一台加分板能更新該班內容。\n */\nconst MAX_CLASSES = 600;   // 最多可容納的班級數，避免被惡意大量建立\nconst SHEET_NAME = '家長聯絡簿';\n\nfunction sheet_() {\n  const ss = SpreadsheetApp.getActiveSpreadsheet();\n  return ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);\n}\nfunction out_(obj) {\n  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);\n}\nfunction findRow_(s, token) {\n  const last = s.getLastRow();\n  if (last < 1) return -1;\n  const col = s.getRange(1, 1, last, 1).getValues();\n  for (let i = 0; i < col.length; i++) if (String(col[i][0]) === token) return i + 1;\n  return -1;\n}\n\nfunction doPost(e) {\n  try {\n    const b = JSON.parse(e.postData.contents);\n    const secret = String(b.secret || '');\n    if (!/^[a-z0-9]{16,64}$/.test(secret)) return out_({ ok: false, error: '密鑰格式不正確' });\n    const token = String(b.token || '');\n    if (!/^[a-z0-9]{12,40}$/.test(token)) return out_({ ok: false, error: '代碼格式不正確' });\n    const json = JSON.stringify({ n: b.name || '', term: b.term || null, days: b.days || {}, u: Date.now() });\n    if (json.length > 45000) return out_({ ok: false, error: '內容太長（超過 45000 字）' });\n    const lock = LockService.getScriptLock();\n    lock.waitLock(10000);\n    try {\n      const s = sheet_();\n      let row = findRow_(s, token);\n      if (row < 0) {\n        if (s.getLastRow() >= MAX_CLASSES) return out_({ ok: false, error: '班級數已達上限' });\n        row = Math.max(1, s.getLastRow() + 1);\n      } else if (String(s.getRange(row, 4).getValue()) !== secret) {\n        return out_({ ok: false, error: '這個班級已由另一台電腦登記，無法覆寫' });\n      }\n      s.getRange(row, 1, 1, 4).setNumberFormat('@').setValues([[token, b.name || '', json, secret]]);\n    } finally { lock.releaseLock(); }\n    return out_({ ok: true });\n  } catch (err) {\n    return out_({ ok: false, error: String(err) });\n  }\n}\n\nfunction doGet(e) {\n  try {\n    const token = String((e.parameter && e.parameter.c) || '');\n    if (!token) return out_({ ok: false, error: '缺少代碼' });\n    const s = sheet_();\n    const row = findRow_(s, token);\n    if (row < 0) return out_({ ok: false, error: '找不到這個班級的聯絡簿' });\n    return out_({ ok: true, data: JSON.parse(s.getRange(row, 3).getValue()) });\n  } catch (err) {\n    return out_({ ok: false, error: String(err) });\n  }\n}\n";
+    const PARENT_SCRIPT_CODE = "/**\n * 家長電子聯絡簿：發布用 Apps Script\n * 作用：接收加分板送來的聯絡簿內容，並讓家長的閱讀頁（parent.html）讀取。\n * 只存聯絡事項文字，不含學生姓名與加分資料。\n *\n * 使用方式（需在電腦上操作，一次就好）：\n * 1. 新增一份空白 Google 試算表 → 上方「擴充功能」→「Apps Script」。\n * 2. 把原本的程式全部刪掉，貼上這整份。\n * 3. 右上「部署」→「新增部署作業」→ 類型選「網頁應用程式」\n *    執行身分：我；誰可以存取：所有人 → 部署，授權後複製「網頁應用程式網址」（結尾是 /exec）。\n * 4. 回加分板：聯絡簿「📋 本週文字版」→ 家長電子聯絡簿 → 貼上網址 → 儲存網址 → 開啟。\n * 安全：每個班級有自己的讀取代碼與寫入密鑰（由加分板自動產生），第一次發布時登記，之後只有同一台加分板能更新該班內容。\n */\nconst MAX_CLASSES = 600;   // 最多可容納的班級數，避免被惡意大量建立\nconst SHEET_NAME = '家長聯絡簿';\n\nfunction sheet_() {\n  const ss = SpreadsheetApp.getActiveSpreadsheet();\n  return ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);\n}\nfunction out_(obj) {\n  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);\n}\nfunction findRow_(s, token) {\n  const last = s.getLastRow();\n  if (last < 1) return -1;\n  const col = s.getRange(1, 1, last, 1).getValues();\n  for (let i = 0; i < col.length; i++) if (String(col[i][0]) === token) return i + 1;\n  return -1;\n}\n\nfunction doPost(e) {\n  try {\n    const b = JSON.parse(e.postData.contents);\n    if (b.action === 'get') return get_(String(b.token || ''));   // 家長閱讀頁改用 POST 讀取，避開網址帶參數被擋的問題\n    const secret = String(b.secret || '');\n    if (!/^[a-z0-9]{16,64}$/.test(secret)) return out_({ ok: false, error: '密鑰格式不正確' });\n    const token = String(b.token || '');\n    if (!/^[a-z0-9]{12,40}$/.test(token)) return out_({ ok: false, error: '代碼格式不正確' });\n    const json = JSON.stringify({ n: b.name || '', term: b.term || null, days: b.days || {}, u: Date.now() });\n    if (json.length > 45000) return out_({ ok: false, error: '內容太長（超過 45000 字）' });\n    const lock = LockService.getScriptLock();\n    lock.waitLock(10000);\n    try {\n      const s = sheet_();\n      let row = findRow_(s, token);\n      if (row < 0) {\n        if (s.getLastRow() >= MAX_CLASSES) return out_({ ok: false, error: '班級數已達上限' });\n        row = Math.max(1, s.getLastRow() + 1);\n      } else if (String(s.getRange(row, 4).getValue()) !== secret) {\n        return out_({ ok: false, error: '這個班級已由另一台電腦登記，無法覆寫' });\n      }\n      s.getRange(row, 1, 1, 4).setNumberFormat('@').setValues([[token, b.name || '', json, secret]]);\n    } finally { lock.releaseLock(); }\n    return out_({ ok: true });\n  } catch (err) {\n    return out_({ ok: false, error: String(err) });\n  }\n}\n\nfunction get_(token) {\n  try {\n    if (!token) return out_({ ok: false, error: '缺少代碼' });\n    const s = sheet_();\n    const row = findRow_(s, token);\n    if (row < 0) return out_({ ok: false, error: '找不到這個班級的聯絡簿' });\n    return out_({ ok: true, data: JSON.parse(s.getRange(row, 3).getValue()) });\n  } catch (err) {\n    return out_({ ok: false, error: String(err) });\n  }\n}\n\nfunction doGet(e) {\n  return get_(String((e && e.parameter && e.parameter.c) || ''));\n}\n";
     function getParentCfg() { const c = (appState.settings && appState.settings.parentBook) || {}; return { url: c.url || PARENT_DEFAULT_URL }; }
     function parentToken(cls) {
       if (!cls.parentToken) {
@@ -6418,14 +6419,21 @@ tr:nth-child(even) td{background:#f8fafc}@media print{body{margin:8mm}h2{break-a
         document.getElementById('parentLinkInput').value = l;
         document.getElementById('parentLinkOpen').href = l;
       }
+      const usingEl = document.getElementById('parentUsing');
+      if (usingEl) usingEl.textContent = c.url ? `目前發布位置：…${(c.url.match(/\/s\/([^/]+)\/exec/) || [])[1]?.slice(-10) || ''}（換新網址後，要重新複製上面的連結）` : '';
     }
     function saveParentCfg() {
       const url = document.getElementById('parentUrlInput').value.trim();
       if (url && !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(url)) return showToast('網址應該是 https://script.google.com/macros/s/…/exec', 'warning');
+      const changed = url !== ((appState.settings.parentBook || {}).url || '');
       appState.settings.parentBook = { url };
       saveState();
       renderParentBox();
-      showToast('已儲存發布網址', 'success');
+      if (changed) {
+        Object.keys(parentHash).forEach(k => delete parentHash[k]);   // 換了網址就整份重新發布到新位置
+        if (url && getCurrentClass().parentOn) parentPublish(true);
+      }
+      showToast(changed ? '已儲存發布網址，家長連結已更新' : '已儲存發布網址', 'success');
     }
     function setParentOn(on) {
       const cls = getCurrentClass();
@@ -6716,6 +6724,10 @@ tr:nth-child(even) td{background:#f8fafc}@media print{body{margin:8mm}h2{break-a
       document.getElementById('bookWeekNow').addEventListener('click', openBookWeek);
       document.getElementById('bookWeekCopyBtn').addEventListener('click', copyBookWeek);
       document.getElementById('parentSaveBtn').addEventListener('click', saveParentCfg);
+      ['change', 'paste'].forEach(ev => document.getElementById('parentUrlInput').addEventListener(ev, () => setTimeout(() => {
+        const v = document.getElementById('parentUrlInput').value.trim();
+        if (v && v !== ((appState.settings.parentBook || {}).url || '') && /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(v)) saveParentCfg();
+      }, 50)));
       document.getElementById('parentCodeCopyBtn').addEventListener('click', () => {
         const ok = () => showToast('已複製發布程式，請到 Apps Script 貼上', 'success');
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(PARENT_SCRIPT_CODE).then(ok, () => showToast('複製失敗，請改用電腦瀏覽器', 'warning'));
