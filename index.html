@@ -1492,12 +1492,13 @@
           <details id="parentSetup" class="text-xs font-bold text-stone-700">
             <summary class="cursor-pointer font-black text-emerald-900">⚙ 第一次使用：更新程式（用電腦做，約 5 分鐘，只需一次）</summary>
             <div class="mt-2 space-y-1.5">
-              <div class="rounded-lg bg-emerald-50 border border-emerald-300 p-2 text-[11px] leading-relaxed">✅ <b>已使用雲端同步的老師（最簡單）</b>：打開雲端同步那份試算表 → 擴充功能 → Apps Script → 按下面「📋 複製發布程式」貼上取代原本全部程式（若你原本有設同步密碼，把 <code>SECRET</code> 填回原本那組）→ 存檔 → 部署 → 管理部署作業 → ✏ 編輯 → 版本選「新版本」→ 部署。之後<b>不用貼網址</b>，直接按「開啟家長電子聯絡簿」即可。</div>
+              <div class="rounded-lg bg-emerald-50 border border-emerald-300 p-2 text-[11px] leading-relaxed">✅ <b>家長電子聯絡簿使用「雲端同步」的同一份試算表</b>：<br>① 還沒設定雲端同步的老師，請先到「雲端同步」用範本完成設定（範本已含家長聯絡簿功能）。<br>② 先前已設定過雲端同步的老師：打開那份試算表 → 擴充功能 → Apps Script → 按下面「📋 複製發布程式」貼上取代原本全部程式（若原本有設同步密碼，把 <code>SECRET</code> 填回原本那組）→ 存檔 → 部署 → 管理部署作業 → ✏ 編輯 → 版本選「新版本」→ 部署。<br>之後<b>不用貼網址</b>，直接按「開啟家長電子聯絡簿」即可。<div class="mt-1"><button type="button" id="parentCodeCopyBtn" class="px-2 py-0.5 rounded-full bg-amber-500 text-white font-black">📋 複製發布程式</button></div></div>
+              <div class="hidden">
               <div class="font-black text-stone-800 pt-1">沒有使用雲端同步的老師：另外建一份發布用試算表</div>
               <ol class="list-decimal pl-5 space-y-1 text-[11px] sm:text-xs leading-relaxed">
                 <li>到 Google 雲端硬碟，新增一份<b>空白試算表</b>（名稱隨意，例如「家長聯絡簿」）。</li>
                 <li>在那份試算表上方點「擴充功能」→「Apps Script」，把裡面原有的程式全部刪掉。</li>
-                <li>按這顆 <button type="button" id="parentCodeCopyBtn" class="px-2 py-0.5 rounded-full bg-amber-500 text-white font-black">📋 複製發布程式</button>，回 Apps Script 貼上，按存檔。</li>
+                <li>按這顆 <button type="button"  class="px-2 py-0.5 rounded-full bg-amber-500 text-white font-black">📋 複製發布程式</button>，回 Apps Script 貼上，按存檔。</li>
                 <li>右上「部署」→「新增部署作業」→ 類型選「網頁應用程式」→ 執行身分「我」、誰可以存取「<b>所有人</b>」→ 部署（第一次要按授權）。</li>
                 <li>複製出現的「網頁應用程式網址」（結尾是 /exec），貼到下面，按「儲存網址」。</li>
               </ol>
@@ -1505,11 +1506,13 @@
               <div>發布網址（/exec 網址）<span class="text-[11px] text-stone-500">　※ 已用雲端同步的老師不用填，保持空白即可</span></div>
               <input id="parentUrlInput" type="url" placeholder="https://script.google.com/macros/s/…/exec" class="w-full px-2 py-1 rounded-lg border border-stone-300 bg-white text-xs" />
               <button type="button" id="parentSaveBtn" class="px-4 py-1 rounded-full bg-sky-600 text-white text-xs font-black">儲存網址</button>
+              </div>
             </div>
           </details>
-          <div class="rounded-lg border-2 border-dashed border-emerald-300 bg-white/70 p-2 space-y-1.5">
-            <div class="text-xs font-black text-emerald-900">📎 免設定連結（不用 Google 設定；內容直接放在連結裡）</div>
-            <div class="text-[11px] font-bold text-stone-600">產生一條連結，貼到 LINE 群組，家長點開就是黑板畫面。每次聯絡簿有更新，要重新產生並重貼新連結。</div>
+          <details class="rounded-lg border-2 border-dashed border-stone-300 bg-white/70 p-2">
+            <summary class="cursor-pointer text-xs font-black text-stone-700">📎 備用：固定連結打不開時才用（免設定快照連結）</summary>
+            <div class="space-y-1.5 mt-1.5">
+            <div class="text-[11px] font-bold text-stone-600">這是「快照」：只含產生當下的內容，之後聯絡簿更新不會跟著變，要重新產生並重貼。一般請直接給家長上面的固定連結。</div>
             <div class="flex flex-wrap items-center gap-2">
               <select id="shareRange" class="px-2 py-1 rounded-lg border-2 border-stone-300 bg-white text-xs font-bold"><option value="1">本週</option><option value="4" selected>最近 4 週</option><option value="0">整學期</option></select>
               <button type="button" id="shareMakeBtn" class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-black">產生連結</button>
@@ -1517,7 +1520,7 @@
             </div>
             <input id="shareLinkInput" type="text" readonly class="w-full px-2 py-1 rounded-lg border border-emerald-200 bg-white text-xs hidden" />
             <button type="button" id="shareCopyBtn" class="px-3 py-1 rounded-full bg-amber-500 text-white text-xs font-black hidden">🔗 複製連結</button>
-          </div>
+          </div></details>
         </div>
       </div>
       <div class="px-5 py-3 border-t-2 border-sky-200 bg-sky-50 flex items-center justify-end gap-2">
@@ -6365,7 +6368,7 @@ tr:nth-child(even) td{background:#f8fafc}@media print{body{margin:8mm}h2{break-a
     const PARENT_DEFAULT_URL = '';   // 預設發布網址（留空：每位老師自己部署）
     const PARENT_SCRIPT_CODE = "/**\n * 班級加分板雲端同步後端（Google Apps Script）\n * 每位老師各自貼到自己試算表的 Apps Script 並部署，資料只存在自己的雲端硬碟。\n *\n * 直接貼上、部署即可，不需要改任何東西。\n * 內含「家長電子聯絡簿」功能：家長只能讀到各班聯絡簿文字，看不到任何學生或加分資料。\n * （進階）想多一道密碼的話，把下面 SECRET 改成自己的密碼，網頁設定的「同步密碼」要填同一組。\n */\nconst SECRET = '';\n\nconst CHUNK = 40000;            // 每格最多 4 萬字（試算表單格上限約 5 萬字）\nconst DATA_SHEET = 'CloudData'; // A 欄＝資料分段；D1＝版本號；D2＝最後更新時間\nconst BACKUP_SHEET = 'CloudBackup'; // 每天保留一份前一版資料，萬一誤覆蓋可手動還原\n\nfunction doGet(e) {\n  const p = (e && e.parameter) || {};\n  if (p.c) return parentGet_(String(p.c));   // 家長閱讀頁（只讀班級內容，不需同步密碼）\n  if ((p.key || '') !== SECRET) return out({ ok: false, error: 'auth' });\n  const sh = sheet_(DATA_SHEET);\n  const rev = Number(sh.getRange('D1').getValue()) || 0;\n  if (p.action === 'get') {\n    return out({ ok: true, rev: rev, data: readChunks_(sh) });\n  }\n  return out({ ok: true, rev: rev, updated: String(sh.getRange('D2').getValue() || '') });\n}\n\nfunction doPost(e) {\n  let body;\n  try { body = JSON.parse(e.postData.contents); } catch (err) { return out({ ok: false, error: 'bad json' }); }\n  if (body && body.action === 'get' && body.token) return parentGet_(String(body.token));   // 家長閱讀頁\n  if (body && body.action === 'publish') return parentPublish_(body);                      // 老師發布家長聯絡簿（用班級自己的密鑰驗證）\n  if (!body || (body.key || '') !== SECRET) return out({ ok: false, error: 'auth' });\n  if (body.action === 'report') return writeReport_(body);\n  if (typeof body.data !== 'string') return out({ ok: false, error: 'no data' });\n  try {\n    const parsed = JSON.parse(body.data);\n    if (!parsed || !Array.isArray(parsed.classes)) throw new Error('format');\n  } catch (err) { return out({ ok: false, error: 'bad format' }); }\n\n  const lock = LockService.getScriptLock();\n  if (!lock.tryLock(20000)) return out({ ok: false, error: 'busy' });\n  try {\n    const sh = sheet_(DATA_SHEET);\n    const rev = Number(sh.getRange('D1').getValue()) || 0;\n    // 版本檢查：對方看到的版本不是最新，代表別台裝置已改過，拒絕覆蓋\n    if (Number(body.baseRev) !== rev) return out({ ok: false, conflict: true, rev: rev });\n    backupOncePerDay_(sh);\n    writeChunks_(sh, body.data);\n    sh.getRange('D1').setValue(rev + 1);\n    sh.getRange('D2').setValue(new Date().toLocaleString('zh-TW', { timeZone: 'Asia/Taipei' }));\n    return out({ ok: true, rev: rev + 1 });\n  } finally {\n    lock.releaseLock();\n  }\n}\n\nfunction out(obj) {\n  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction sheet_(name) {\n  const ss = SpreadsheetApp.getActiveSpreadsheet();\n  let sh = ss.getSheetByName(name);\n  if (!sh) {\n    sh = ss.insertSheet(name);\n    if (name === DATA_SHEET) {\n      sh.getRange('C1').setValue('版本');\n      sh.getRange('C2').setValue('最後更新');\n      sh.getRange('D1').setValue(0);\n    }\n  }\n  return sh;\n}\n\nfunction readChunks_(sh) {\n  const last = sh.getLastRow();\n  if (last < 1) return '';\n  return sh.getRange(1, 1, last, 1).getValues().map(function (r) { return r[0]; }).join('');\n}\n\nfunction writeChunks_(sh, text) {\n  const rows = [];\n  for (let i = 0; i < text.length; i += CHUNK) rows.push([text.substring(i, i + CHUNK)]);\n  if (!rows.length) rows.push(['']);\n  const old = sh.getLastRow();\n  sh.getRange(1, 1, rows.length, 1).setNumberFormat('@').setValues(rows);\n  if (old > rows.length) sh.getRange(rows.length + 1, 1, old - rows.length, 1).clearContent();\n}\n\nfunction backupOncePerDay_(sh) {\n  const cur = readChunks_(sh);\n  if (!cur) return;\n  const bk = sheet_(BACKUP_SHEET);\n  const today = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd');\n  if (bk.getRange('D1').getValue() === today) return;\n  writeChunks_(bk, cur);\n  bk.getRange('C1').setValue('備份日期');\n  bk.getRange('D1').setNumberFormat('@').setValue(today);\n}\n\n/** 把網頁傳來的「學期總表」寫成可閱讀的分頁（每個班級一個分頁，每次整張重寫） */\nfunction writeReport_(body) {\n  if (!Array.isArray(body.rows) || !body.rows.length) return out({ ok: false, error: 'no rows' });\n  const lock = LockService.getScriptLock();\n  if (!lock.tryLock(20000)) return out({ ok: false, error: 'busy' });\n  try {\n    const name = ('學期總表_' + String(body.name || '')).replace(/[\\[\\]*?:\\/\\\\]/g, '_').substring(0, 95);\n    const ss = SpreadsheetApp.getActiveSpreadsheet();\n    const sh = ss.getSheetByName(name) || ss.insertSheet(name);\n    const width = body.rows.reduce(function (m, r) { return Math.max(m, r.length); }, 1);\n    const rows = body.rows.map(function (r) { const a = r.slice(); while (a.length < width) a.push(''); return a; });\n    sh.clear();\n    sh.getRange(1, 1, rows.length, width).setValues(rows);\n    sh.getRange(1, 1).setFontWeight('bold').setFontSize(14);\n    rows.forEach(function (r, i) {\n      const first = String(r[0]);\n      if (/^[一二三四五]、|^附表/.test(first)) sh.getRange(i + 1, 1, 1, width).setFontWeight('bold').setBackground('#e0f2fe');\n      else if (first === '座號' || first === '週次' || first === '組別') sh.getRange(i + 1, 1, 1, width).setFontWeight('bold').setBackground('#f1f5f9');\n    });\n    sh.autoResizeColumns(1, Math.min(width, 30));\n    return out({ ok: true, rows: rows.length });\n  } finally {\n    lock.releaseLock();\n  }\n}\n\n// ===================== 家長電子聯絡簿 =====================\n// 分頁「家長聯絡簿」：A 代碼／B 班名／C 內容 JSON／D 該班寫入密鑰。只存聯絡事項文字。\nconst PARENT_SHEET = '家長聯絡簿';\nconst PARENT_MAX_CLASSES = 600;\n\nfunction parentFindRow_(s, token) {\n  const last = s.getLastRow();\n  if (last < 1) return -1;\n  const col = s.getRange(1, 1, last, 1).getValues();\n  for (let i = 0; i < col.length; i++) if (String(col[i][0]) === token) return i + 1;\n  return -1;\n}\n\nfunction parentGet_(token) {\n  try {\n    if (!token) return out({ ok: false, error: '缺少代碼' });\n    const s = sheet_(PARENT_SHEET);\n    const row = parentFindRow_(s, token);\n    if (row < 0) return out({ ok: false, error: '找不到這個班級的聯絡簿' });\n    return out({ ok: true, data: JSON.parse(s.getRange(row, 3).getValue()) });\n  } catch (err) {\n    return out({ ok: false, error: String(err) });\n  }\n}\n\nfunction parentPublish_(b) {\n  try {\n    const secret = String(b.secret || '');\n    if (!/^[a-z0-9]{16,64}$/.test(secret)) return out({ ok: false, error: '密鑰格式不正確' });\n    const token = String(b.token || '');\n    if (!/^[a-z0-9]{12,40}$/.test(token)) return out({ ok: false, error: '代碼格式不正確' });\n    const json = JSON.stringify({ n: b.name || '', term: b.term || null, days: b.days || {}, cells: b.cells || 7, modes: b.modes || {}, raw: b.raw || {}, u: Date.now() });\n    if (json.length > 45000) return out({ ok: false, error: '內容太長（超過 45000 字）' });\n    const lock = LockService.getScriptLock();\n    if (!lock.tryLock(20000)) return out({ ok: false, error: 'busy' });\n    try {\n      const s = sheet_(PARENT_SHEET);\n      let row = parentFindRow_(s, token);\n      if (row < 0) {\n        if (s.getLastRow() >= PARENT_MAX_CLASSES) return out({ ok: false, error: '班級數已達上限' });\n        row = Math.max(1, s.getLastRow() + 1);\n      } else if (String(s.getRange(row, 4).getValue()) !== secret) {\n        return out({ ok: false, error: '這個班級已由另一台電腦登記，無法覆寫' });\n      }\n      s.getRange(row, 1, 1, 4).setNumberFormat('@').setValues([[token, b.name || '', json, secret]]);\n    } finally { lock.releaseLock(); }\n    return out({ ok: true });\n  } catch (err) {\n    return out({ ok: false, error: String(err) });\n  }\n}\n";
     function getParentCfg() { const c = (appState.settings && appState.settings.parentBook) || {}; let cu = ''; try { cu = getCloud().url || ''; } catch (e) { /* 未啟用雲端同步 */ }
-      return { url: c.url || cu || PARENT_DEFAULT_URL, viaCloud: !c.url && !!cu }; }
+      return { url: cu || c.url || PARENT_DEFAULT_URL, viaCloud: !!cu }; }
     function parentToken(cls) {
       if (!cls.parentToken) {
         const a = new Uint8Array(10); crypto.getRandomValues(a);
@@ -6483,14 +6486,17 @@ tr:nth-child(even) td{background:#f8fafc}@media print{body{margin:8mm}h2{break-a
       document.getElementById('parentLinkBox').classList.toggle('hidden', !on);
       document.getElementById('parentOffBox').classList.toggle('hidden', on);
       document.getElementById('parentSetup').open = !c.url;
-      document.getElementById('parentEnableBtn').textContent = c.url ? '✅ 開啟家長電子聯絡簿' : '請先完成下方「第一次使用」的設定';
+      document.getElementById('parentEnableBtn').textContent = c.url ? '✅ 開啟家長電子聯絡簿' : '請先設定雲端同步（見下方說明）';
       if (on) {
         const l = parentLink(cls);
         document.getElementById('parentLinkInput').value = l;
         document.getElementById('parentLinkOpen').href = l;
       }
       const usingEl = document.getElementById('parentUsing');
-      if (usingEl) usingEl.textContent = c.viaCloud ? '目前發布位置：雲端同步（自動使用，不需另外貼網址）' : c.url ? `目前發布位置：…${(c.url.match(/\/s\/([^/]+)\/exec/) || [])[1]?.slice(-10) || ''}（換新網址後，要重新複製上面的連結）` : '';
+      if (usingEl) { const cu2 = (() => { try { return getCloud().url || ''; } catch (e) { return ''; } })();
+      const warnOld = !c.viaCloud && c.url && cu2 && cu2 !== c.url ? '\n⚠ 你有開雲端同步，但這裡還存著另一個網址。要改用雲端同步，請把「第一次使用」裡的發布網址欄清空後按「儲存網址」。' : '';
+      usingEl.style.whiteSpace = 'pre-line';
+      usingEl.textContent = (c.viaCloud ? '目前發布位置：雲端同步（自動使用，不需另外貼網址）' : c.url ? `目前發布位置：…${(c.url.match(/\/s\/([^/]+)\/exec/) || [])[1]?.slice(-10) || ''}（換新網址後，要重新複製上面的連結）` : '') + warnOld; }
     }
     function saveParentCfg() {
       const url = document.getElementById('parentUrlInput').value.trim();
