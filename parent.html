@@ -60,7 +60,8 @@
     if (!bookTpl) bookTpl = await (await fetch('book-view.html')).text();
     const days = {};
     Object.keys(data.days || {}).forEach(k => { days[k] = (data.raw && data.raw[k]) || data.days[k]; });
-    const init = { days, modes: data.modes || {}, tags: [], cells: data.cells || 7, term: data.term || null, parent: true };
+    const modes = Object.assign({}, data.modes || {}); const duty = modes.__duty || {}; delete modes.__duty; Object.keys(duty).forEach(k => { duty[k] = { kind: 'seat', list: duty[k] }; });   // 值日生（座號）夾帶在 modes 裡
+    const init = { days, modes, duty, tags: [], cells: data.cells || 7, term: data.term || null, parent: true };
     const json = JSON.stringify(init).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
     $('boardFrame').srcdoc = bookTpl.replace('<head>', '<head><script>window.__BOOK_INIT__=' + json + ';<\/script>');
   }

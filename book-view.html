@@ -294,6 +294,17 @@
       flex-shrink: 0;
     }
 
+    /* 值日生：放在日期欄下方（日期縮小一點讓位） */
+    .date-col.has-duty { padding-top: 18px; padding-bottom: 10px; justify-content: flex-start; gap: 12px; }
+    .date-col.has-duty .date-vertical { height: auto; flex: 1 1 auto; min-height: calc(var(--font-size) * 5.2); font-size: calc(var(--font-size) * 0.66); }
+    .date-col.has-duty .date-num { font-size: calc(var(--font-size) * 0.52); }
+    .duty-box { flex: 0 0 auto; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 3px;
+      border-top: 1.5px dashed var(--line-color); padding-top: 6px; font-family: var(--kai-font); line-height: 1.1; }
+    .duty-title { font-size: calc(var(--font-size) * 0.36); color: var(--accent-color); border: 1.2px solid var(--accent-color); border-radius: 5px; padding: 2px 1px; writing-mode: vertical-rl; text-orientation: upright; letter-spacing: 1px; }
+    .duty-body { display: flex; flex-direction: row-reverse; gap: 3px; justify-content: center; font-size: calc(var(--font-size) * 0.5); }
+    .duty-v { writing-mode: vertical-rl; text-orientation: mixed; letter-spacing: 1px; }
+    .duty-v .tcy { text-combine-upright: all; }
+    .duty-v.upright { text-orientation: upright; }
     .date-badge {
       font-family: system-ui, -apple-system, "Noto Sans TC", sans-serif;
       font-size: calc(var(--font-size) * 0.42);
@@ -1160,6 +1171,7 @@
     // 資料由加分板提供（window.__BOOK_INIT__），修改時用 postMessage 通知加分板存檔
     const BK = window.__BOOK_INIT__ || {};
     const IS_PARENT = !!BK.parent;   // 家長閱讀模式：唯讀，只留選週、選日、檢視切換
+    let dutyMap = BK.duty || {};   // 值日生：{日期: {kind:'seat'|'name', list:[...]}}（由加分板算好送來）
     const IS_EMBED = !!BK.embed || new URLSearchParams(location.search).get('embed') === '1';
     let maxCellsPerCol = parseInt(BK.cells || '7', 10) || 7;
     function persistBook() {
@@ -1521,8 +1533,19 @@
       const dayChars = ['日', '一', '二', '三', '四', '五', '六'];
       const weekday = dayChars[d.getDay()];
 
+      const dutyHtml = (() => {
+        const du = dutyMap[dateKey];
+        if (!du || !Array.isArray(du.list) || !du.list.length) return '';
+        const body = du.kind === 'name'
+          ? du.list.map(n => `<span class="duty-v upright">${escapeHtml(String(n))}</span>`).join('')
+          : (() => {
+              const cols = []; for (let i = 0; i < du.list.length; i += 2) cols.push(du.list.slice(i, i + 2));
+              return cols.map((c, ci) => `<span class="duty-v">${c.map(n => `<span class="tcy">${escapeHtml(String(n))}</span>`).join('、')}${ci === cols.length - 1 ? '號' : ''}</span>`).join('');
+            })();
+        return `<div class="duty-box"><div class="duty-title">值日生</div><div class="duty-body">${body}</div></div>`;
+      })();
       const dateCol = `
-        <div class="date-col">
+        <div class="date-col${dutyHtml ? ' has-duty' : ''}">
           <div class="date-vertical">
             <span class="date-num">${rocYear}</span>
             <span>年</span>
@@ -1534,6 +1557,7 @@
             <span>期</span>
             <span>${weekday}</span>
           </div>
+          ${dutyHtml}
         </div>
       `;
 
@@ -1975,6 +1999,7 @@
       const d = m.data || {};
       allDays = d.days || {};
       charModes = d.modes || {};
+      dutyMap = d.duty || {};
       customTags = (Array.isArray(d.tags) && d.tags.length) ? d.tags : DEFAULT_TAGS;
       maxCellsPerCol = parseInt(d.cells || '7', 10) || 7;
       document.documentElement.style.setProperty('--cells-per-col', maxCellsPerCol);
