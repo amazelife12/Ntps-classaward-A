@@ -1347,6 +1347,7 @@
           <button type="button" id="bookRatioUp" class="px-2 py-0.5 rounded-full bg-white border-2 border-sky-300 hover:bg-sky-100">＋</button>
         </span>
         <button type="button" id="bookViewWeekBtn" class="px-2.5 py-1 rounded-full bg-white border-2 border-sky-300 hover:bg-sky-100 text-sky-900 text-xs font-black">📋 本週文字版</button>
+        <button type="button" id="bookViewParentBtn" class="px-2.5 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black">👨‍👩‍👧 家長連結</button>
       </div>
       <div class="relative flex-1 min-h-0 bg-[#2c3e35]">
         <iframe id="bookViewFrame" title="今日聯絡簿" allow="fullscreen" class="absolute inset-0 w-full h-full border-0"></iframe>
@@ -1417,7 +1418,7 @@
           <span id="bookQuickWeek" class="text-sky-800"></span>
           <button type="button" id="bookQuickCopyBtn" title="把前一個有內容的日子的項目複製過來（加在現有項目後面）" class="px-2.5 py-1 rounded-full bg-white border-2 border-sky-300 hover:bg-sky-50 text-sky-900 text-xs font-black">📋 複製前一天的內容</button>
         </div>
-        <div class="text-right -mb-1"><button type="button" id="bookQuickWeekBtn" class="px-2.5 py-1 rounded-full bg-white border-2 border-sky-300 hover:bg-sky-100 text-sky-900 text-xs font-black">📋 本週文字版</button></div>
+        <div class="text-right -mb-1"><button type="button" id="bookQuickWeekBtn" class="px-2.5 py-1 rounded-full bg-white border-2 border-sky-300 hover:bg-sky-100 text-sky-900 text-xs font-black">📋 本週文字版</button> <button type="button" id="bookQuickParentBtn" class="px-2.5 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black">👨‍👩‍👧 家長連結</button></div>
         <div id="bookQuickTags" class="flex flex-wrap gap-1.5"></div>
         <div class="flex gap-2">
           <input id="bookQuickInput" type="text" autocomplete="off" placeholder="輸入要新增的聯絡事項，按 Enter 加入" class="flex-1 min-w-0 px-3 py-2 rounded-xl border-2 border-sky-300 bg-white text-base font-bold" />
@@ -1472,10 +1473,27 @@
           <button type="button" id="bookWeekNext" class="px-3 py-1 rounded-full bg-white border-2 border-sky-300 hover:bg-sky-50">下週 ▶</button>
         </div>
         <textarea id="bookWeekText" readonly rows="12" class="w-full px-3 py-2 rounded-xl border-2 border-sky-200 bg-sky-50/40 text-base font-bold leading-relaxed"></textarea>
+      </div>
+      <div class="px-5 py-3 border-t-2 border-sky-200 bg-sky-50 flex items-center justify-end gap-2">
+        <button type="button" id="bookWeekDoneBtn" class="px-4 py-1.5 rounded-full bg-white border border-stone-300 text-stone-700 text-xs sm:text-sm font-black">關閉</button>
+        <button type="button" id="bookWeekCopyBtn" class="px-5 py-2 rounded-full bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-black shadow-sm">📋 複製全部文字</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==================== 視窗：家長電子聯絡簿（固定連結） ==================== -->
+  <div id="parentBookModal" class="fixed inset-0 z-[57] hidden items-center justify-center bg-stone-900/60 p-3">
+    <div class="bg-white rounded-3xl shadow-2xl border-4 border-emerald-300 w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3 bg-emerald-100 border-b-2 border-emerald-300 flex items-center justify-between gap-2">
+        <h2 class="text-base sm:text-lg font-black text-emerald-950">👨‍👩‍👧 家長電子聯絡簿</h2>
+        <button type="button" id="parentBookCloseBtn" class="w-8 h-8 rounded-full bg-emerald-200/80 hover:bg-emerald-300 text-emerald-950 font-black flex items-center justify-center">✕</button>
+      </div>
+      <div class="p-4 space-y-3 overflow-y-auto">
         <div class="rounded-xl border-2 border-emerald-200 bg-emerald-50/60 p-3 space-y-2">
           <div class="text-xs sm:text-sm font-black text-emerald-900">👨‍👩‍👧 家長電子聯絡簿（整學期、固定一條連結，內容會自動更新）</div>
           <div id="parentOffBox" class="space-y-2">
-            <div class="text-xs font-bold text-stone-600">開啟後，聯絡簿（只有聯絡事項文字）會自動發布，家長用一條固定連結就能看整個學期。第一次需要設定發布網址（見下方說明）。</div>
+            <div class="text-xs font-bold text-stone-600">聯絡簿（只有聯絡事項文字）會自動發布，家長用一條固定連結就能看整個學期。設定好「☁ 雲端同步及備份還原」後，連結會自動產生；尚未設定時請先完成雲端同步（見下方說明）。</div>
             <button type="button" id="parentEnableBtn" class="px-4 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-black">✅ 開啟家長電子聯絡簿</button>
           </div>
           <div id="parentLinkBox" class="space-y-2 hidden">
@@ -1523,13 +1541,11 @@
           </div></details>
         </div>
       </div>
-      <div class="px-5 py-3 border-t-2 border-sky-200 bg-sky-50 flex items-center justify-end gap-2">
-        <button type="button" id="bookWeekDoneBtn" class="px-4 py-1.5 rounded-full bg-white border border-stone-300 text-stone-700 text-xs sm:text-sm font-black">關閉</button>
-        <button type="button" id="bookWeekCopyBtn" class="px-5 py-2 rounded-full bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-black shadow-sm">📋 複製全部文字</button>
+      <div class="px-5 py-3 border-t-2 border-emerald-200 bg-emerald-50 flex items-center justify-end gap-2">
+        <button type="button" id="parentBookDoneBtn" class="px-4 py-1.5 rounded-full bg-white border border-stone-300 text-stone-700 text-xs sm:text-sm font-black">關閉</button>
       </div>
     </div>
   </div>
-
   <!-- ==================== 彈出視窗 4：本週結算總覽與 CSV 匯出 ==================== -->
   <div id="summaryModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/50 backdrop-blur-xs p-3">
     <div class="bg-white rounded-3xl shadow-2xl border-4 border-emerald-300 w-full max-w-3xl overflow-hidden animate-modal flex flex-col max-h-[94vh]">
@@ -1640,7 +1656,7 @@
         <button data-tab="prefs" class="settings-tab shrink-0 whitespace-nowrap px-4 py-2 text-sm font-bold rounded-t-xl border-b-2 border-transparent text-stone-500 hover:text-stone-800">📅 學期與週次</button>
         <button data-tab="rules" class="settings-tab shrink-0 whitespace-nowrap px-4 py-2 text-sm font-bold rounded-t-xl border-b-2 border-transparent text-stone-500 hover:text-stone-800">🎁 獎勵設定</button>
         <button data-tab="buttons" class="settings-tab shrink-0 whitespace-nowrap px-4 py-2 text-sm font-bold rounded-t-xl border-b-2 border-transparent text-stone-500 hover:text-stone-800">🎛️ 版面與按鈕</button>
-        <button data-tab="backup" class="settings-tab shrink-0 whitespace-nowrap px-4 py-2 text-sm font-bold rounded-t-xl border-b-2 border-transparent text-stone-500 hover:text-stone-800">💾 備份還原</button>
+        <button data-tab="backup" class="settings-tab shrink-0 whitespace-nowrap px-4 py-2 text-sm font-bold rounded-t-xl border-b-2 border-transparent text-stone-500 hover:text-stone-800">☁ 雲端同步及備份還原</button>
       </div>
 
       <div class="p-5 overflow-y-auto flex-1 space-y-5">
@@ -1804,7 +1820,7 @@
           <p class="text-xs text-stone-500">這台電腦的所有班級共用此設定。「設定」按鈕固定顯示。取消「自助打卡」只收起按鈕，定時自動跳出仍依打卡設定。</p>
         </div>
 
-        <!-- 分頁 4：備份還原 -->
+        <!-- 分頁 4：雲端同步及備份還原 -->
         <div id="tab-backup" class="hidden space-y-4">
           <div class="p-4 rounded-2xl border-2 border-sky-200 bg-sky-50/60 space-y-3">
             <h3 class="text-sm font-black text-stone-800">☁️ 雲端同步（Google 試算表）</h3>
@@ -6486,7 +6502,8 @@ tr:nth-child(even) td{background:#f8fafc}@media print{body{margin:8mm}h2{break-a
       document.getElementById('parentLinkBox').classList.toggle('hidden', !on);
       document.getElementById('parentOffBox').classList.toggle('hidden', on);
       document.getElementById('parentSetup').open = !c.url;
-      document.getElementById('parentEnableBtn').textContent = c.url ? '✅ 開啟家長電子聯絡簿' : '請先設定雲端同步（見下方說明）';
+      document.getElementById('parentEnableBtn').classList.toggle('hidden', !c.url);
+      document.getElementById('parentEnableBtn').textContent = c.url ? '✅ 重新開啟家長電子聯絡簿' : '';
       if (on) {
         const l = parentLink(cls);
         document.getElementById('parentLinkInput').value = l;
@@ -6515,6 +6532,7 @@ tr:nth-child(even) td{background:#f8fafc}@media print{body{margin:8mm}h2{break-a
       const cls = getCurrentClass();
       if (on && !getParentCfg().url) return showToast('尚未設定發布網址', 'warning');
       cls.parentOn = !!on;
+      cls.parentStopped = !on;
       saveState();
       renderParentBox();
       if (on) parentPublish(true);
@@ -6560,6 +6578,13 @@ tr:nth-child(even) td{background:#f8fafc}@media print{body{margin:8mm}h2{break-a
       bookWeekMon = mondayOf(toDate(bookTargetDate()));
       renderBookWeek();
       openModal('bookWeekModal');
+    }
+    /** 家長電子聯絡簿視窗：已設定雲端同步時，第一次打開就自動產生並發布固定連結 */
+    function openParentBook() {
+      const c = getParentCfg(), cls = getCurrentClass();
+      if (c.viaCloud && !cls.parentOn && !cls.parentStopped) { cls.parentOn = true; saveState(); parentPublish(true); }
+      renderParentBox();
+      openModal('parentBookModal');
     }
     function shiftBookWeek(n) {
       bookWeekMon = new Date(bookWeekMon.getFullYear(), bookWeekMon.getMonth(), bookWeekMon.getDate() + n * 7);
@@ -6793,6 +6818,10 @@ tr:nth-child(even) td{background:#f8fafc}@media print{body{margin:8mm}h2{break-a
       document.getElementById('bookViewSettingsBtn').addEventListener('click', openBookSettings);
       document.getElementById('bookViewWeekBtn').addEventListener('click', openBookWeek);
       document.getElementById('bookQuickWeekBtn').addEventListener('click', openBookWeek);
+      document.getElementById('bookViewParentBtn').addEventListener('click', openParentBook);
+      document.getElementById('bookQuickParentBtn').addEventListener('click', openParentBook);
+      document.getElementById('parentBookCloseBtn').addEventListener('click', () => closeModal('parentBookModal'));
+      document.getElementById('parentBookDoneBtn').addEventListener('click', () => closeModal('parentBookModal'));
       document.getElementById('bookWeekCloseBtn').addEventListener('click', () => closeModal('bookWeekModal'));
       document.getElementById('bookWeekDoneBtn').addEventListener('click', () => closeModal('bookWeekModal'));
       document.getElementById('bookWeekPrev').addEventListener('click', () => shiftBookWeek(-1));
