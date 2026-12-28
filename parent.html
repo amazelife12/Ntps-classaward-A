@@ -23,12 +23,22 @@
   .date { font-weight:800; font-size:18px; }
   .item { font-size:18px; padding:1px 0; }
   .msg { text-align:center; color:var(--sub); padding:40px 0; font-size:17px; }
+  .tabs { display:flex; gap:8px; margin:0 0 12px; }
+  .tab { flex:1; padding:9px 6px; border-radius:999px; border:2px solid var(--accent); background:var(--card); color:var(--accent); font-weight:800; font-size:16px; cursor:pointer; }
+  .tab.on { background:var(--accent); color:var(--card); }
+  #boardBox { display:none; }
+  #boardBox iframe { width:100%; height:calc(100vh - 150px); min-height:520px; border:0; border-radius:14px; background:#fff; }
+  .hint { font-size:13px; color:var(--sub); text-align:center; margin:6px 0 0; }
+  body.board-on .wrap { max-width:1200px; padding-top:6px; }
+  body.board-on header { display:none; }
   footer { margin-top:10px; font-size:13px; color:var(--sub); text-align:center; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header><div class="kicker" id="cls">電子聯絡簿</div><h1>電子聯絡簿</h1></header>
+  <div class="tabs" id="tabs" style="display:none"><button class="tab" id="tabBoard" type="button">📘 聯絡簿版面</button><button class="tab" id="tabList" type="button">📋 文字清單</button></div>
+  <div id="boardBox"><iframe id="boardFrame" title="聯絡簿版面"></iframe><div class="hint">手機建議用「文字清單」；平板或電腦用聯絡簿版面最清楚。上方可切換週次、單日與整週</div></div>
   <main id="main"><div class="msg">讀取中…</div></main>
   <footer id="foot"></footer>
 </div>
@@ -45,7 +55,36 @@
   const mondayOf = d => { const c = new Date(d.getFullYear(), d.getMonth(), d.getDate()); c.setDate(c.getDate() + (c.getDay() === 0 ? -6 : 1 - c.getDay())); return c; };
   const keyOf = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
 
+  let bookTpl = null;
+  async function showBoard(data) {
+    if (!bookTpl) bookTpl = await (await fetch('book-view.html')).text();
+    const days = {};
+    Object.keys(data.days || {}).forEach(k => { days[k] = (data.raw && data.raw[k]) || data.days[k]; });
+    const init = { days, modes: data.modes || {}, tags: [], cells: data.cells || 7, term: data.term || null, parent: true };
+    const json = JSON.stringify(init).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+    $('boardFrame').srcdoc = bookTpl.replace('<head>', '<head><script>window.__BOOK_INIT__=' + json + ';<\/script>');
+  }
+  function setView(v, data) {
+    const board = v === 'board';
+    $('boardBox').style.display = board ? 'block' : 'none';
+    $('main').style.display = board ? 'none' : 'block';
+    $('tabBoard').classList.toggle('on', board); $('tabList').classList.toggle('on', !board);
+    document.body.classList.toggle('board-on', board);
+    try { localStorage.setItem('parentbook_view', v); } catch (e) {}
+    if (board) showBoard(data).catch(() => setView('list', data));
+  }
   function render(data, fromCache) {
+    renderList(data, fromCache);
+    if ((data.days && Object.keys(data.days).length) || data.raw) {
+      $('tabs').style.display = 'flex';
+      $('tabBoard').onclick = () => setView('board', data);
+      $('tabList').onclick = () => setView('list', data);
+      let v = null; try { v = localStorage.getItem('parentbook_view'); } catch (e) {}
+      if (!v) v = window.innerWidth >= 900 ? 'board' : 'list';
+      if (!render.done) { render.done = true; setView(v, data); }
+    }
+  }
+  function renderList(data, fromCache) {
     document.title = (data.n ? data.n + ' ' : '') + '電子聯絡簿';
     $('cls').textContent = data.n || '';
     const weeks = {};
@@ -93,6 +132,18 @@
   }
 
   (async () => {
+    const hm = location.hash.match(/^#d=([zp])\.([A-Za-z0-9_-]+)$/);
+    if (hm) {   // 老師直接分享的內容（免設定連結）
+      try {
+        const b64 = hm[2].replace(/-/g, '+').replace(/_/g, '/'), bin = atob(b64 + '==='.slice((b64.length + 3) % 4));
+        let bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+        if (hm[1] === 'z') bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+        const data = JSON.parse(new TextDecoder().decode(bytes));
+        render(data, false);
+        $('foot').textContent += '（老師分享的內容；有更新請向老師索取新連結）';
+      } catch (e) { $('main').innerHTML = '<div class="msg">連結內容不完整（可能在轉貼時被截斷），請向老師重新索取。</div>'; }
+      return;
+    }
     if (!token || !script) { $('main').innerHTML = '<div class="msg">連結不完整，請向老師索取連結。</div>'; return; }
     try {
       const u = script + (script.includes('?') ? '&' : '?') + 'c=' + encodeURIComponent(token);
