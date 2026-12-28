@@ -295,17 +295,15 @@
     }
 
     /* 值日生：放在日期欄下方（日期縮小一點讓位） */
-    .date-col.has-duty { padding-top: 18px; padding-bottom: 10px; justify-content: flex-start; gap: 12px; }
+    .date-col.has-duty { padding-top: 18px; padding-bottom: 10px; padding-left: 6px; padding-right: 6px; justify-content: flex-start; gap: 12px; }
     .date-col.has-duty .date-vertical { height: auto; flex: 1 1 auto; min-height: calc(var(--font-size) * 5.2); font-size: calc(var(--font-size) * 0.66); }
     .date-col.has-duty .date-num { font-size: calc(var(--font-size) * 0.52); }
     .duty-box { flex: 0 0 auto; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 3px;
       border-top: 1.5px dashed var(--line-color); padding-top: 6px; font-family: var(--kai-font); line-height: 1.1; }
-    .duty-title { font-size: calc(var(--font-size) * 0.36); color: var(--accent-color); border: 1.2px solid var(--accent-color); border-radius: 5px; padding: 3px 3px; display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
-    .duty-name { display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
-    .duty-body { display: flex; flex-direction: row-reverse; gap: 3px; justify-content: center; font-size: calc(var(--font-size) * 0.5); }
-    .duty-v { writing-mode: vertical-rl; text-orientation: mixed; letter-spacing: 1px; }
-    .duty-v .tcy { text-combine-upright: all; }
-    .duty-v.upright { text-orientation: upright; }
+    .duty-title { font-size: calc(var(--font-size) * 0.36); color: var(--accent-color); border: 1.2px solid var(--accent-color); border-radius: 5px; padding: 2px 4px; white-space: nowrap; line-height: 1.2; }
+    .duty-body { display: flex; flex-direction: row-reverse; gap: 6px; justify-content: center; font-size: calc(var(--font-size) * 0.5); }
+    .duty-col, .duty-name { display: flex; flex-direction: column; align-items: center; line-height: 1.15; text-align: center; }
+    .duty-n { font-family: system-ui, -apple-system, "Noto Sans TC", sans-serif; font-weight: 700; }
     .date-badge {
       font-family: system-ui, -apple-system, "Noto Sans TC", sans-serif;
       font-size: calc(var(--font-size) * 0.42);
@@ -1541,9 +1539,9 @@
           ? du.list.map(n => `<span class="duty-name">${Array.from(String(n)).map(c => `<span>${escapeHtml(c)}</span>`).join('')}</span>`).join('')
           : (() => {
               const cols = []; for (let i = 0; i < du.list.length; i += 2) cols.push(du.list.slice(i, i + 2));
-              return cols.map((c, ci) => `<span class="duty-v">${c.map(n => `<span class="tcy">${escapeHtml(String(n))}</span>`).join('、')}${ci === cols.length - 1 ? '號' : ''}</span>`).join('');
+              return cols.map((c, ci) => `<span class="duty-col">${c.map(n => `<span class="duty-n">${escapeHtml(String(n))}</span>`).join('')}${ci === cols.length - 1 ? '<span>號</span>' : ''}</span>`).join('');
             })();
-        return `<div class="duty-box"><div class="duty-title"><span>值</span><span>日</span><span>生</span></div><div class="duty-body">${body}</div></div>`;
+        return `<div class="duty-box"><div class="duty-title">值日生</div><div class="duty-body">${body}</div></div>`;
       })();
       const dateCol = `
         <div class="date-col${dutyHtml ? ' has-duty' : ''}">
