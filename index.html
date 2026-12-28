@@ -1581,11 +1581,16 @@
             <button type="button" id="dutyApplyBtn" class="px-3 py-1 rounded-full bg-amber-500 hover:bg-amber-600 text-white font-black">套用</button>
           </div>
           <div class="flex flex-wrap gap-2 justify-center">
-            <button type="button" id="dutySameNextBtn" class="px-3 py-1 rounded-full bg-white border-2 border-sky-300 text-sky-900 font-black"></button>
             <button type="button" id="dutyAutoBtn" class="px-3 py-1 rounded-full bg-white border-2 border-stone-300 text-stone-700 font-black">↩ 恢復自動順號</button>
           </div>
         </div>
-        <p class="text-[11px] text-stone-500 leading-relaxed">之後的上課日，會從這一天最後一位的「下一號」自動往下排（排到最後一號再回到 1 號）。週六日和打卡項目「特殊日」設定的放假日不排。例如 1、2 號做不好，按「明天繼續這幾位」；後天想跳 13 號，到後天那一天輸入 13 按「套用」。家長版黑板只顯示座號。</p>
+        <ul class="text-[11px] text-stone-600 leading-relaxed list-disc pl-4 space-y-0.5">
+          <li><b>自動順號</b>：每個上課日接著前一天往下排（例如前一天是 3、4 號，下一個上課日就是 5、6 號；排完最後一號回到 1 號）。</li>
+          <li>週六日、以及「打卡項目與時間」裡設為放假的日子不排。</li>
+          <li><b>需要調整</b>（例如要重做、或想跳號）：切到那一天，輸入要從幾號開始，按「套用」。之後的日子會從那裡接著排。</li>
+          <li>「恢復自動順號」：取消這一天的手動指定。</li>
+          <li>家長版黑板只顯示座號，不顯示姓名。</li>
+        </ul>
       </div>
       <div class="px-5 py-3 border-t-2 border-amber-200 bg-amber-50 flex items-center justify-end">
         <button type="button" id="dutyDoneBtn" class="px-4 py-1.5 rounded-full bg-white border border-stone-300 text-stone-700 text-xs sm:text-sm font-black">關閉</button>
@@ -6493,9 +6498,7 @@ tr:nth-child(even) td{background:#f8fafc}@media print{body{margin:8mm}h2{break-a
         $('dutyCurrent').textContent = `${list.join('、')} 號` + (names.length ? `（${names.join('、')}）` : '');
         $('dutyMode').textContent = manual ? '✋ 老師手動指定' : '🔁 自動順號';
       }
-      const nextKey = shiftSchoolKey(dutyViewKey, 1), nd = toDate(nextKey);
-      $('dutySameNextBtn').textContent = `🔁 ${nd.getMonth() + 1}/${nd.getDate()}（下一個上課日）繼續這幾位`;
-      $('dutySameNextBtn').disabled = !list; $('dutyApplyBtn').disabled = !d.on; $('dutyAutoBtn').disabled = !manual;
+      $('dutyApplyBtn').disabled = !d.on; $('dutyAutoBtn').disabled = !manual;
       $('dutyFrom').value = '';
       $('dutyFrom').placeholder = list ? String(list[0]) : '';
     }
@@ -6520,14 +6523,6 @@ tr:nth-child(even) td{background:#f8fafc}@media print{body{margin:8mm}h2{break-a
         if (idx < 0) { showToast('找不到這個座號，請輸入班上有的座號', 'error'); return; }
         const per = Math.min(d.count, seats.length);
         d.days[dutyViewKey] = Array.from({ length: per }, (_, i) => seats[(idx + i) % seats.length]);
-        dutyChanged();
-      });
-      $('dutySameNextBtn').addEventListener('click', () => {
-        const cls = getCurrentClass(), d = ensureDuty(cls), list = dutyCompute(cls, dutyViewKey);
-        if (!list) return;
-        const nextKey = shiftSchoolKey(dutyViewKey, 1);
-        d.days[nextKey] = list.slice();
-        dutyViewKey = nextKey;
         dutyChanged();
       });
       $('dutyAutoBtn').addEventListener('click', () => { const d = ensureDuty(); delete d.days[dutyViewKey]; dutyChanged(); });
