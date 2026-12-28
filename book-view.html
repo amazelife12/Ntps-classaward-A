@@ -1000,6 +1000,7 @@
     body.parent-mode .toolbar h1 { font-size: 17px; }
     body.parent-mode #editingDayLabel { display: none; }
     body.parent-mode .toolbar .toolbar-group:nth-child(2) label:nth-child(2) { display: none; }
+    body.parent-mode .char-unit, body.parent-mode .plain-hanzi-btn { pointer-events: none; cursor: default; }
     body.parent-mode .toolbar button[onclick*="toggleMaximizeBoard"], body.parent-mode .toolbar button[onclick*="toggleFullscreen"] { display: none; }
     body.parent-mode .main-container { padding: 8px; gap: 10px; }
     body.parent-mode .board-wrapper { border-width: 6px; padding: 8px 10px 0; }
@@ -1453,6 +1454,7 @@
     let popoverState = null;
 
     function openBpmfPopover(el, dateKey, rowIdx, startIdx, ch, charKey, currentBpmf) {
+      if (IS_PARENT) return;
       popoverState = { dateKey, rowIdx, startIdx, ch, charKey };
       const pop = document.getElementById('bpmfPopover');
       const rect = el.getBoundingClientRect();
@@ -1503,6 +1505,7 @@
     });
 
     function cycleMode(el, key) {
+      if (IS_PARENT) return;   // 家長只能觀看，不能切換注音
       const order = ['hanzi', 'both', 'bpmf'];
       const current = el.getAttribute('data-mode') || 'both';
       const next = order[(order.indexOf(current) + 1) % order.length];
