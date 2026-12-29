@@ -2139,6 +2139,9 @@
             <label class="inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-full border-2 border-teal-300 text-xs font-black text-teal-950 cursor-pointer">
               <input id="kioskAutoPopupCheck" type="checkbox" checked class="accent-teal-600" /> 上課日到達時間自動跳出
             </label>
+            <label class="inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-full border-2 border-rose-300 text-xs font-black text-rose-950 cursor-pointer" title="全班（扣除當天請假的同學）都完成某個打卡項目時，放煙火並播放歡呼聲（歡呼聲會跟著右上角🔊開關）">
+              <input id="kioskCelebrateCheck" type="checkbox" checked class="accent-rose-600" /> 全班完成放煙火＋歡呼
+            </label>
             <button type="button" id="addKioskTaskRowBtn" class="px-3 py-1.5 rounded-full bg-sky-600 hover:bg-sky-700 text-white text-xs font-black shadow-2xs">
               ➕ 新增打卡項目
             </button>
@@ -2682,6 +2685,33 @@
             src.playbackRate.value = 0.8 + Math.random() * 0.6;
             src.connect(f); f.connect(g); g.connect(audioCtx.destination); src.start(now + off);
           }
+        } else if (type === 'cheer') {
+          // 歡呼聲：一群人「耶～」（鋸齒波過母音共振峰，音高上滑）＋人群雜訊
+          const sr = audioCtx.sampleRate, len = Math.floor(sr * 2.6), nb = audioCtx.createBuffer(1, len, sr), nd = nb.getChannelData(0);
+          for (let i = 0; i < len; i++) nd[i] = Math.random() * 2 - 1;
+          const ns = audioCtx.createBufferSource(), nf = audioCtx.createBiquadFilter(), ng = audioCtx.createGain();
+          ns.buffer = nb; nf.type = 'bandpass'; nf.frequency.value = 1800; nf.Q.value = 0.5;
+          ng.gain.setValueAtTime(0.001, now); ng.gain.linearRampToValueAtTime(0.16, now + 0.35); ng.gain.exponentialRampToValueAtTime(0.001, now + 2.6);
+          ns.connect(nf); nf.connect(ng); ng.connect(audioCtx.destination); ns.start(now);
+          for (let k = 0; k < 16; k++) {
+            const st = now + Math.random() * 0.55, base = (k % 3 === 0 ? 190 : k % 3 === 1 ? 260 : 340) * (0.92 + Math.random() * 0.2);
+            const o = audioCtx.createOscillator(), g = audioCtx.createGain(), f1 = audioCtx.createBiquadFilter(), f2 = audioCtx.createBiquadFilter();
+            o.type = 'sawtooth'; o.frequency.setValueAtTime(base, st); o.frequency.exponentialRampToValueAtTime(base * 1.45, st + 0.35); o.frequency.exponentialRampToValueAtTime(base * 1.3, st + 1.5);
+            f1.type = 'bandpass'; f1.frequency.value = 750 + Math.random() * 150; f1.Q.value = 4;
+            f2.type = 'bandpass'; f2.frequency.value = 1350 + Math.random() * 300; f2.Q.value = 5;
+            g.gain.setValueAtTime(0.001, st); g.gain.linearRampToValueAtTime(0.09, st + 0.12); g.gain.setValueAtTime(0.09, st + 0.7); g.gain.exponentialRampToValueAtTime(0.001, st + 1.7);
+            o.connect(f1); o.connect(f2); f1.connect(g); f2.connect(g); g.connect(audioCtx.destination); o.start(st); o.stop(st + 1.8);
+          }
+        } else if (type === 'boom') {
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(140, now); o.frequency.exponentialRampToValueAtTime(40, now + 0.25);
+          g.gain.setValueAtTime(0.22, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 0.32);
+          const sr = audioCtx.sampleRate, len = Math.floor(sr * 0.5), b = audioCtx.createBuffer(1, len, sr), d = b.getChannelData(0);
+          for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2) * (Math.random() < 0.35 ? 1 : 0.25);
+          const src = audioCtx.createBufferSource(), hf = audioCtx.createBiquadFilter(), ng = audioCtx.createGain();
+          src.buffer = b; hf.type = 'highpass'; hf.frequency.value = 2500; ng.gain.value = 0.12;
+          src.connect(hf); hf.connect(ng); ng.connect(audioCtx.destination); src.start(now + 0.03);
         } else if (type === 'lidOpen') {
           const o = audioCtx.createOscillator(), g = audioCtx.createGain();
           o.type = 'sine'; o.frequency.setValueAtTime(260, now); o.frequency.exponentialRampToValueAtTime(900, now + 0.25);
@@ -6410,6 +6440,79 @@ tr:nth-child(even) td{background:#f8fafc}@media print{body{margin:8mm}h2{break-a
     }
 
 
+
+    // ==================== 全班打卡完成：煙火＋歡呼 ====================
+    const kioskCelebrated = new Set();   // 今天已慶祝過的「日期|項目」（取消打卡會移除，再完成可再慶祝）
+    /** 全班（扣掉今天請假的同學）都完成這個打卡項目就慶祝 */
+    function kioskCheckClassDone(task) {
+      if (appState.settings.kioskCelebrate === false) return;
+      const cls = getCurrentClass();
+      const present = cls.students.filter(s => !attendTypeName(s.id, getTodayStr(), cls));
+      if (!present.length || !present.every(s => hasAddedToday(s.id, task.name))) return;
+      const key = `${getTodayStr()}|${task.id}`;
+      if (kioskCelebrated.has(key)) return;
+      kioskCelebrated.add(key);
+      const absent = cls.students.length - present.length;
+      showCelebrationBanner(`🎆 全班完成「${task.name}」！`, absent ? `（${present.length} 人全部完成，請假 ${absent} 人不計）` : `${present.length} 人全部完成`);
+      launchFireworks(5200);
+      playSound('cheer');
+    }
+    function showCelebrationBanner(title, sub) {
+      document.getElementById('celebrateBanner')?.remove();
+      const el = document.createElement('div');
+      el.id = 'celebrateBanner';
+      el.style.cssText = 'position:fixed;left:50%;top:16%;transform:translateX(-50%) scale(.6);z-index:96;pointer-events:none;text-align:center;padding:14px 28px;border-radius:28px;background:rgba(255,251,235,.96);border:5px solid #f59e0b;box-shadow:0 12px 40px rgba(0,0,0,.35);transition:transform .5s cubic-bezier(.2,1.6,.4,1),opacity .6s;opacity:0;max-width:92vw';
+      el.innerHTML = `<div style="font-size:clamp(22px,5vw,44px);font-weight:900;color:#b45309">${escapeHtml(title)}</div><div style="font-size:clamp(12px,2.2vw,18px);font-weight:800;color:#78350f;margin-top:4px">${escapeHtml(sub || '')}</div>`;
+      document.body.appendChild(el);
+      requestAnimationFrame(() => { el.style.opacity = '1'; el.style.transform = 'translateX(-50%) scale(1)'; });
+      setTimeout(() => { el.style.opacity = '0'; }, 3800);
+      setTimeout(() => el.remove(), 4600);
+    }
+    /** 全螢幕煙火（獨立 canvas，不干擾其他畫面） */
+    function launchFireworks(ms = 5000) {
+      document.getElementById('fireworkCanvas')?.remove();
+      const cv = document.createElement('canvas');
+      cv.id = 'fireworkCanvas';
+      cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:95';
+      document.body.appendChild(cv);
+      const dpr = Math.min(2, window.devicePixelRatio || 1), W = innerWidth, H = innerHeight;
+      cv.width = W * dpr; cv.height = H * dpr;
+      const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
+      const rockets = [], sparks = [], t0 = performance.now();
+      let launched = 0; const total = Math.max(6, Math.round(ms / 480));
+      const burst = (x, y) => {
+        const hue = Math.random() * 360, n = 70 + Math.floor(Math.random() * 40), two = Math.random() < 0.4;
+        for (let i = 0; i < n; i++) {
+          const a = Math.random() * Math.PI * 2, v = (0.6 + Math.random()) * (Math.min(W, H) / 150);
+          sparks.push({ x, y, px: x, py: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, dec: 0.008 + Math.random() * 0.012, hue: two && i % 2 ? (hue + 150) % 360 : hue, w: 1.6 + Math.random() * 1.6 });
+        }
+        playSound('boom');
+      };
+      const frame = now => {
+        const el = now - t0;
+        if (launched < total && el > launched * (ms / total) * 0.85) {
+          launched++;
+          rockets.push({ x: W * (0.12 + Math.random() * 0.76), y: H, ty: H * (0.12 + Math.random() * 0.33), vy: -(H / 55) * (0.9 + Math.random() * 0.3), px: 0, py: 0 });
+        }
+        ctx.clearRect(0, 0, W, H);
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = rockets.length - 1; i >= 0; i--) {
+          const r = rockets[i]; r.px = r.x; r.py = r.y; r.y += r.vy;
+          ctx.strokeStyle = 'rgba(255,230,160,.9)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(r.px, r.py + 10); ctx.lineTo(r.x, r.y); ctx.stroke();
+          if (r.y <= r.ty) { burst(r.x, r.y); rockets.splice(i, 1); }
+        }
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const p = sparks[i]; p.px = p.x; p.py = p.y; p.vx *= 0.985; p.vy = p.vy * 0.985 + 0.045; p.x += p.vx; p.y += p.vy; p.life -= p.dec;
+          if (p.life <= 0) { sparks.splice(i, 1); continue; }
+          ctx.strokeStyle = `hsla(${p.hue},100%,${60 + p.life * 20}%,${Math.min(1, p.life * 1.4)})`; ctx.lineWidth = p.w * p.life + 0.4;
+          ctx.beginPath(); ctx.moveTo(p.px, p.py); ctx.lineTo(p.x, p.y); ctx.stroke();
+        }
+        ctx.globalCompositeOperation = 'source-over';
+        if (launched < total || rockets.length || sparks.length) requestAnimationFrame(frame); else cv.remove();
+      };
+      requestAnimationFrame(frame);
+    }
+
     // ==================== 值日生 ====================
     /** 值日生資料：on 是否顯示｜count 每天幾位｜kind seat/name｜start 起算日｜days 老師手動指定的日期→座號陣列 */
     function ensureDuty(cls = getCurrentClass()) {
@@ -7504,6 +7607,7 @@ tr:nth-child(even) td{background:#f8fafc}@media print{body{margin:8mm}h2{break-a
     function renderKioskConfigEditor() {
       const cfg = getKioskConfig();
       document.getElementById('kioskAutoPopupCheck').checked = cfg.autoPopup !== false;
+      document.getElementById('kioskCelebrateCheck').checked = appState.settings.kioskCelebrate !== false;
       const rowsWrap = document.getElementById('kioskConfigRows');
       rowsWrap.innerHTML = cfg.tasks.map(t => buildKioskConfigRowHtml(t)).join('');
       renderAllSpecialDatesLists();
@@ -7757,6 +7861,8 @@ tr:nth-child(even) td{background:#f8fafc}@media print{body{margin:8mm}h2{break-a
         showToast('已儲存專屬打卡項目與特殊日設定！', 'success');
       });
 
+      document.getElementById('kioskCelebrateCheck').addEventListener('change', e => { appState.settings.kioskCelebrate = e.target.checked; saveState(); });
+
       // 切換打卡任務分頁
       document.getElementById('kioskTaskTabs').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-kiosk-task-id]');
@@ -7793,6 +7899,7 @@ tr:nth-child(even) td{background:#f8fafc}@media print{body{margin:8mm}h2{break-a
             return showToast(`⚠️ 打卡已超過 ${KIOSK_UNDO_MINUTES} 分鐘，無法取消！如有錯誤請洽老師`, 'warning');
           }
           getStudentLogs(stuId).splice(index, 1);
+          kioskCelebrated.delete(`${getTodayStr()}|${task.id}`);   // 取消後，再次全班完成可以重新慶祝
           saveState();
           renderKioskContent();
           scheduleBoardRender();
@@ -7805,6 +7912,7 @@ tr:nth-child(even) td{background:#f8fafc}@media print{body{margin:8mm}h2{break-a
           renderKioskContent();
           scheduleBoardRender();
           showToast(`🎉 ${res.stu.seat}號 ${res.stu.name} 完成「${task.name}」+${res.newScore - res.oldScore > 0 ? res.newScore - res.oldScore : 1}！`, 'success');
+          kioskCheckClassDone(task);
         }
       });
     }
